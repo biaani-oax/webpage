@@ -18,6 +18,20 @@
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
+  <!-- 0 · BIENVENIDA: pantalla completa -->
+  <section class="bienvenida" id="inicio" aria-label="Bienvenida">
+    <div class="bienvenida__centro">
+      <img class="bienvenida__logo" src="img/biaani-logo-claro.svg" alt="Biaani, Academia STEAM y Maker Space" width="1600" height="560">
+      <h1>Aprender <span class="azul">haciendo.</span></h1>
+      <p class="bienvenida__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca.</p>
+      <div class="botones botones--centro">
+        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes">
+          <img src="img/iconos/chat.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
+      </div>
+    </div>
+    <a class="bienvenida__bajar" href="#contenido">Desliza para conocernos<span aria-hidden="true">↓</span></a>
+  </section>
+
   <header class="cabecera">
     <div class="contenedor cabecera__fila">
       <a href="#inicio" class="cabecera__logo" aria-label="Biaani, inicio">
@@ -37,23 +51,16 @@
 
   <main id="contenido">
 
-    <!-- 1 · PORTADA -->
-    <section class="portada" id="inicio">
-      <div class="contenedor portada__rejilla">
-        <div class="portada__texto">
-          <p class="etiqueta">Academia STEAM · Maker Space · Oaxaca</p>
-          <h1>Aprender <span class="azul">haciendo.</span></h1>
-          <p class="portada__bajada">Matemáticas y física con sentido, programación, robótica y fabricación digital. Cada sábado te llevas algo que tú hiciste.</p>
-          <ul class="chips" aria-label="Niveles">
-            <li>Primaria</li><li>Secundaria</li><li>Bachillerato</li>
-          </ul>
-          <div class="botones">
-            <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes%20de%20la%20membres%C3%ADa">
-              <img src="img/iconos/chat.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
-            <a class="boton" href="#membresias">Ver membresías</a>
-          </div>
+    <!-- 1 · EL NOMBRE: empieza la historia -->
+    <section class="seccion nombre" aria-labelledby="t-nombre">
+      <div class="contenedor rejilla-2">
+        <div class="revela">
+          <p class="etiqueta">Diidxazá · zapoteco del Istmo</p>
+          <h2 id="t-nombre"><span class="azul">Biaani’</span> es luz.</h2>
+          <p class="nombre__grande">Y <strong>guenda biaani’</strong> es inteligencia: esa luz que se enciende cuando por fin entiendes algo.</p>
+          <p>Por eso existe Biaani: un espacio en Oaxaca donde niñas, niños, jóvenes y adultos aprenden ciencia y tecnología creando cosas reales, con raíces oaxaqueñas en el nombre y en los proyectos.</p>
         </div>
-        <figure class="portada__ilustracion sticker girado-d">
+        <figure class="portada__ilustracion sticker girado-d revela">
           <img src="img/iconos/ninos-programando.svg" alt="Dos niños de espaldas programando frente a una pantalla" width="350" height="224">
         </figure>
       </div>
@@ -63,7 +70,7 @@
     <section class="seccion" aria-labelledby="t-que">
       <div class="contenedor">
         <h2 id="t-que">Un espacio, tres formas de crear</h2>
-        <div class="rejilla-3">
+        <div class="revela rejilla-3">
           <a class="tarjeta sticker girado-i" href="#academia">
             <img src="img/iconos/grafica-integral.svg" alt="" width="206" height="104" class="tarjeta__ilus">
             <h3>Academia STEAM</h3>
@@ -92,7 +99,7 @@
           <p>Cada membresía combina dos áreas. <strong>Regularización</strong> en matemáticas y física según tu nivel escolar, y <strong>maker y proyectos</strong>: impresión 3D, láser, Cricut, CNC, sublimación, electrónica, programación, inteligencia artificial, robótica y drones.</p>
           <p>Cupo máximo de <strong>12 alumnos por sábado</strong>. El equipo lo opera o supervisa siempre el instructor.</p>
         </div>
-        <ol class="linea-tiempo" aria-label="Ejemplo de membresía completa">
+        <ol class="revela linea-tiempo" aria-label="Ejemplo de membresía completa">
           <li><span class="hora">8:00–10:00</span><span><strong>Llegada y regularización</strong> (1 h). Última entrada a las 10:00.</span></li>
           <li><span class="hora">hasta 11:00</span><span><strong>Ejercicios</strong> mientras empieza maker.</span></li>
           <li><span class="hora">11:00–13:00</span><span><strong>Maker y proyectos</strong> (2 h).</span></li>
@@ -107,7 +114,7 @@
       <div class="contenedor">
         <p class="etiqueta">Precios mensuales en MXN</p>
         <h2 id="t-precios">Membresías</h2>
-        <div class="rejilla-3 precios">
+        <div class="revela rejilla-3 precios">
           <article class="precio sticker">
             <h3>Primaria</h3>
             <p class="precio__monto">$1,000</p>
@@ -177,7 +184,7 @@
       <div class="contenedor">
         <p class="etiqueta">Eventos y talleres</p>
         <h2 id="t-eventos">Para toda la comunidad</h2>
-        <ul class="rejilla-3 eventos">
+        <ul class="revela rejilla-3 eventos">
           <li class="sticker"><img src="img/iconos/papel-picado.svg" alt="" width="48" height="48"><div><h3>Talleres de temporada</h3><p>Navidad, Día del Amor y la Amistad y el taller del quinto sábado.</p></div></li>
           <li class="sticker"><img src="img/iconos/telescopio.svg" alt="" width="48" height="48"><div><h3>Noches de astronomía</h3><p>Observación del cielo en familia.</p></div></li>
           <li class="sticker"><img src="img/iconos/control.svg" alt="" width="48" height="48"><div><h3>Tardes de videojuegos</h3><p>Torneos de videojuegos y ajedrez.</p></div></li>
@@ -200,11 +207,11 @@
             Agencia de Cinco Señores, Oaxaca de Juárez, Oax. C.P. 68127
           </address>
           <p>Planta baja, accesible. Estacionamiento en la calle.</p>
-          <!-- PENDIENTE: enlace de Google Maps -->
-          <p class="pendiente">[ PENDIENTE: enlace de Google Maps ]</p>
           <div class="botones">
             <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes">
               <img src="img/iconos/chat.svg" alt="" width="32" height="32">951 707 1757</a>
+            <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20%C2%BFme%20mandan%20la%20ubicaci%C3%B3n%3F">
+              <img src="img/iconos/ubicacion.svg" alt="" width="32" height="32">Pide la ubicación</a>
           </div>
         </div>
         <div>
@@ -217,8 +224,7 @@
           <h3>Redes y correo</h3>
           <ul class="redes">
             <li><a href="https://www.instagram.com/biaaniacademia/">Instagram @biaaniacademia</a></li>
-            <!-- PENDIENTE: URL de la página de Facebook -->
-            <li><a href="#" aria-disabled="true">Facebook [ PENDIENTE: enlace ]</a></li>
+            <li>Facebook: búscanos como <strong>Biaani Academia STEAM y Maker Space</strong></li>
             <li><a href="mailto:biaani.oaxaca@gmail.com">biaani.oaxaca@gmail.com</a></li>
           </ul>
         </div>
@@ -229,7 +235,7 @@
   <footer class="pie">
     <div class="contenedor pie__fila">
       <img src="img/biaani-isotipo.svg" alt="" width="40" height="40">
-      <p><strong>Biaani</strong> significa “luz, claridad” en zapoteco.<br>Academia STEAM y Maker Space · Oaxaca, México</p>
+      <p><strong>Biaani’</strong>: luz, en zapoteco del Istmo.<br>Academia STEAM y Maker Space · Oaxaca, México</p>
       <p class="pie__legal">Efectivo, transferencia SPEI y tarjeta · © 2026 Biaani</p>
     </div>
   </footer>

@@ -104,25 +104,43 @@ address { font-style: normal; margin-bottom: 1em; }
 .cabecera__logo img { width: 7.5rem; }
 .menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
 
-/* ---------- portada ---------- */
-.portada { position: relative; overflow: hidden; padding-block: 2.5rem 3.5rem; }
-.portada::before {   /* patrón de marca solo en las orillas */
+/* ---------- bienvenida (pantalla completa) ---------- */
+.bienvenida {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; min-height: 100svh;          /* svh: no salta con la barra del navegador en el teléfono */
+  display: grid; place-items: center;
+  padding: 2rem 1.25rem 5rem; text-align: center;
+}
+.bienvenida::before {   /* patrón de marca solo en las orillas */
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: url("../img/patron-biaani.svg") center / 448px auto;
-  opacity: .18;
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%);
-          mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%);
+  opacity: .2;
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
+          mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
 }
-.portada__rejilla { display: grid; gap: 2.5rem; align-items: center; }
-.portada__bajada { font-size: 1.2rem; max-width: 34rem; }
-.portada__ilustracion { margin: 0; padding: 1.25rem; background: var(--hueso); }
+.bienvenida__centro { max-width: 46rem; }
+.bienvenida__logo { width: min(100%, 34rem); margin: 0 auto 2rem; }
+.bienvenida__bajada { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-inline: auto; max-width: 32rem; }
+.botones--centro { justify-content: center; }
+.bienvenida__bajar {
+  position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0;
+  display: grid; justify-items: center; gap: .15rem;
+  font: 700 .75rem var(--fuente-datos); text-transform: uppercase; letter-spacing: .08em; text-decoration: none;
+}
+.bienvenida__bajar span { font-size: 1.5rem; animation: rebote 1.8s ease-in-out infinite; }
+@keyframes rebote { 50% { translate: 0 .35rem; } }
 
-.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.chips li {
-  font: 700 .8rem var(--fuente-datos); text-transform: uppercase; letter-spacing: .05em;
-  padding: .3rem .8rem; border-radius: 999px;
-  background: var(--carbon); color: var(--hueso);
+.portada__ilustracion { margin: 0; padding: 1.25rem; background: var(--hueso); }
+.nombre__grande { font-size: clamp(1.2rem, 3.5vw, 1.5rem); font-weight: 700; }
+
+/* aparecer al bajar: animación ligada al scroll, solo CSS (navegadores sin soporte la muestran fija) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revela { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    @keyframes aparece { from { opacity: 0; translate: 0 2.5rem; } }
+  }
 }
+@media (prefers-reduced-motion: reduce) { .bienvenida__bajar span { animation: none; } }
 
 /* ---------- secciones ---------- */
 .seccion { padding-block: 3.5rem; }
@@ -187,7 +205,6 @@ address { font-style: normal; margin-bottom: 1em; }
 .horarios dt { font: 700 .8rem var(--fuente-datos); text-transform: uppercase; letter-spacing: .05em; color: var(--verde); }  /* verde sobre carbón: 9:1 */
 .horarios dd { margin: 0; }
 .redes { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
-.pendiente { font-family: var(--fuente-datos); font-size: .85rem; border: 2px dashed currentColor; border-radius: 10px; padding: .3rem .6rem; display: inline-block; }
 
 /* pie */
 .pie { background: var(--carbon); color: var(--hueso); border-top: 2px solid color-mix(in srgb, var(--hueso) 20%, transparent); padding-block: 2rem; font-size: .9rem; }
@@ -209,7 +226,5 @@ address { font-style: normal; margin-bottom: 1em; }
 
 /* ---------- PC ---------- */
 @media (min-width: 64rem) {
-  .portada { padding-block: 5rem 6rem; }
-  .portada__rejilla { grid-template-columns: 1.1fr .9fr; }
   .rejilla-3 { grid-template-columns: repeat(3, 1fr); }
 }
