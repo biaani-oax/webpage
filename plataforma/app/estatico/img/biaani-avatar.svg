@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BIAANI · avatar para foto de perfil (WhatsApp/FB recortan en círculo: todo cabe en el círculo) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Biaani avatar">
+  <title>BIAANI · avatar</title>
+  <style>.carbon{fill:#20201E} .azul{fill:#4B49E8} .verde{fill:#8AB801}</style>
+  <rect class="carbon" width="512" height="512"/>
+  <g transform="translate(69.02,-8.07) scale(1.05)">
+    <path class="verde" d="m 113.23992,138.40945 h 87.90016 q 56.25611,0 56.25611,47.01294 0,44.4011 -56.25611,44.4011 h -87.90016 z"/>
+    <path class="azul" d="m 113.48383,272.7209 h 88.26239 q 56.48796,0 56.48796,47.20668 0,44.58411 -56.48796,44.58411 h -88.26239 z"/>
+  </g>
+</svg>

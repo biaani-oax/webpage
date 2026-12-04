@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import puerta %}
+{% block titulo %}Moodle{% endblock %}
+{% block clase_body %}fondo-patron{% endblock %}
+{% block cuerpo %}
+<main class="contenedor">
+  <h1 class="titulo-pagina">Aula virtual Biaani</h1>
+  <p class="bajada">Elige por dónde entrar a Moodle.</p>
+  <div class="rejilla rejilla--2">
+    {{ puerta('Soy alumno', 'Cursos, tareas, guías y calificaciones.', CONFIG.enlaces.moodle_alumnos, 'birrete', 'verde', 'Alumnos') }}
+    {% if usuario.rol == 'admin' %}
+      {{ puerta('Administración', 'Crear cursos, dar de alta alumnos y revisar avances.', CONFIG.enlaces.moodle_admin, 'robot', 'azul', 'Solo Biaani') }}
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

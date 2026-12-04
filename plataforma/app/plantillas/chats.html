@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Chats{% endblock %}
+{% block clase_body %}pantalla-chat{% endblock %}
+{% macro avatar(nombre, contacto, chico=False) -%}
+<span class="avatar avatar--{{ contacto|color }}{% if chico %} avatar--chico{% endif %}" aria-hidden="true">{{ nombre|inicial }}</span>
+{%- endmacro %}
+{% macro plataforma(p) -%}
+<span class="plat plat--{{ p }}">{{ 'WhatsApp' if p == 'whatsapp' else ('Telegram' if p == 'telegram' else p) }}</span>
+{%- endmacro %}
+{% set qs = ('?q=' ~ q|urlencode) if q else '' %}
+{% block cuerpo %}
+<main class="wa{% if actual %} wa--abierto{% endif %}">
+
+  <aside class="wa__lista" aria-label="Conversaciones">
+    <header class="wa__cab">
+      <img class="avatar" src="{{ P }}/estatico/img/biaani-avatar.svg" alt="" width="40" height="40">
+      <h1>Chats</h1>
+      {% if ejemplo %}<span class="pildora pildora--naranja" title="Sin DATABASE_URL: datos inventados">Ejemplo</span>{% endif %}
+      <a class="wa__icono" href="{{ request.url.path }}{{ qs }}" title="Actualizar" aria-label="Actualizar">↻</a>
+    </header>
+    <form class="wa__buscar" method="get" action="{{ P }}/admin/chats" role="search">
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o número" maxlength="80" aria-label="Buscar conversación">
+    </form>
+    <ul class="wa__items">
+      {% for c in lista %}
+      <li>
+        <a class="wa__item{% if actual and actual.id == c.id %} es-activo{% endif %}" href="{{ P }}/admin/chats/{{ c.id }}{{ qs }}"{% if actual and actual.id == c.id %} aria-current="true"{% endif %}>
+          {{ avatar(c.nombre or c.contacto, c.contacto) }}
+          <span class="wa__item-texto">
+            <span class="wa__item-fila">
+              <strong class="wa__nombre">{{ c.nombre or ('+' ~ c.contacto if c.plataforma == 'whatsapp' else c.contacto) }}</strong>
+              <time class="wa__hora">{{ c.cuando|cuando }}</time>
+            </span>
+            <span class="wa__item-fila">
+              <span class="wa__ultimo">{% if c.ultimo_rol == 'assistant' %}<b>Bot:</b> {% endif %}{{ c.ultimo or 'Sin mensajes' }}</span>
+              {{ plataforma(c.plataforma) }}
+            </span>
+          </span>
+        </a>
+      </li>
+      {% else %}
+      <li class="wa__vacio">{{ 'Nada coincide con «' ~ q ~ '».' if q else 'Todavía no hay conversaciones.' }}</li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="wa__chat" aria-label="Conversación">
+  {% if actual %}
+    <header class="wa__cab wa__cab--chat">
+      <a class="wa__icono wa__volver" href="{{ P }}/admin/chats{{ qs }}" aria-label="Volver a la lista">←</a>
+      {{ avatar(actual.nombre or actual.contacto, actual.contacto) }}
+      <div class="wa__quien">
+        <h2>{{ actual.nombre or 'Sin nombre' }}</h2>
+        <p>{{ plataforma(actual.plataforma) }} <span class="dato">{{ ('+' ~ actual.contacto) if actual.plataforma == 'whatsapp' else ('id ' ~ actual.contacto) }}</span></p>
+      </div>
+      <span class="pildora">Solo lectura</span>
+      <a class="wa__icono" href="{{ request.url.path }}{{ qs }}" title="Actualizar" aria-label="Actualizar">↻</a>
+    </header>
+
+    {# column-reverse: el primero del HTML (el más nuevo) queda abajo, como en WhatsApp, sin JavaScript #}
+    <div class="wa__mensajes" tabindex="0">
+      {% if request.query_params.get('antes') %}
+        <a class="wa__mas" href="{{ request.url.path }}{{ qs }}">Ir a lo más reciente ↓</a>
+      {% endif %}
+      {% for m in actual.mensajes %}
+        {% if m.rol == 'tool' %}
+          <details class="wa__sistema"><summary>⚙ herramienta · {{ m.cuando|hora }}</summary><pre>{{ m.texto }}</pre></details>
+        {% else %}
+          <div class="burbuja burbuja--{{ 'bot' if m.rol == 'assistant' else 'cliente' }}">
+            {% if m.rol == 'assistant' %}<span class="burbuja__quien">Bot Biaani</span>{% endif %}
+            <p>{{ m.texto }}</p>
+            <time>{{ m.cuando|hora }}</time>
+          </div>
+        {% endif %}
+        {% if loop.nextitem is not defined or (loop.nextitem.cuando|dia) != (m.cuando|dia) %}
+          <p class="wa__dia"><span>{{ m.cuando|dia }}</span></p>
+        {% endif %}
+      {% else %}
+        <p class="wa__dia"><span>Sin mensajes</span></p>
+      {% endfor %}
+      {% if actual.hay_mas %}
+        <a class="wa__mas" href="{{ request.url.path }}?antes={{ actual.mensajes[-1].id }}{{ ('&q=' ~ q|urlencode) if q else '' }}">↑ Mensajes anteriores</a>
+      {% endif %}
+    </div>
+
+    <footer class="wa__pie">
+      <div class="wa__caja" aria-disabled="true">Por ahora solo puedes leer. Tomar el control del bot llega en la siguiente fase.</div>
+    </footer>
+  {% else %}
+    <div class="wa__bienvenida">
+      <img src="{{ P }}/estatico/img/biaani-isotipo.svg" alt="" width="96" height="96">
+      <h2>Chats de Biaani</h2>
+      <p>Elige una conversación para leerla. Aquí ves lo que tus clientes escriben por WhatsApp y Telegram y lo que contestó el bot.</p>
+      <p class="letra-chica">🔒 Solo lectura · la base se abre con un usuario que no puede escribir.</p>
+    </div>
+  {% endif %}
+  </section>
+</main>
+{% endblock %}
