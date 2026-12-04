@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import puerta %}
+{% block titulo %}Recursos{% endblock %}
+{% block cuerpo %}
+<main class="contenedor">
+  <h1 class="titulo-pagina">Recursos del centro</h1>
+  <p class="bajada">Todo lo que usas en Biaani, en un solo lugar.</p>
+  <div class="rejilla">
+    {{ puerta('Moodle', 'Tus cursos, tareas y guías.', CONFIG.enlaces.moodle_alumnos, 'birrete', 'azul', 'Aula virtual') }}
+    {{ puerta('ComfyUI', 'Genera imágenes con IA en las estaciones de trabajo de Biaani.', CONFIG.enlaces.comfyui, 'camara', 'naranja', 'Laboratorio remoto') }}
+    {{ puerta('AnythingLLM', 'Platica con modelos de lenguaje locales, sin mandar tus datos fuera.', CONFIG.enlaces.anythingllm, 'chip-ia', 'verde', 'Laboratorio remoto') }}
+  </div>
+</main>
+{% endblock %}

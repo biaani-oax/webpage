@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titulo %}Plataforma{% endblock %} · Biaani</title>
+  <meta name="theme-color" content="#20201E">
+  <link rel="icon" href="{{ P }}/estatico/img/biaani-isotipo.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ P }}/estatico/fuentes/nunito-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ P }}/estatico/tokens.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/plataforma.css">
+</head>
+<body class="{% block clase_body %}{% endblock %}">
+  <header class="barra">
+    <a class="barra__logo" href="{{ P }}/" aria-label="Biaani, inicio de la plataforma">
+      <img src="{{ P }}/estatico/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
+    </a>
+    {% if usuario %}
+    <nav class="barra__nav" aria-label="Plataforma">
+      {% if usuario.rol == 'admin' %}
+        <a href="{{ P }}/admin">Panel</a>
+        <a href="{{ P }}/admin/chats">Chats</a>
+      {% endif %}
+      <a href="{{ P }}/moodle">Moodle</a>
+      <a href="{{ P }}/alumno">Recursos</a>
+    </nav>
+    <div class="barra__yo">
+      <span class="etiqueta-rol etiqueta-rol--{{ usuario.rol }}">{{ 'Admin' if usuario.rol == 'admin' else 'Alumno' }}</span>
+      <span class="barra__nombre" title="{{ usuario.correo }}">{{ usuario.nombre }}</span>
+      <form method="post" action="{{ P }}/salir">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="boton boton--chico" type="submit">Salir</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+  {% block cuerpo %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import puerta %}
+{% block titulo %}Panel{% endblock %}
+{% block cuerpo %}
+<main class="contenedor">
+  <h1 class="titulo-pagina">Hola, {{ usuario.nombre.split(' ')[0] }}</h1>
+  <p class="bajada">Modo administrador. Desde aquí lees las conversaciones del chatbot y entras a Moodle.</p>
+  <div class="rejilla">
+    <article class="puerta puerta--verde">
+      <img src="{{ P }}/estatico/img/chat.svg" alt="" width="56" height="56">
+      <div>
+        <p class="etiqueta">WhatsApp y Telegram · solo lectura</p>
+        <h2>Chats del bot</h2>
+        <p>Revisa qué le preguntan a Biaani y qué contestó el bot.{% if ejemplo %} <strong>Ahora con datos de ejemplo</strong> (falta DATABASE_URL).{% endif %}</p>
+      </div>
+      <a class="boton boton--cta" href="{{ P }}/admin/chats">Abrir chats</a>
+    </article>
+    {{ puerta('Moodle · administración', 'Cursos, calificaciones y alumnos.', CONFIG.enlaces.moodle_admin, 'birrete', 'azul') }}
+    <article class="puerta puerta--naranja">
+      <img src="{{ P }}/estatico/img/robot.svg" alt="" width="56" height="56">
+      <div>
+        <h2>Vista de alumno</h2>
+        <p>Así ven la plataforma las personas que entran con Google.</p>
+      </div>
+      <a class="boton" href="{{ P }}/alumno">Ver</a>
+    </article>
+  </div>
+</main>
+{% endblock %}

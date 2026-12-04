@@ -1,0 +1,15 @@
+{% macro puerta(titulo, texto, url, icono, color='azul', etiqueta=None) -%}
+<article class="puerta puerta--{{ color }}{% if not url %} puerta--pronto{% endif %}">
+  <img src="{{ P }}/estatico/img/{{ icono }}.svg" alt="" width="56" height="56">
+  <div>
+    {% if etiqueta %}<p class="etiqueta">{{ etiqueta }}</p>{% endif %}
+    <h2>{{ titulo }}</h2>
+    <p>{{ texto }}</p>
+  </div>
+  {% if url %}
+    <a class="boton boton--cta" href="{{ url }}" rel="noopener noreferrer">Entrar</a>
+  {% else %}
+    <span class="pronto" aria-label="Todavía no disponible">Próximamente</span>
+  {% endif %}
+</article>
+{%- endmacro %}

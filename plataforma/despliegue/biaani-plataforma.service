@@ -1,0 +1,34 @@
+# /etc/systemd/system/biaani-plataforma.service
+# Corre la plataforma solo en 127.0.0.1:8100; Caddy es quien la expone.
+[Unit]
+Description=Plataforma Biaani (acceso con Google y visor de chats)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=biaani-web
+Group=biaani-web
+WorkingDirectory=/srv/biaani/plataforma
+ExecStart=/srv/biaani/plataforma/.venv/bin/uvicorn app.main:app \
+  --host 127.0.0.1 --port 8100 \
+  --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+  --no-server-header --workers 1
+Restart=on-failure
+RestartSec=3
+
+# Endurecimiento: no puede escalar privilegios ni escribir fuera de lo necesario
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

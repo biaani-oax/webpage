@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Error {{ codigo }}{% endblock %}
+{% block cuerpo %}
+<main class="centrado">
+  <section class="tarjeta">
+    <p class="etiqueta">Error {{ codigo }}</p>
+    <h1>{{ 'No encontrado' if codigo == 404 else 'Algo no salió bien' }}</h1>
+    <p>{{ mensaje if mensaje and mensaje != 'Not Found' else 'Esta página no existe.' }}</p>
+    <a class="boton" href="{{ P }}/">Volver al inicio</a>
+  </section>
+</main>
+{% endblock %}
