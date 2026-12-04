@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- BIAANI · isotipo v3 · las cavidades de la B sobre carbón. Funciona igual en modo claro y oscuro -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Biaani isotipo">
+  <title>BIAANI · isotipo</title>
+  <style>.carbon{fill:#20201E} .azul{fill:#4B49E8} .verde{fill:#8AB801}</style>
+  <rect class="carbon" x="16" y="16" width="480" height="480" rx="112"/>
+  <g transform="translate(6.02,-96.10) scale(1.4)">
+    <path class="verde" d="m 113.23992,138.40945 h 87.90016 q 56.25611,0 56.25611,47.01294 0,44.4011 -56.25611,44.4011 h -87.90016 z"/>
+    <path class="azul" d="m 113.48383,272.7209 h 88.26239 q 56.48796,0 56.48796,47.20668 0,44.58411 -56.48796,44.58411 h -88.26239 z"/>
+  </g>
+</svg>
