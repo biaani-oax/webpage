@@ -102,6 +102,9 @@ address { font-style: normal; margin-bottom: 1em; }
 }
 .cabecera__fila { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .6rem; }
 .cabecera__logo img { width: 7.5rem; }
+.cabecera__acciones { display: flex; align-items: center; gap: 1rem; }
+.cabecera__entrar { font-weight: 800; text-decoration: none; }
+.cabecera__entrar:hover { text-decoration: underline; }
 .menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
 
 /* ---------- bienvenida (pantalla completa) ---------- */
