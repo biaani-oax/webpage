@@ -15,11 +15,8 @@ Página de Biaani (Academia STEAM y Maker Space en Oaxaca), servida desde el ser
 ```bash
 git clone https://github.com/biaani-oax/webpage.git && cd webpage
 git checkout claude/project-thread-d4p077
-cd plataforma && python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && cp .env.example .env
-# en .env: ENTORNO=desarrollo, SESSION_SECRET, ADMIN_EMAILS=tu correo
-# y PLATAFORMA_DATABASE_URL (Postgres; ver plataforma/README.md, paso 2)
-uvicorn app.main:app --port 8100 --reload
+cd plataforma && ./instalar.sh --admin tu-correo@gmail.com   # Postgres, claves y .env solos
+.venv/bin/uvicorn app.main:app --port 8100 --reload
 ```
 
 - http://localhost:8100/ → página de inicio

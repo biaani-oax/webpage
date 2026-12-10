@@ -31,7 +31,7 @@ La parte "con cuenta" de la web de Biaani. Todo vive bajo `/plataforma` (Caddy s
 | 7 | Credencial imprimible (PDF con foto, nombre y QR) | Idea |
 
 ### Pendientes anotados
-- [ ] **Borrar conversaciones web viejas**: las de `platform = 'web'` sin mensajes en N días (y la cookie dura 6 meses). Falta decidir N.
+- [x] **Borrar conversaciones web viejas**: las de `platform = 'web'` sin mensajes en 30 días (la cookie también dura 30 días y se renueva con cada mensaje).
 - [ ] **Pasar la conversación web a WhatsApp/Telegram** cuando la misma persona escriba por ahí (pedirle su número en la burbuja o un código de enlace; mover sus `messages` a la conversación nueva).
 - [ ] Si un alumno con sesión usa la burbuja, ligar su conversación a su cuenta.
 - [ ] Aviso de privacidad (LFPDPPP): hay datos y fotos de menores. Hace falta antes de abrirlo a alumnos reales.
@@ -40,67 +40,55 @@ La parte "con cuenta" de la web de Biaani. Todo vive bajo `/plataforma` (Caddy s
 
 ---
 
-## 1. Verla en tu computadora o en el servidor de desarrollo
+## 1. Instalar con un solo comando
 
-Necesitas Python 3.11+ y PostgreSQL (el del servidor sirve).
+Todo es **PostgreSQL** (el mismo servidor donde ya vive la base del bot). En el servidor, dentro de `webpage/plataforma`:
 
 ```bash
-cd webpage/plataforma
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # y llénalo (pasos 2 a 4)
-uvicorn app.main:app --port 8100 --reload
-# en el servidor por Tailscale:  --host "$(tailscale ip -4)"
+./instalar.sh --admin tu-correo@gmail.com
+# con Google:  ./instalar.sh --admin tu-correo@gmail.com --google-id ID --google-secret SECRETO
 ```
 
-- http://localhost:8100/ → página de inicio con la burbuja de chat (con `SERVIR_SITIO=1`)
-- http://localhost:8100/plataforma → entrar. Con `ENTORNO=desarrollo` hay botones **Probar como admin** / **Probar como alumno** sin Google.
+Eso hace, sin que copies claves a mano:
+
+1. Crea la base **`biaani_plataforma`** (alumnos y administración) con su usuario y una clave al azar.
+2. En la base del bot (`biaani_chatbot`) crea `bot_ajustes` si falta y el usuario **`biaani_web`** (`sql/rol-chatbot.sql`), con el que la página lee los chats y guarda los ajustes del bot.
+3. Crea `.venv` e instala lo necesario.
+4. Escribe `plataforma/.env` (permisos 600, con respaldo del anterior) y pone en el `.env` del bot la llave del chat web (`WEB_CHAT_TOKEN`) y `WEB_RETENCION_DIAS=30`.
+
+Se puede correr otra vez sin romper nada: conserva claves y lo que ya tengas en `.env`; solo cambia lo que pases. `./instalar.sh -h` muestra todas las opciones (`--base-url`, `--entorno produccion`, `--bot-env RUTA`, `--chatbot-db`, `--nuevas-claves`…). Al terminar, reinicia el bot y arranca la plataforma:
+
+```bash
+.venv/bin/uvicorn app.main:app --port 8100 --reload --host "$(tailscale ip -4)"
+```
+
+- `http://TU-IP:8100/` → página de inicio con la burbuja de chat (con `SERVIR_SITIO=1`)
+- `http://TU-IP:8100/plataforma` → entrar. Con `ENTORNO=desarrollo` hay botones **Probar como admin** / **Probar como alumno** sin Google.
 
 > La burbuja solo funciona si la página y la plataforma están en la **misma dirección** (el puerto 8100 con `SERVIR_SITIO=1`, o detrás de Caddy). En el `:3000` de browser-sync no aparece.
 
-## 2. Base de la plataforma (usuarios y permisos)
+## 2. ¿Por qué dos bases?
 
-Una sola vez, en el servidor:
+| Base | Qué guarda | Quién entra |
+|---|---|---|
+| `biaani_chatbot` (ya la tenías) | Contactos de WhatsApp/Telegram/web, conversaciones, mensajes y versiones de ajustes del bot | El bot (dueño) y la plataforma como `biaani_web`: solo lectura, más agregar ajustes |
+| `biaani_plataforma` (nueva) | Cuentas de Google de alumnos y tuya, estado, perfil y foto, herramientas y permisos, bitácora | Solo la plataforma |
 
-```bash
-sudo -u postgres psql -f sql/crear-base-plataforma.sql
-sudo -u postgres psql -c "\password biaani_plataforma"
-```
+Están separadas a propósito: el bot (y el modelo de lenguaje) nunca ve datos de alumnos, y la página no puede borrar ni cambiar mensajes del bot. Las tablas de la plataforma las crea la app sola al arrancar (`sql/plataforma.sql`).
 
-En `.env`: `PLATAFORMA_DATABASE_URL=postgresql://biaani_plataforma:LA_CLAVE@127.0.0.1:5432/biaani_plataforma`
+## 3. Chat flotante
 
-Las tablas las crea la app sola al arrancar (`sql/plataforma.sql`). Está separada de la base del bot a propósito: el bot nunca ve datos de alumnos.
+La llave que comparten la plataforma (`BOT_WEB_TOKEN`) y el bot (`WEB_CHAT_TOKEN`) la pone el instalador. El bot está publicado en internet por Tailscale Funnel (por el webhook de Meta), así que su ruta `/web/mensaje` responde 404 a quien no traiga la llave. Cada visitante se reconoce con una cookie al azar (no por IP: en una escuela muchas personas comparten IP). Las conversaciones web sin mensajes en **30 días** se borran solas (el bot revisa una vez al día; se cambia con `WEB_RETENCION_DIAS`).
 
-## 3. Conexión a la base del chatbot
-
-Primero arranca **una vez** el bot actualizado (crea la tabla `bot_ajustes`). Luego:
-
-```bash
-sudo -u postgres psql -d biaani_chatbot -f sql/rol-chatbot.sql
-sudo -u postgres psql -d biaani_chatbot -c "\password biaani_web"      # solo la primera vez
-```
-
-En `.env`: `DATABASE_URL=postgresql://biaani_web:LA_CLAVE@127.0.0.1:5432/biaani_chatbot`
-
-`biaani_web` lee `users`, `conversations` y `messages`, y solo puede **agregar** versiones en `bot_ajustes` (no cambiar ni borrar). Si ya habías corrido `rol-solo-lectura.sql`, corre este encima: lo reemplaza.
-
-## 4. Chat flotante
-
-1. Genera una llave: `python3 -c "import secrets; print(secrets.token_urlsafe(40))"`
-2. Ponla en **los dos** `.env`: `BOT_WEB_TOKEN=` (plataforma) y `WEB_CHAT_TOKEN=` (bot). Reinicia ambos.
-3. Abre la página de inicio: abajo a la derecha aparece la burbuja verde.
-
-El bot está publicado en internet por Tailscale Funnel (por el webhook de Meta), así que su ruta `/web/mensaje` responde 404 a quien no traiga la llave. Cada visitante se reconoce con una cookie al azar (no por IP: en una escuela muchas personas comparten IP).
-
-## 5. Entrar con Google
+## 4. Entrar con Google
 
 1. https://console.cloud.google.com → proyecto "Biaani web" → **Pantalla de consentimiento de OAuth** (Externo; permisos solo `openid`, `email`, `profile`).
 2. **Credenciales → ID de cliente de OAuth → Aplicación web** y en *URI de redireccionamiento autorizados* agrega exactamente tu `BASE_URL` + `/plataforma/auth/callback`.
-3. Copia el ID y el secreto a `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+3. Pásalos al instalador: `./instalar.sh --google-id ID --google-secret SECRETO` (o ponlos en `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`).
 
 Google solo acepta `http://` para `localhost`; cualquier otra dirección debe ser `https://` (Tailscale HTTPS o tu dominio).
 
-## 6. En el servidor (producción, solo por Tailscale)
+## 5. En el servidor (producción, solo por Tailscale)
 
 ```bash
 sudo useradd --system --home /srv/biaani/plataforma --shell /usr/sbin/nologin biaani-web

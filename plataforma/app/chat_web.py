@@ -4,9 +4,8 @@ Navegador ──► /plataforma/chat-web/enviar ──► bot (127.0.0.1:8000/we
 Cada visitante se reconoce con una cookie al azar (no por IP: en una escuela o una casa
 muchas personas comparten IP y verían la conversación de otro).
 
-Pendientes (ver plataforma/README.md):
-  - borrar conversaciones web sin actividad después de N días;
-  - si la persona sigue por WhatsApp/Telegram, pasar su conversación web a ese número.
+Las conversaciones web sin mensajes en 30 días las borra el bot (WEB_RETENCION_DIAS).
+Pendiente: si la persona sigue por WhatsApp/Telegram, pasar su conversación web a ese número.
 """
 import logging
 import re
@@ -23,7 +22,8 @@ router = APIRouter(prefix=f"{PREFIJO}/chat-web")
 log = logging.getLogger("biaani.chatweb")
 
 COOKIE = "biaani_visitante"
-DURACION = 180 * 24 * 3600            # 6 meses; la limpieza de conversaciones viejas es un pendiente
+DURACION = 30 * 24 * 3600             # 30 días desde el último mensaje (el bot borra las conversaciones
+                                      # web sin actividad en WEB_RETENCION_DIAS = 30)
 MAX_TEXTO = 1000
 _FORMATO = re.compile(r"^[A-Za-z0-9_-]{24,64}$")
 
@@ -35,8 +35,8 @@ def _visitante(request: Request) -> tuple[str, bool]:
     return "w-" + secrets.token_urlsafe(24), True
 
 
-def _con_cookie(resp: JSONResponse, visitante: str, nuevo: bool) -> JSONResponse:
-    if nuevo:
+def _con_cookie(resp: JSONResponse, visitante: str, nuevo: bool, renovar: bool = False) -> JSONResponse:
+    if nuevo or renovar:
         resp.set_cookie(COOKIE, visitante, max_age=DURACION, path=f"{PREFIJO}/chat-web",
                         httponly=True, samesite="lax", secure=CONFIG.https)
     return resp
@@ -90,4 +90,4 @@ async def enviar(request: Request):
                                          "Escríbenos por WhatsApp y te contestamos."}, status_code=502),
                            visitante, nuevo)
     # respuesta None = piloto automático apagado: el mensaje quedó guardado y lo contesta una persona
-    return _con_cookie(JSONResponse({"respuesta": respuesta}), visitante, nuevo)
+    return _con_cookie(JSONResponse({"respuesta": respuesta}), visitante, nuevo, renovar=True)
