@@ -5,7 +5,8 @@ Página de Biaani (Academia STEAM y Maker Space en Oaxaca), servida desde el ser
 | Carpeta | Qué es |
 |---|---|
 | `sitio/` | Página de inicio pública, HTML y CSS sin build |
-| `plataforma/` | Parte con cuenta: entrar con Google, Moodle, recursos de alumnos y visor de chats del bot (Python) |
+| `plataforma/` | Parte con cuenta: entrar con Google, panel de admin (usuarios, herramientas, chats, ajustes del bot), perfil de alumno y chat flotante (Python) |
+| `docs/` | Guías: Moodle con Google, desarrollo en el servidor |
 
 ## 👀 Cómo ver la página
 
@@ -16,7 +17,8 @@ git clone https://github.com/biaani-oax/webpage.git && cd webpage
 git checkout claude/project-thread-d4p077
 cd plataforma && python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && cp .env.example .env
-# en .env: ENTORNO=desarrollo, SESSION_SECRET (ver comentario) y ADMIN_EMAILS=tu correo
+# en .env: ENTORNO=desarrollo, SESSION_SECRET, ADMIN_EMAILS=tu correo
+# y PLATAFORMA_DATABASE_URL (Postgres; ver plataforma/README.md, paso 2)
 uvicorn app.main:app --port 8100 --reload
 ```
 

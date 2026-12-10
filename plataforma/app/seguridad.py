@@ -10,11 +10,12 @@ from starlette.responses import PlainTextResponse
 
 from .config import CONFIG, PREFIJO
 
+MAX_CUERPO = 8 * 1024 * 1024        # la foto más grande que se acepta es de 6 MB
 DURACION_SESION = 12 * 60 * 60      # máximo 12 h desde que entraste, aunque sigas activo
 
 CSP = "; ".join([
     "default-src 'self'",
-    "img-src 'self' data:",
+    "img-src 'self' data: blob:",
     "style-src 'self'",
     "script-src 'self'",
     "font-src 'self'",
@@ -53,9 +54,9 @@ class LimitePeticiones(BaseHTTPMiddleware):
     La IP real llega de Caddy (uvicorn --proxy-headers --forwarded-allow-ips 127.0.0.1).
     """
 
-    def __init__(self, app, general: int = 120, acceso: int = 10):
+    def __init__(self, app, general: int = 120, acceso: int = 10, chat: int = 8):
         super().__init__(app)
-        self.general, self.acceso = general, acceso
+        self.general, self.acceso, self.chat = general, acceso, chat
         self.golpes: dict[tuple[str, str], deque] = defaultdict(deque)
         self.ultima_limpieza = time.monotonic()
 
@@ -64,11 +65,19 @@ class LimitePeticiones(BaseHTTPMiddleware):
         if not ruta.startswith(PREFIJO) or ruta.startswith(f"{PREFIJO}/estatico"):
             return await call_next(request)
 
-        es_acceso = ruta.startswith((f"{PREFIJO}/auth", f"{PREFIJO}/entrar-prueba"))
-        limite = self.acceso if es_acceso else self.general
+        largo = request.headers.get("content-length", "0")
+        if not largo.isdigit() or int(largo) > MAX_CUERPO:
+            return PlainTextResponse("El archivo es demasiado grande.", status_code=413)
+
+        if ruta.startswith((f"{PREFIJO}/auth", f"{PREFIJO}/entrar-prueba")):
+            grupo, limite = "acceso", self.acceso
+        elif ruta == f"{PREFIJO}/chat-web/enviar":
+            grupo, limite = "chat", self.chat           # cada mensaje despierta al LLM
+        else:
+            grupo, limite = "general", self.general
         ip = request.client.host if request.client else "?"
         ahora = time.monotonic()
-        cola = self.golpes[(ip, "acceso" if es_acceso else "general")]
+        cola = self.golpes[(ip, grupo)]
         while cola and ahora - cola[0] > 60:
             cola.popleft()
         if len(cola) >= limite:
@@ -105,43 +114,42 @@ def revisar_csrf(request: Request, enviado: str | None) -> None:
 
 # ---------- Roles ----------
 
-def rol_de(correo: str) -> str | None:
-    """'admin', 'alumno' o None (sin acceso). Se calcula en cada petición con la config actual."""
-    correo = correo.lower()
-    if correo in CONFIG.admins:
-        return "admin"
-    if CONFIG.acceso_alumnos == "todos" or correo in CONFIG.alumnos:
-        return "alumno"
-    return None
+def es_admin(correo: str) -> bool:
+    return correo.lower() in CONFIG.admins
 
 
-def usuario_actual(request: Request) -> dict | None:
-    u = request.session.get("usuario")
-    if not u:
-        return None
-    if time.time() - u.get("desde", 0) > DURACION_SESION:
+async def usuario_actual(request: Request) -> dict | None:
+    """Usuario de la sesión, leído de la base en cada petición: si lo bloqueas o pausas, aplica al instante."""
+    if hasattr(request.state, "usuario"):
+        return request.state.usuario
+    from . import db
+    u = None
+    s = request.session.get("usuario")
+    if s and time.time() - s.get("desde", 0) <= DURACION_SESION:
+        fila = await db.usuario_por_id(s["id"])
+        if fila and fila["correo"] == s["correo"] and fila["estado"] != "bloqueado":
+            u = dict(fila)
+            u["rol"] = "admin" if es_admin(fila["correo"]) else "alumno"
+            u["mostrar"] = fila["nombre"] or fila["nombre_google"] or fila["correo"]
+    if s and u is None:
         request.session.clear()
-        return None
-    rol = rol_de(u["correo"])
-    if rol is None:
-        request.session.clear()
-        return None
-    return {**u, "rol": rol}
+    request.state.usuario = u
+    return u
 
 
 class FaltaSesion(Exception):
     pass
 
 
-def requiere_usuario(request: Request) -> dict:
-    u = usuario_actual(request)
+async def requiere_usuario(request: Request) -> dict:
+    u = await usuario_actual(request)
     if not u:
         raise FaltaSesion()
     return u
 
 
-def requiere_admin(request: Request) -> dict:
-    u = requiere_usuario(request)
+async def requiere_admin(request: Request) -> dict:
+    u = await requiere_usuario(request)
     if u["rol"] != "admin":
         raise HTTPException(403, "Esta sección es solo para administración.")
     return u

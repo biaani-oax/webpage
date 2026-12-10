@@ -1,14 +1,30 @@
-{% extends "base.html" %}
+{% extends "panel.html" %}
 {% from "_macros.html" import puerta %}
-{% block titulo %}Recursos{% endblock %}
-{% block cuerpo %}
-<main class="contenedor">
-  <h1 class="titulo-pagina">Recursos del centro</h1>
-  <p class="bajada">Todo lo que usas en Biaani, en un solo lugar.</p>
+{% block titulo %}Mis herramientas{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Hola, {{ (usuario.nombre or usuario.mostrar).split(' ')[0] }}</h1>
+  {% if usuario.rol == 'admin' %}
+    <p class="bajada">Así ve esta página un alumno <strong>activo</strong> (como admin ves todas las herramientas activas).</p>
+  {% elif usuario.estado == 'pendiente' %}
+    <div class="nota nota--azul">
+      <h2>Tu cuenta está por activarse</h2>
+      <p>Biaani revisa cada alta. Mientras, <a href="{{ P }}/alumno/perfil">completa tu perfil y sube tu foto</a>: la usaremos para tu credencial.</p>
+    </div>
+  {% elif usuario.estado == 'pausado' %}
+    <div class="nota nota--naranja">
+      <h2>Tu membresía está en pausa</h2>
+      <p>Tus datos siguen guardados. Cuando quieras regresar, escríbenos por WhatsApp y la reactivamos.</p>
+    </div>
+  {% else %}
+    <p class="bajada">Todo lo que usas en Biaani, en un solo lugar.</p>
+  {% endif %}
+
+  {% if herramientas %}
   <div class="rejilla">
-    {{ puerta('Moodle', 'Tus cursos, tareas y guías.', CONFIG.enlaces.moodle_alumnos, 'birrete', 'azul', 'Aula virtual') }}
-    {{ puerta('ComfyUI', 'Genera imágenes con IA en las estaciones de trabajo de Biaani.', CONFIG.enlaces.comfyui, 'camara', 'naranja', 'Laboratorio remoto') }}
-    {{ puerta('AnythingLLM', 'Platica con modelos de lenguaje locales, sin mandar tus datos fuera.', CONFIG.enlaces.anythingllm, 'chip-ia', 'verde', 'Laboratorio remoto') }}
+    {% for h in herramientas %}{{ puerta(h, ['azul', 'verde', 'naranja'][loop.index0 % 3]) }}{% endfor %}
   </div>
-</main>
+  {% endif %}
+  {% if usuario.rol != 'admin' and not usuario.foto %}
+    <p class="letra-chica">📸 Aún no tienes foto. <a href="{{ P }}/alumno/perfil">Súbela aquí</a>.</p>
+  {% endif %}
 {% endblock %}

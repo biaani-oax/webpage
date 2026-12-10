@@ -1,0 +1,31 @@
+/* Burbuja de chat Biaani: verde de marca (lo más cercano al verde de WhatsApp) sobre hueso */
+.bchat { --b-verde: #8AB801; --b-verde-tinte: #DDE0AC; --b-carbon: #20201E; --b-hueso: #F4EBDC;
+  position: fixed; right: 16px; bottom: 16px; z-index: 1000; font-family: "Nunito", Arial, sans-serif; }
+.bchat__boton { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--b-carbon);
+  background: var(--b-verde); color: var(--b-carbon); cursor: pointer; display: grid; place-items: center;
+  box-shadow: 4px 4px 0 var(--b-carbon); transition: transform .12s; }
+.bchat__boton:hover { transform: translate(-1px, -1px); }
+.bchat__boton:focus-visible, .bchat button:focus-visible, .bchat textarea:focus-visible { outline: 3px solid #4B49E8; outline-offset: 2px; }
+.bchat--abierto .bchat__boton { display: none; }
+.bchat__panel { width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100dvh - 32px));
+  display: flex; flex-direction: column; background: var(--b-hueso); border: 3px solid var(--b-carbon);
+  border-radius: 22px; box-shadow: 6px 6px 0 var(--b-carbon); overflow: hidden; }
+.bchat__panel[hidden] { display: none; }
+.bchat__cab { display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; background: var(--b-verde); color: var(--b-carbon); border-bottom: 3px solid var(--b-carbon); }
+.bchat__titulo { flex: 1; display: grid; line-height: 1.2; }
+.bchat__titulo strong { font-weight: 900; font-size: 1.1rem; }
+.bchat__titulo span { font-size: .8rem; }
+.bchat__cerrar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--b-carbon); background: var(--b-hueso); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.bchat__mensajes { flex: 1; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .4rem; }
+.bchat__burbuja { max-width: 85%; padding: .45rem .7rem; border-radius: 14px; border: 1.5px solid var(--b-carbon);
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.4; color: var(--b-carbon); }
+.bchat__burbuja--bot { align-self: flex-start; background: #fff; border-top-left-radius: 4px; }
+.bchat__burbuja--yo { align-self: flex-end; background: var(--b-verde-tinte); border-top-right-radius: 4px; }
+.bchat__burbuja--sistema { align-self: center; border-style: dashed; font-size: .82rem; background: transparent; }
+.bchat__aviso { margin: 0; padding: .3rem .9rem; font-size: .72rem; opacity: .7; color: var(--b-carbon); }
+.bchat__form { display: flex; gap: .5rem; padding: .6rem; border-top: 2px solid var(--b-carbon); background: #fff; }
+.bchat__entrada { flex: 1; resize: none; font: inherit; font-size: 16px; padding: .55rem .8rem; border: 2px solid var(--b-carbon); border-radius: 18px; max-height: 120px; }
+.bchat__enviar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--b-carbon); background: var(--b-verde); font-size: 1.1rem; cursor: pointer; }
+.bchat__enviar:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 480px) { .bchat { right: 12px; bottom: 12px; } .bchat__panel { width: calc(100vw - 24px); height: calc(100dvh - 24px); } }
+@media (prefers-reduced-motion: reduce) { .bchat__boton { transition: none; } }

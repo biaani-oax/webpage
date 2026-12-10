@@ -1,18 +1,25 @@
-"""Lectura de conversaciones del chatbot (biaani_db de whatsapp-chatbot). SOLO LECTURA.
+"""Conversaciones del chatbot (base biaani_chatbot de whatsapp-chatbot).
+
+Lee users / conversations / messages (SOLO LECTURA) y escribe únicamente en
+bot_ajustes (versiones de los ajustes del bot que se cambian desde el panel).
 
 Tablas que usa (ver biaani-oax/whatsapp-chatbot → sql/schema.sql):
   users(id, platform, platform_user_id, display_name, created_at)
   conversations(id, user_id, summary, created_at, updated_at)
   messages(id, conversation_id, role, content, metadata, created_at)
 
-Defensa en capas para que nunca escriba:
-  1. El rol de Postgres solo tiene SELECT (sql/rol-solo-lectura.sql).
-  2. Cada conexión abre con default_transaction_read_only=on.
-  3. Este archivo solo tiene SELECT con parámetros ($1), nunca SQL armado con texto.
+Defensa en capas para que no toque las conversaciones:
+  1. El rol de Postgres solo tiene SELECT en esas tablas (sql/rol-chatbot.sql);
+     en bot_ajustes, SELECT e INSERT (nunca UPDATE ni DELETE: el historial queda).
+  2. Cada conexión abre con default_transaction_read_only=on; solo guardar_ajustes_bot
+     abre una transacción de escritura.
+  3. Solo consultas con parámetros ($1), nunca SQL armado con texto.
 
 Sin DATABASE_URL se muestran conversaciones de ejemplo para ver el diseño.
 """
 from datetime import datetime, timedelta, timezone
+
+import json
 
 import asyncpg
 
@@ -24,9 +31,10 @@ _pool: asyncpg.Pool | None = None
 
 async def conectar() -> None:
     global _pool
-    if CONFIG.database_url and _pool is None:
+    if CONFIG.chat_db_url and _pool is None:
         _pool = await asyncpg.create_pool(
-            dsn=CONFIG.database_url,
+            dsn=CONFIG.chat_db_url,
+            init=_init_con,
             min_size=1,
             max_size=4,
             command_timeout=10,
@@ -36,6 +44,10 @@ async def conectar() -> None:
                 "application_name": "biaani-plataforma",
             },
         )
+
+
+async def _init_con(con):
+    await con.set_type_codec("jsonb", encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
 
 
 async def cerrar() -> None:
@@ -55,10 +67,14 @@ def _patron(texto: str) -> str:
     return f"%{t}%"
 
 
-async def lista_conversaciones(busqueda: str = "") -> list[dict]:
+PLATAFORMAS = ("whatsapp", "telegram", "web")
+
+
+async def lista_conversaciones(busqueda: str = "", plataforma: str = "") -> list[dict]:
     busqueda = busqueda.strip()[:80]
+    plataforma = plataforma if plataforma in PLATAFORMAS else ""
     if modo_ejemplo():
-        filas = _EJEMPLO_LISTA
+        filas = [f for f in _EJEMPLO_LISTA if not plataforma or f["plataforma"] == plataforma]
         if busqueda:
             b = busqueda.lower()
             filas = [f for f in filas if b in (f["nombre"] or "").lower() or b in f["contacto"]]
@@ -77,11 +93,11 @@ async def lista_conversaciones(busqueda: str = "") -> list[dict]:
             ORDER BY m.created_at DESC, m.id DESC
             LIMIT 1
         ) lm ON TRUE
-        WHERE $1::text IS NULL
-           OR u.display_name ILIKE $1 OR u.platform_user_id ILIKE $1
+        WHERE ($1::text IS NULL OR u.display_name ILIKE $1 OR u.platform_user_id ILIKE $1)
+          AND ($2::text = '' OR u.platform = $2)
         ORDER BY cuando DESC
         LIMIT 300
-    """, _patron(busqueda) if busqueda else None)
+    """, _patron(busqueda) if busqueda else None, plataforma)
     return [{
         "id": f["id"],
         "plataforma": f["platform"],
@@ -129,6 +145,63 @@ async def conversacion(conv_id: int, antes_de: int | None = None) -> dict | None
     }
 
 
+async def mensajes_nuevos(conv_id: int, despues_de: int) -> list[dict]:
+    """Mensajes de una conversación con id mayor a despues_de (los más nuevos primero)."""
+    if modo_ejemplo():
+        return []
+    filas = await _pool.fetch("""
+        SELECT id, role, content, created_at FROM messages
+        WHERE conversation_id = $1 AND id > $2
+        ORDER BY created_at DESC, id DESC LIMIT $3
+    """, conv_id, despues_de, POR_PAGINA)
+    return [{"id": f["id"], "rol": f["role"], "texto": f["content"], "cuando": f["created_at"]} for f in filas]
+
+
+async def ultimo_id() -> int:
+    """Id del mensaje más reciente de toda la base: una lectura barata (índice de la llave)
+    para saber si vale la pena volver a pedir la lista."""
+    if modo_ejemplo():
+        return 0
+    return await _pool.fetchval("SELECT COALESCE(max(id), 0) FROM messages")
+
+
+async def historial_web(visitante: str, limite: int = 40) -> list[dict]:
+    """Conversación de un visitante del chat flotante (plataforma 'web')."""
+    if modo_ejemplo():
+        return []
+    filas = await _pool.fetch("""
+        SELECT m.role, m.content, m.created_at
+        FROM users u JOIN conversations c ON c.user_id = u.id
+        JOIN messages m ON m.conversation_id = c.id
+        WHERE u.platform = 'web' AND u.platform_user_id = $1 AND m.role IN ('user', 'assistant')
+        ORDER BY m.created_at DESC, m.id DESC LIMIT $2
+    """, visitante, limite)
+    return [{"rol": f["role"], "texto": f["content"], "cuando": f["created_at"].isoformat()}
+            for f in reversed(filas)]
+
+
+# ---------- Ajustes del bot (tabla bot_ajustes, la crea whatsapp-chatbot) ----------
+
+async def ajustes_bot_versiones(limite: int = 15) -> list[dict] | None:
+    """Versiones guardadas, la más nueva primero. None si la tabla aún no existe."""
+    if modo_ejemplo():
+        return None
+    try:
+        filas = await _pool.fetch("SELECT id, datos, autor, creado FROM bot_ajustes ORDER BY id DESC LIMIT $1",
+                                  limite)
+    except asyncpg.UndefinedTableError:
+        return None
+    return [dict(f) for f in filas]
+
+
+async def guardar_ajustes_bot(datos: dict, autor: str) -> int:
+    """Agrega una versión nueva; el bot siempre usa la más reciente."""
+    async with _pool.acquire() as con, con.transaction():
+        await con.execute("SET TRANSACTION READ WRITE")
+        return await con.fetchval("INSERT INTO bot_ajustes (datos, autor) VALUES ($1, $2) RETURNING id",
+                                  datos, autor)
+
+
 # ---------- Datos de ejemplo (inventados, solo para ver el diseño) ----------
 
 def _hace(**kw) -> datetime:
@@ -157,7 +230,7 @@ _EJEMPLO_MENSAJES = {
 _EJEMPLO_LISTA = [
     {"id": 1, "plataforma": "whatsapp", "contacto": "5210000000001", "nombre": "Mamá de Sofía (ejemplo)",
      "ultimo": "¿Y cuánto cuesta?", "ultimo_rol": "user", "cuando": _hace(minutes=2), "resumen": ""},
-    {"id": 2, "plataforma": "telegram", "contacto": "100000002", "nombre": "Diego (ejemplo)",
+    {"id": 2, "plataforma": "web", "contacto": "visitante-ejemplo", "nombre": None,
      "ultimo": _EJEMPLO_MENSAJES[2][-1]["texto"], "ultimo_rol": "assistant", "cuando": _hace(hours=3), "resumen": ""},
     {"id": 3, "plataforma": "whatsapp", "contacto": "5210000000003", "nombre": None,
      "ultimo": _EJEMPLO_MENSAJES[3][-1]["texto"], "ultimo_rol": "assistant", "cuando": _hace(days=4), "resumen": ""},

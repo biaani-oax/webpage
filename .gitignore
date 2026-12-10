@@ -9,3 +9,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Fotos de perfil y otros datos de personas: nunca al repo
+plataforma/datos/

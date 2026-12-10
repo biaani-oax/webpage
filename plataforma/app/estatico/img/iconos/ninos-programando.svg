@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 350 224" id="ninos-programando" data-categoria="ilustraciones"><title>ninos-programando</title><style>.f{font-family:"Nunito","Montserrat",Arial,sans-serif} .eq{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-style:italic}.ink{fill:#20201E} .az{fill:#4B49E8} .vd{fill:#8AB801} .na{fill:#F16A3A} .hueso{fill:#F4EBDC}.o{stroke:#20201E;stroke-width:3;stroke-linejoin:round} .ln{fill:none;stroke:#20201E;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}</style><ellipse cx="174" cy="190" rx="165" ry="28" class="na" style="opacity:.25"/>
+<rect x="24" y="0" width="300" height="118" rx="14" class="ink"/>
+<rect x="44" y="18" width="70" height="8" rx="4" class="vd"/><rect x="60" y="36" width="120" height="8" rx="4" class="hueso" style="opacity:.9"/><rect x="60" y="54" width="86" height="8" rx="4" class="na"/><rect x="44" y="72" width="52" height="8" rx="4" class="vd"/>
+<text class="f vd" x="262" y="62" font-size="42" font-weight="900" text-anchor="middle">&lt;/&gt;</text>
+<circle cx="94" cy="144" r="5" style="fill:#D9A06B" class="o"/><circle cx="146" cy="144" r="5" style="fill:#D9A06B" class="o"/><rect x="112" y="158" width="16" height="14" style="fill:#D9A06B" class="o"/>
+<circle cx="97" cy="118" r="11" class="ink"/><circle cx="143" cy="118" r="11" class="ink"/><circle cx="120" cy="138" r="26" class="ink"/>
+<path d="M72,200 C72,174 92,166 120,166 C148,166 168,174 168,200 Z" class="az o"/><path class="ln" d="M102,168 Q120,180 138,168"/>
+<circle cx="211" cy="148" r="5" style="fill:#E0A877" class="o"/><circle cx="261" cy="148" r="5" style="fill:#E0A877" class="o"/><rect x="228" y="164" width="16" height="12" style="fill:#E0A877" class="o"/>
+<circle cx="236" cy="142" r="25" style="fill:#6B4423" class="o"/><path d="M211,142 C208,112 264,112 261,142 Q236,134 211,142 Z" class="na o"/><rect x="228" y="134" width="16" height="6" class="ink"/>
+<path d="M188,200 C188,178 208,170 236,170 C264,170 284,178 284,200 Z" class="vd o"/></svg>

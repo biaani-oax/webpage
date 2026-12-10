@@ -1,0 +1,15 @@
+{# Más nuevos primero: el contenedor usa column-reverse, así el primero queda abajo como en WhatsApp #}
+{% for m in mensajes %}
+  {% if m.rol == 'tool' %}
+    <details class="wa__sistema" data-id="{{ m.id }}"><summary>⚙ herramienta · {{ m.cuando|hora }}</summary><pre>{{ m.texto }}</pre></details>
+  {% else %}
+    <div class="burbuja burbuja--{{ 'bot' if m.rol == 'assistant' else 'cliente' }}" data-id="{{ m.id }}">
+      {% if m.rol == 'assistant' %}<span class="burbuja__quien">Bot Biaani</span>{% endif %}
+      <p>{{ m.texto }}</p>
+      <time>{{ m.cuando|hora }}</time>
+    </div>
+  {% endif %}
+  {% if loop.nextitem is defined and (loop.nextitem.cuando|dia) != (m.cuando|dia) %}
+    <p class="wa__dia"><span>{{ m.cuando|dia }}</span></p>
+  {% endif %}
+{% endfor %}

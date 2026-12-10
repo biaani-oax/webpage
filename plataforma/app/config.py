@@ -1,8 +1,11 @@
 """Configuración de la plataforma. Todo sale de variables de entorno (.env).
 
 El repo es público: aquí no va ningún correo, secreto, URL de base de datos ni IP.
+Lo que se cambia seguido (herramientas, enlaces, ajustes del bot) vive en la base
+y se edita desde el panel de administración, no aquí.
 """
 import os
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,16 +22,6 @@ def _lista_correos(valor: str | None) -> frozenset[str]:
     return frozenset(c.strip().lower() for c in (valor or "").split(",") if c.strip())
 
 
-def _url_o_none(nombre: str) -> str | None:
-    """Enlaces opcionales (Moodle, ComfyUI...). Vacío = 'Próximamente'."""
-    valor = (os.getenv(nombre) or "").strip()
-    if not valor:
-        return None
-    if not valor.startswith(("https://", "http://")):
-        sys.exit(f"[config] {nombre} debe empezar con https:// (o http:// en tu red)")
-    return valor
-
-
 @dataclass(frozen=True)
 class Config:
     entorno: str
@@ -37,12 +30,13 @@ class Config:
     google_client_id: str
     google_client_secret: str
     admins: frozenset[str]
-    acceso_alumnos: str                 # "todos" | "lista"
-    alumnos: frozenset[str]
-    database_url: str | None
+    plataforma_db_url: str
+    chat_db_url: str | None
+    fotos_dir: Path
+    bot_url: str
+    bot_token: str
     zona_horaria: str
     servir_sitio: bool
-    enlaces: dict
 
     @property
     def desarrollo(self) -> bool:
@@ -55,6 +49,10 @@ class Config:
     @property
     def google_listo(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def chat_web_listo(self) -> bool:
+        return bool(self.chat_db_url and self.bot_token)
 
 
 def cargar() -> Config:
@@ -71,9 +69,18 @@ def cargar() -> Config:
     if not admins:
         print("[config] AVISO: ADMIN_EMAILS está vacío; nadie entrará como administrador.")
 
-    acceso = os.getenv("ACCESO_ALUMNOS", "todos").strip().lower()
-    if acceso not in ("todos", "lista"):
-        sys.exit("[config] ACCESO_ALUMNOS debe ser 'todos' o 'lista'")
+    plataforma_db = (os.getenv("PLATAFORMA_DATABASE_URL") or "").strip()
+    if not plataforma_db:
+        sys.exit("[config] Falta PLATAFORMA_DATABASE_URL (la base de usuarios de la plataforma). "
+                 "Mira plataforma/README.md, paso 3.")
+
+    bot_token = (os.getenv("BOT_WEB_TOKEN") or "").strip()
+    if bot_token and len(bot_token) < 32:
+        sys.exit("[config] BOT_WEB_TOKEN debe tener al menos 32 caracteres (el mismo valor que WEB_CHAT_TOKEN del bot).")
+
+    bot_url = os.getenv("BOT_URL", "http://127.0.0.1:8000").rstrip("/")
+    if not re.match(r"^https?://", bot_url):
+        sys.exit("[config] BOT_URL debe empezar con http:// o https://")
 
     cfg = Config(
         entorno=entorno,
@@ -82,21 +89,21 @@ def cargar() -> Config:
         google_client_id=os.getenv("GOOGLE_CLIENT_ID", "").strip(),
         google_client_secret=os.getenv("GOOGLE_CLIENT_SECRET", "").strip(),
         admins=admins,
-        acceso_alumnos=acceso,
-        alumnos=_lista_correos(os.getenv("ALUMNOS_EMAILS")),
-        database_url=(os.getenv("DATABASE_URL") or "").strip() or None,
+        plataforma_db_url=plataforma_db,
+        chat_db_url=(os.getenv("DATABASE_URL") or "").strip() or None,
+        fotos_dir=Path(os.getenv("FOTOS_DIR") or RAIZ / "datos" / "fotos"),
+        bot_url=bot_url,
+        bot_token=bot_token,
         zona_horaria=os.getenv("ZONA_HORARIA", "America/Mexico_City"),
         servir_sitio=os.getenv("SERVIR_SITIO", "0") == "1",
-        enlaces={
-            "moodle_admin": _url_o_none("MOODLE_URL_ADMIN"),
-            "moodle_alumnos": _url_o_none("MOODLE_URL_ALUMNOS"),
-            "comfyui": _url_o_none("COMFYUI_URL"),
-            "anythingllm": _url_o_none("ANYTHINGLLM_URL"),
-        },
     )
 
     if not cfg.desarrollo and not cfg.google_listo:
         sys.exit("[config] En producción hacen falta GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET.")
+    for viejo in ("ACCESO_ALUMNOS", "ALUMNOS_EMAILS", "MOODLE_URL_ADMIN", "MOODLE_URL_ALUMNOS",
+                  "COMFYUI_URL", "ANYTHINGLLM_URL"):
+        if os.getenv(viejo):
+            print(f"[config] AVISO: {viejo} ya no se usa; eso se configura en el panel de administración.")
     if cfg.desarrollo:
         print("[config] ⚠️  ENTORNO=desarrollo: existe un acceso de prueba sin Google en "
               f"{PREFIJO}/entrar-prueba. Nunca lo uses en el servidor.")

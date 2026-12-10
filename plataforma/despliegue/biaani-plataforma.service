@@ -1,7 +1,7 @@
 # /etc/systemd/system/biaani-plataforma.service
 # Corre la plataforma solo en 127.0.0.1:8100; Caddy es quien la expone.
 [Unit]
-Description=Plataforma Biaani (acceso con Google y visor de chats)
+Description=Plataforma Biaani (acceso con Google, panel, perfiles y chat web)
 After=network-online.target postgresql.service
 Wants=network-online.target
 
@@ -29,6 +29,8 @@ RestrictSUIDSGID=true
 LockPersonality=true
 CapabilityBoundingSet=
 UMask=0077
+# Única carpeta donde puede escribir: las fotos de perfil (FOTOS_DIR)
+ReadWritePaths=/srv/biaani/plataforma/datos
 
 [Install]
 WantedBy=multi-user.target

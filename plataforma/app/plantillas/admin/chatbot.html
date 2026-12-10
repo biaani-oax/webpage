@@ -1,0 +1,114 @@
+{% extends "panel.html" %}
+{% block titulo %}Chatbot{% endblock %}
+{% macro ayuda(c) %}<span class="campo__ayuda">{{ campos[c][5] }}</span>{% endmacro %}
+{% macro numero(c, paso) -%}
+<label class="campo"><span class="campo__etiqueta">{{ campos[c][4] }}</span>
+  <input type="number" name="{{ c }}" value="{{ valores[c] }}" min="{{ campos[c][2] }}" max="{{ campos[c][3] }}" step="{{ paso }}" required>
+  {{ ayuda(c) }}</label>
+{%- endmacro %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Chatbot</h1>
+  <p class="bajada">Calibra el bot de WhatsApp, Telegram y la página sin entrar por SSH. Cada vez que guardas se crea una versión nueva; el bot la toma en unos segundos, sin reiniciar.</p>
+
+  {% if sin_base %}
+    <p class="nota nota--naranja">Falta <code>DATABASE_URL</code> en el <code>.env</code> de la plataforma: sin la base del chatbot no hay dónde guardar los ajustes.</p>
+  {% elif versiones is none %}
+    <p class="nota nota--naranja">La base del chatbot todavía no tiene la tabla <code>bot_ajustes</code>. Actualiza <code>whatsapp-chatbot</code> (rama con "ajustes desde el panel") y reinicia el bot; la crea solo.</p>
+  {% endif %}
+  {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ P }}/admin/chatbot" class="ajustes" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <section class="tarjeta-panel">
+      <h2>Modo</h2>
+      <label class="interruptor">
+        <input type="checkbox" name="piloto_automatico" value="1"{% if valores.piloto_automatico in (true, '1', 'on') %} checked{% endif %}>
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span><strong>{{ campos.piloto_automatico[4] }}</strong>{{ ayuda('piloto_automatico') }}</span>
+      </label>
+    </section>
+
+    <section class="tarjeta-panel formulario">
+      <h2>Modelo y máquina</h2>
+      <div class="formulario__fila">
+        <label class="campo"><span class="campo__etiqueta">{{ campos.proveedor[4] }}</span>
+          <select name="proveedor">
+            {% for p in campos.proveedor[2] %}<option value="{{ p }}"{% if valores.proveedor == p %} selected{% endif %}>{{ {'ollama': 'Ollama (tus máquinas)', 'openai': 'API compatible con OpenAI'}[p] }}</option>{% endfor %}
+          </select>{{ ayuda('proveedor') }}</label>
+        <label class="campo"><span class="campo__etiqueta">{{ campos.host[4] }}</span>
+          <input type="url" name="host" value="{{ valores.host }}" placeholder="http://rtxa400:11434">{{ ayuda('host') }}</label>
+      </div>
+      <label class="campo"><span class="campo__etiqueta">{{ campos.modelo[4] }}</span>
+        <input name="modelo" value="{{ valores.modelo }}" list="modelos" maxlength="120" required>
+        {% if modelos %}<datalist id="modelos">{% for m in modelos %}<option value="{{ m }}">{% endfor %}</datalist>
+          <span class="campo__ayuda">Instalados en esa máquina: {{ modelos|join(', ') }}</span>
+        {% else %}{{ ayuda('modelo') }}{% endif %}</label>
+    </section>
+
+    <section class="tarjeta-panel formulario">
+      <h2>Cómo responde</h2>
+      <div class="formulario__fila formulario__fila--3">
+        {{ numero('temperatura', 0.05) }}
+        {{ numero('top_p', 0.05) }}
+        {{ numero('num_predict', 10) }}
+      </div>
+      <div class="formulario__fila formulario__fila--3">
+        {{ numero('num_ctx', 512) }}
+        {{ numero('historial', 1) }}
+        <label class="campo"><span class="campo__etiqueta">{{ campos.keep_alive[4] }}</span>
+          <input name="keep_alive" value="{{ valores.keep_alive }}" maxlength="6" pattern="-1|\d{1,4}[smh]" required>{{ ayuda('keep_alive') }}</label>
+      </div>
+      <div class="formulario__fila">
+        {{ numero('rag_top_k', 1) }}
+        {{ numero('rag_max_dist', 0.05) }}
+      </div>
+    </section>
+
+    <section class="tarjeta-panel formulario">
+      <h2>{{ campos.system_prompt[4] }}</h2>
+      <label class="campo"><span class="campo__etiqueta visualmente-oculto">{{ campos.system_prompt[4] }}</span>
+        <textarea name="system_prompt" rows="16" maxlength="8000" spellcheck="true">{{ valores.system_prompt }}</textarea>
+        {{ ayuda('system_prompt') }} La información oficial (los .md) se agrega sola después de estas reglas.</label>
+    </section>
+
+    <div class="pie-fijo"><button class="boton boton--cta" type="submit"{% if versiones is none %} disabled{% endif %}>Guardar versión nueva</button></div>
+  </form>
+
+  <section class="tarjeta-panel" id="visor">
+    <h2>Visor de chats</h2>
+    <form method="post" action="{{ P }}/admin/chatbot/visor" class="filtros">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="campo campo--en-linea"><span class="campo__etiqueta">Actualizar cada</span>
+        <input type="number" name="refresco" value="{{ refresco }}" min="3" max="300" required> <span>segundos</span></label>
+      <button class="boton boton--chico" type="submit">Guardar</button>
+    </form>
+    <p class="letra-chica">Cada actualización hace una sola lectura muy ligera; solo si hay mensajes nuevos pide la lista. Con la pestaña oculta no consulta nada.</p>
+  </section>
+
+  {% if versiones %}
+  <section class="tarjeta-panel">
+    <h2>Versiones</h2>
+    <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th scope="col">#</th><th scope="col">Cuándo</th><th scope="col">Quién</th><th scope="col">Modelo</th><th scope="col">Temp.</th><th scope="col">Modo</th><th scope="col"></th></tr></thead>
+      <tbody>
+      {% for v in versiones %}
+        <tr>
+          <td class="dato">{{ v.id }}{% if loop.first %} <span class="estado estado--activo">en uso</span>{% endif %}</td>
+          <td class="dato">{{ v.creado|dia }} {{ v.creado|hora }}</td>
+          <td>{{ v.autor }}</td>
+          <td class="dato">{{ v.datos.modelo }}</td>
+          <td class="dato">{{ v.datos.temperatura }}</td>
+          <td>{{ 'Automático' if v.datos.piloto_automatico else 'Pausado' }}</td>
+          <td>{% if not loop.first %}<form method="post" action="{{ P }}/admin/chatbot/restaurar">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ v.id }}">
+            <button class="boton boton--chico" type="submit">Restaurar</button></form>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "panel.html" %}
+{% from "_macros.html" import campo, foto, estado as chip %}
+{% block titulo %}{{ alumno.nombre or alumno.correo }}{% endblock %}
+{% block contenido %}
+  <p><a href="{{ P }}/admin/usuarios" class="volver">← Usuarios</a></p>
+  <div class="ficha-cabeza">
+    {{ foto(alumno, 'foto') }}
+    <div>
+      <h1 class="titulo-pagina">{{ ((alumno.nombre or '') ~ ' ' ~ (alumno.apellidos or '')).strip() or alumno.nombre_google or 'Sin nombre' }}</h1>
+      <p>{{ alumno.correo }} · {{ chip(alumno.estado) }}{% if es_admin_alumno %} <span class="etiqueta-rol etiqueta-rol--admin">Admin</span>{% endif %}</p>
+      <p class="letra-chica">Alta: {{ alumno.creado|fecha }} · Último acceso: {{ (alumno.ultimo_acceso|cuando) or 'nunca' }}</p>
+      <form method="post" action="{{ P }}/admin/usuarios/{{ alumno.id }}/foto" enctype="multipart/form-data" class="subir-foto">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input class="subir-foto__archivo" type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Foto del alumno">
+        <button class="boton boton--chico" type="submit">Cambiar foto</button>
+      </form>
+    </div>
+  </div>
+
+  <form method="post" action="{{ P }}/admin/usuarios/{{ alumno.id }}" class="ficha" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <section class="tarjeta-panel">
+      <h2>Acceso</h2>
+      <div class="estados">
+        {% for e in estados %}
+          {% if not (es_admin_alumno and e == 'bloqueado') %}
+          <label class="opcion opcion--{{ e }}"><input type="radio" name="estado" value="{{ e }}"{% if perfil.estado == e %} checked{% endif %}>
+            <span><strong>{{ e|capitalize }}</strong>
+              <small>{{ {'pendiente': 'Solo su perfil', 'activo': 'Moodle + sus herramientas', 'pausado': 'Membresía en pausa: solo perfil', 'bloqueado': 'No puede entrar'}[e] }}</small></span></label>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if errores.estado %}<p class="campo__error">{{ errores.estado }}</p>{% endif %}
+    </section>
+
+    <section class="tarjeta-panel">
+      <h2>Herramientas</h2>
+      <p class="letra-chica">Las marcadas como "para todos" (como Moodle) las ve cualquier alumno activo. Aquí das las demás. Si su herramienta vive en <em>su</em> estación de trabajo, pon su dirección propia.</p>
+      {% for h in herramientas %}
+        {% set p = permisos.get(h.id) %}
+        {% if h.para == 'todos' %}
+          <div class="permiso permiso--fijo"><img src="{{ P }}/estatico/img/iconos/{{ h.icono }}.svg" alt="" width="32" height="32">
+            <span><strong>{{ h.nombre }}</strong><small>Para todos los activos</small></span></div>
+        {% else %}
+          <div class="permiso{% if not h.activa %} permiso--apagada{% endif %}">
+            <label class="permiso__nombre"><input type="checkbox" name="h_{{ h.id }}" value="1"{% if p %} checked{% endif %}>
+              <img src="{{ P }}/estatico/img/iconos/{{ h.icono }}.svg" alt="" width="32" height="32">
+              <span><strong>{{ h.nombre }}</strong>{% if not h.activa %}<small>Apagada para todos</small>{% endif %}</span></label>
+            {{ campo('url_' ~ h.id, 'Dirección propia (opcional)', p.url_propia if p else '', errores, tipo='url', extra='placeholder="' ~ (h.url or 'https://…') ~ '"') }}
+            {{ campo('vence_' ~ h.id, 'Vence', p.vence if p else '', errores, tipo='date') }}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </section>
+
+    <section class="tarjeta-panel formulario">
+      <h2>Datos</h2>
+      <div class="formulario__fila">
+        {{ campo('nombre', 'Nombre(s)', perfil.nombre, errores, largo=60) }}
+        {{ campo('apellidos', 'Apellidos', perfil.apellidos, errores, largo=80) }}
+      </div>
+      <div class="formulario__fila">
+        {{ campo('fecha_nacimiento', 'Fecha de nacimiento', perfil.fecha_nacimiento, errores, tipo='date') }}
+        {{ campo('telefono', 'Teléfono', perfil.telefono, errores, tipo='tel', largo=20) }}
+      </div>
+      <div class="formulario__fila">
+        {{ campo('escuela', 'Escuela', perfil.escuela, errores, largo=120) }}
+        {{ campo('grado', 'Grado', perfil.grado, errores, largo=40) }}
+      </div>
+      <div class="formulario__fila">
+        {{ campo('tutor_nombre', 'Tutor', perfil.tutor_nombre, errores, largo=120) }}
+        {{ campo('tutor_telefono', 'Teléfono del tutor', perfil.tutor_telefono, errores, tipo='tel', largo=20) }}
+      </div>
+      <label class="campo"><span class="campo__etiqueta">Notas internas (el alumno no las ve)</span>
+        <textarea name="notas_admin" rows="3" maxlength="2000">{{ perfil.notas_admin or '' }}</textarea></label>
+    </section>
+
+    <div class="pie-fijo"><button class="boton boton--cta" type="submit">Guardar cambios</button></div>
+  </form>
+{% endblock %}

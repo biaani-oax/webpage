@@ -1,0 +1,53 @@
+{% extends "panel.html" %}
+{% from "_macros.html" import foto, estado as chip %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Usuarios</h1>
+
+  <div class="herramientas-barra">
+    <form method="get" class="filtros" role="search">
+      <input type="search" name="q" value="{{ q }}" placeholder="Nombre o correo" maxlength="80" aria-label="Buscar usuario">
+      <select name="estado" aria-label="Filtrar por estado">
+        <option value="">Todos ({{ conteo.values()|sum }})</option>
+        {% for e in estados %}<option value="{{ e }}"{% if e == estado %} selected{% endif %}>{{ e|capitalize }} ({{ conteo.get(e, 0) }})</option>{% endfor %}
+      </select>
+      <button class="boton boton--chico" type="submit">Filtrar</button>
+    </form>
+    <form method="post" action="{{ P }}/admin/usuarios/nuevo" class="filtros">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="email" name="correo" placeholder="correo@gmail.com" required maxlength="200" aria-label="Correo de Google del alumno">
+      <button class="boton boton--cta boton--chico" type="submit">Agregar alumno</button>
+    </form>
+  </div>
+
+  <div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Herramientas</th><th scope="col">Último acceso</th></tr></thead>
+    <tbody>
+    {% for a in lista %}
+      <tr>
+        <td><a class="persona" href="{{ P }}/admin/usuarios/{{ a.id }}">
+          {{ foto(a, 'foto-mini') }}
+          <span><strong>{{ ((a.nombre or '') ~ ' ' ~ (a.apellidos or '')).strip() or a.nombre_google or 'Sin nombre' }}</strong><small>{{ a.correo }}</small></span>
+        </a></td>
+        <td>{{ chip(a.estado) }}</td>
+        <td class="dato">{{ a.n_herramientas }}</td>
+        <td class="dato">{{ (a.ultimo_acceso|cuando) or 'nunca' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="vacio">Nadie coincide con ese filtro.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <form method="post" action="{{ P }}/admin/usuarios/registro" class="tarjeta-panel registro">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Quien entra por primera vez con Google…</h2>
+    <label class="opcion"><input type="radio" name="nuevos" value="pendiente"{% if nuevos == 'pendiente' %} checked{% endif %}>
+      <span><strong>queda pendiente</strong> (recomendado): llena su perfil y foto, y tú lo activas.</span></label>
+    <label class="opcion"><input type="radio" name="nuevos" value="activo"{% if nuevos == 'activo' %} checked{% endif %}>
+      <span><strong>queda activo</strong>: ve Moodle al instante (las demás herramientas siguen siendo por persona).</span></label>
+    <button class="boton boton--chico" type="submit">Guardar</button>
+  </form>
+{% endblock %}

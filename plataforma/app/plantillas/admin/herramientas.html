@@ -1,0 +1,60 @@
+{% extends "panel.html" %}
+{% block titulo %}Herramientas{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Herramientas</h1>
+  <p class="bajada">Los servicios que aparecen en la página de cada alumno. Sin dirección se muestran como "Próximamente".</p>
+
+  {% if actual %}
+  <form method="post" action="{{ P }}/admin/herramientas" class="tarjeta-panel formulario">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="id" value="{{ actual.id or '' }}">
+    <h2>{{ 'Nueva herramienta' if not actual.id else 'Editar ' ~ actual.nombre }}</h2>
+    {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
+    <div class="formulario__fila">
+      <label class="campo"><span class="campo__etiqueta">Nombre</span><input name="nombre" value="{{ actual.nombre }}" maxlength="60" required></label>
+      <label class="campo"><span class="campo__etiqueta">Clave</span>
+        <input name="clave" value="{{ actual.clave }}" maxlength="40" pattern="[a-z0-9\-]{2,40}"{% if actual.id %} readonly{% endif %}>
+        <span class="campo__ayuda">Corta y sin espacios, no cambia (ej. estacion-gpu).</span></label>
+    </div>
+    <label class="campo"><span class="campo__etiqueta">Descripción</span><input name="descripcion" value="{{ actual.descripcion }}" maxlength="200"></label>
+    <label class="campo"><span class="campo__etiqueta">Dirección (URL)</span><input type="url" name="url" value="{{ actual.url or '' }}" placeholder="https://moodle.biaani.mx">
+      <span class="campo__ayuda">Para herramientas por estación, deja una general aquí y pon la de cada alumno en su ficha.</span></label>
+    <div class="formulario__fila">
+      <label class="campo"><span class="campo__etiqueta">¿Quién la ve?</span>
+        <select name="para">
+          {% for v, t in [('todos', 'Todos los alumnos activos'), ('asignada', 'Solo a quien se la asigne'), ('admin', 'Solo administración')] %}
+            <option value="{{ v }}"{% if actual.para == v %} selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select></label>
+      <label class="campo"><span class="campo__etiqueta">Orden</span><input type="number" name="orden" value="{{ actual.orden }}" min="-999" max="999"></label>
+    </div>
+    <fieldset class="iconos"><legend>Ícono</legend>
+      {% for i in ICONOS %}<label class="icono-opcion"><input type="radio" name="icono" value="{{ i }}"{% if actual.icono == i %} checked{% endif %}>
+        <img src="{{ P }}/estatico/img/iconos/{{ i }}.svg" alt="{{ i }}" width="36" height="36"></label>{% endfor %}
+    </fieldset>
+    <label class="opcion"><input type="checkbox" name="activa" value="1"{% if actual.activa %} checked{% endif %}><span>Activa</span></label>
+    <div class="botones-fila">
+      <button class="boton boton--cta" type="submit">Guardar</button>
+      <a class="boton" href="{{ P }}/admin/herramientas">Cancelar</a>
+    </div>
+  </form>
+  {% else %}
+    <p><a class="boton boton--cta boton--chico" href="?editar=nueva">+ Nueva herramienta</a></p>
+  {% endif %}
+
+  <div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th scope="col">Herramienta</th><th scope="col">Quién la ve</th><th scope="col">Dirección</th><th scope="col"></th></tr></thead>
+    <tbody>
+    {% for h in lista %}
+      <tr{% if not h.activa %} class="apagada"{% endif %}>
+        <td><span class="persona"><img src="{{ P }}/estatico/img/iconos/{{ h.icono }}.svg" alt="" width="32" height="32">
+          <span><strong>{{ h.nombre }}</strong><small>{{ h.descripcion }}</small></span></span></td>
+        <td>{{ {'todos': 'Todos', 'asignada': 'Por persona', 'admin': 'Admin'}[h.para] }}{% if not h.activa %} · <em>apagada</em>{% endif %}</td>
+        <td class="dato corta">{{ h.url or 'Próximamente' }}</td>
+        <td><a class="boton boton--chico" href="?editar={{ h.id }}">Editar</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endblock %}
