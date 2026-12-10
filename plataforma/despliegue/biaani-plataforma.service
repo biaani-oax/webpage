@@ -1,25 +1,33 @@
-# /etc/systemd/system/biaani-plataforma.service
-# Corre la plataforma solo en 127.0.0.1:8100; Caddy es quien la expone.
+# Plantilla: instalar.sh la llena y la copia a /etc/systemd/system/biaani-plataforma.service
+# (no la copies a mano: los @VALORES@ los pone el instalador).
+#
+#   sudo systemctl status biaani-plataforma      # ¿está corriendo?
+#   journalctl -u biaani-plataforma -f           # ver lo que pasa
+#   sudo systemctl restart biaani-plataforma     # después de cambiar código o .env
+#
+# Para editar con recarga automática usa ./desarrollo.sh (para el servicio mientras trabajas).
 [Unit]
 Description=Plataforma Biaani (acceso con Google, panel, perfiles y chat web)
-After=network-online.target postgresql.service
+After=network-online.target postgresql.service tailscaled.service
 Wants=network-online.target
+# Si la dirección de Tailscale aún no existe al arrancar, que siga intentando
+StartLimitIntervalSec=0
 
 [Service]
-User=biaani-web
-Group=biaani-web
-WorkingDirectory=/srv/biaani/plataforma
-ExecStart=/srv/biaani/plataforma/.venv/bin/uvicorn app.main:app \
-  --host 127.0.0.1 --port 8100 \
+User=@USUARIO@
+Group=@GRUPO@
+WorkingDirectory=@CARPETA@
+ExecStart=@CARPETA@/.venv/bin/uvicorn app.main:app \
+  --host @HOST@ --port @PUERTO@ \
   --proxy-headers --forwarded-allow-ips 127.0.0.1 \
   --no-server-header --workers 1
-Restart=on-failure
-RestartSec=3
+Restart=always
+RestartSec=5
 
 # Endurecimiento: no puede escalar privilegios ni escribir fuera de lo necesario
 NoNewPrivileges=true
 ProtectSystem=strict
-ProtectHome=true
+ProtectHome=read-only
 PrivateTmp=true
 PrivateDevices=true
 ProtectKernelTunables=true
@@ -30,7 +38,7 @@ LockPersonality=true
 CapabilityBoundingSet=
 UMask=0077
 # Única carpeta donde puede escribir: las fotos de perfil (FOTOS_DIR)
-ReadWritePaths=/srv/biaani/plataforma/datos
+ReadWritePaths=@DATOS@
 
 [Install]
 WantedBy=multi-user.target

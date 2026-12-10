@@ -55,12 +55,34 @@ Eso hace, sin que copies claves a mano:
 2. En la base del bot (`biaani_chatbot`) crea `bot_ajustes` si falta y el usuario **`biaani_web`** (`sql/rol-chatbot.sql`), con el que la página lee los chats y guarda los ajustes del bot.
 3. Crea `.venv` e instala lo necesario.
 4. Escribe `plataforma/.env` (permisos 600, con respaldo del anterior) y pone en el `.env` del bot la llave del chat web (`WEB_CHAT_TOKEN`) y `WEB_RETENCION_DIAS=30`.
+5. Instala el servicio **`biaani-plataforma`** (systemd) y lo reinicia, y reinicia `biaani-bot` si su llave cambió. La plataforma arranca sola cada vez que prende el servidor: **no tienes que correr uvicorn a mano**.
 
-Se puede correr otra vez sin romper nada: conserva claves y lo que ya tengas en `.env`; solo cambia lo que pases. `./instalar.sh -h` muestra todas las opciones (`--base-url`, `--entorno produccion`, `--bot-env RUTA`, `--chatbot-db`, `--nuevas-claves`…). Al terminar, reinicia el bot y arranca la plataforma:
+Se puede correr otra vez sin romper nada: conserva claves y lo que ya tengas en `.env`; solo cambia lo que pases. `./instalar.sh -h` muestra todas las opciones (`--base-url`, `--entorno produccion`, `--bot-env RUTA`, `--chatbot-db`, `--escuchar`, `--sin-servicio`, `--nuevas-claves`…). Después de bajar código nuevo (`git pull`), vuelve a correrlo o haz `sudo systemctl restart biaani-plataforma`.
+
+### El servicio
 
 ```bash
-.venv/bin/uvicorn app.main:app --port 8100 --reload --host "$(tailscale ip -4)"
+systemctl status biaani-plataforma          # ¿está corriendo?
+journalctl -u biaani-plataforma -f          # ver lo que pasa (Ctrl+C para salir)
+sudo systemctl restart biaani-plataforma    # tras cambiar código o .env
 ```
+
+Corre con tu usuario, desde esta misma carpeta y su `.venv`, sin `--reload`. Solo puede escribir en `datos/` (las fotos). Dónde escucha sale de `BASE_URL`:
+
+| `BASE_URL` | El servicio escucha en |
+|---|---|
+| `http://servidor.tu-tailnet.ts.net:8100` o `http://100.x.y.z:8100` | Ese nombre o IP de Tailscale, puerto 8100 (solo tus aparatos llegan) |
+| `https://…` o sin puerto (Caddy, `tailscale serve`/Funnel adelante) | `127.0.0.1:8100`; el proxy es quien la expone |
+
+Para forzar otra: `./instalar.sh --escuchar 127.0.0.1` (se recuerda en `.env`).
+
+### Modo desarrollo (recarga al guardar)
+
+```bash
+./desarrollo.sh
+```
+
+Detiene el servicio (los dos no pueden usar el puerto 8100 a la vez), corre `uvicorn --reload` en la misma dirección y, cuando sales con **Ctrl+C**, vuelve a arrancar el servicio. Así la plataforma nunca se queda apagada por olvido.
 
 - `http://TU-IP:8100/` → página de inicio con la burbuja de chat (con `SERVIR_SITIO=1`)
 - `http://TU-IP:8100/plataforma` → entrar. Con `ENTORNO=desarrollo` hay botones **Probar como admin** / **Probar como alumno** sin Google.
@@ -90,20 +112,13 @@ Google solo acepta `http://` para `localhost`; cualquier otra dirección debe se
 
 ## 5. En el servidor (producción, solo por Tailscale)
 
+Es el mismo instalador, con `--entorno produccion` y la dirección HTTPS:
+
 ```bash
-sudo useradd --system --home /srv/biaani/plataforma --shell /usr/sbin/nologin biaani-web
-sudo mkdir -p /srv/biaani/plataforma/datos
-sudo cp -r plataforma/. /srv/biaani/plataforma/
-cd /srv/biaani/plataforma
-sudo python3 -m venv .venv && sudo .venv/bin/pip install -r requirements.txt
-sudo cp .env.example .env && sudo nano .env            # ENTORNO=produccion, BASE_URL, llaves…
-sudo chown -R biaani-web:biaani-web /srv/biaani/plataforma && sudo chmod 600 .env
-sudo cp despliegue/biaani-plataforma.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now biaani-plataforma
-journalctl -u biaani-plataforma -f
+./instalar.sh --entorno produccion --base-url https://servidor.tu-tailnet.ts.net
 ```
 
-Para abrirla: túnel SSH (`ssh -L 8100:127.0.0.1:8100 tu-usuario@servidor` → http://localhost:8100/plataforma) o HTTPS de Tailscale con `despliegue/Caddyfile.plataforma`.
+Con `https://` el servicio escucha solo en `127.0.0.1:8100` y Caddy la expone con `despliegue/Caddyfile.plataforma` (HTTPS de Tailscale). Otra opción para verla sin Caddy: túnel SSH (`ssh -L 8100:127.0.0.1:8100 tu-usuario@servidor` → http://localhost:8100/plataforma).
 
 ---
 
@@ -129,6 +144,6 @@ Para abrirla: túnel SSH (`ssh -L 8100:127.0.0.1:8100 tu-usuario@servidor` → h
 | Abuso | 10/min en acceso, 120/min general (429); cuerpos de más de 8 MB rechazados |
 | Encabezados | CSP estricta (solo scripts propios), `X-Frame-Options: DENY`, `nosniff`, `no-store` |
 | Bitácora | Cada cambio del panel queda con quién y cuándo (Inicio → Últimos cambios); accesos en `journalctl` |
-| Servidor | Escucha en `127.0.0.1`; systemd con usuario propio, solo puede escribir en `datos/` |
+| Servidor | Servicio systemd endurecido: sin privilegios extra, todo el sistema de solo lectura salvo `datos/`; detrás de Caddy escucha solo en `127.0.0.1` |
 
 Las herramientas enlazadas (ComfyUI, AnythingLLM) **no quedan protegidas** solo por estar en la plataforma: quien tenga la dirección puede abrirla. Mantenlas dentro de Tailscale hasta la fase 6.
