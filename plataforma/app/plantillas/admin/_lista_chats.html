@@ -1,0 +1,20 @@
+{% from "admin/_avatar.html" import avatar, plataforma, nombre %}
+{% for c in lista %}
+<li>
+  <a class="wa__item{% if actual and actual.id == c.id %} es-activo{% endif %}" href="{{ P }}/admin/chats/{{ c.id }}{{ qs }}"{% if actual and actual.id == c.id %} aria-current="true"{% endif %}>
+    {{ avatar(nombre(c), c.contacto) }}
+    <span class="wa__item-texto">
+      <span class="wa__item-fila">
+        <strong class="wa__nombre">{{ nombre(c) }}</strong>
+        <time class="wa__hora">{{ c.cuando|cuando }}</time>
+      </span>
+      <span class="wa__item-fila">
+        <span class="wa__ultimo">{% if c.ultimo_rol == 'assistant' %}<b>Bot:</b> {% endif %}{{ c.ultimo or 'Sin mensajes' }}</span>
+        {{ plataforma(c.plataforma) }}
+      </span>
+    </span>
+  </a>
+</li>
+{% else %}
+<li class="wa__vacio">Nada por aquí todavía.</li>
+{% endfor %}

@@ -1,0 +1,105 @@
+// Burbuja de chat de Biaani. Se incluye en cualquier página del mismo dominio:
+//   <link rel="stylesheet" href="/plataforma/estatico/chat-flotante.css">
+//   <script src="/plataforma/estatico/chat-flotante.js" defer></script>
+// Todo el texto se pone con textContent (nunca innerHTML): un mensaje no puede inyectar código.
+(function () {
+  const BASE = "/plataforma/chat-web";
+  let abierto = false, enviando = false, cargado = false;
+
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  const raiz = el("div", "bchat");
+  const boton = el("button", "bchat__boton");
+  boton.type = "button";
+  boton.setAttribute("aria-label", "Abrir chat con Biaani");
+  boton.setAttribute("aria-expanded", "false");
+  boton.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01zm5 0a1.5 1.5 0 1 0 0 .01z"/></svg>';
+
+  const panel = el("section", "bchat__panel");
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "Chat con Biaani");
+  panel.hidden = true;
+  const cab = el("header", "bchat__cab");
+  const titulo = el("div", "bchat__titulo");
+  titulo.append(el("strong", null, "Biaani"), el("span", null, "Asistente · responde al momento"));
+  const cerrar = el("button", "bchat__cerrar", "×");
+  cerrar.type = "button";
+  cerrar.setAttribute("aria-label", "Cerrar chat");
+  cab.append(titulo, cerrar);
+  const lista = el("div", "bchat__mensajes");
+  lista.setAttribute("aria-live", "polite");
+  const form = el("form", "bchat__form");
+  const entrada = el("textarea", "bchat__entrada");
+  entrada.rows = 1; entrada.maxLength = 1000; entrada.placeholder = "Escribe un mensaje";
+  entrada.setAttribute("aria-label", "Mensaje");
+  const enviar = el("button", "bchat__enviar", "➤");
+  enviar.type = "submit"; enviar.setAttribute("aria-label", "Enviar");
+  form.append(entrada, enviar);
+  const aviso = el("p", "bchat__aviso", "Guardamos esta conversación para atenderte mejor. No compartas datos sensibles.");
+  panel.append(cab, lista, aviso, form);
+  raiz.append(panel, boton);
+
+  function burbuja(rol, texto) {
+    const b = el("div", "bchat__burbuja bchat__burbuja--" + (rol === "user" ? "yo" : rol === "assistant" ? "bot" : "sistema"), texto);
+    lista.append(b);
+    lista.scrollTop = lista.scrollHeight;
+    return b;
+  }
+
+  function alternar(abrir) {
+    abierto = abrir;
+    panel.hidden = !abrir;
+    boton.setAttribute("aria-expanded", String(abrir));
+    raiz.classList.toggle("bchat--abierto", abrir);
+    if (abrir) {
+      if (!lista.childElementCount) burbuja("assistant", "¡Hola! Soy el asistente de Biaani. ¿En qué te ayudo? 💡");
+      entrada.focus();
+    }
+  }
+
+  async function mandar(texto) {
+    enviando = true; enviar.disabled = true;
+    burbuja("user", texto);
+    const escribiendo = burbuja("sistema", "escribiendo…");
+    try {
+      const r = await fetch(BASE + "/enviar", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-Biaani-Chat": "1" },
+        body: JSON.stringify({ texto })
+      });
+      const d = await r.json().catch(() => ({}));
+      escribiendo.remove();
+      if (r.status === 429) burbuja("sistema", "Vas muy rápido 🙂 espera un momento y vuelve a intentar.");
+      else if (d.respuesta) burbuja("assistant", d.respuesta);
+      else if (d.error) burbuja("sistema", d.error);
+      else if (r.ok) burbuja("sistema", "Recibimos tu mensaje. Una persona del equipo te contestará aquí pronto.");
+      else burbuja("sistema", "No se pudo enviar. Inténtalo de nuevo.");
+    } catch (e) {
+      escribiendo.remove();
+      burbuja("sistema", "Sin conexión. Inténtalo de nuevo.");
+    }
+    enviando = false; enviar.disabled = false; entrada.focus();
+  }
+
+  boton.addEventListener("click", () => alternar(!abierto));
+  cerrar.addEventListener("click", () => { alternar(false); boton.focus(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) { alternar(false); boton.focus(); } });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = entrada.value.trim();
+    if (!t || enviando) return;
+    entrada.value = "";
+    mandar(t);
+  });
+  entrada.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+
+  // Solo se muestra si el chat está activo en el servidor; trae la conversación anterior.
+  fetch(BASE + "/estado", { credentials: "same-origin" })
+    .then((r) => r.ok ? r.json() : { activo: false })
+    .then((d) => {
+      if (!d.activo) return;
+      (d.historial || []).forEach((m) => burbuja(m.rol, m.texto));
+      document.body.append(raiz);
+    })
+    .catch(() => {});
+})();

@@ -1,0 +1,53 @@
+/* BIAANI · tokens de marca v1 (2026-11-27)
+   Sirven igual para SVG (<style>) y para HyperFrames (HTML).
+   Modo claro = impresos, flyers, guías, posts de feed.
+   Modo oscuro = reels, historias, pantallas. Activar con <body data-modo="oscuro">. */
+
+:root {
+  /* base */
+  --carbon:  #20201E;
+  --hueso:   #F4EBDC;
+  --azul:    #4B49E8;
+  --verde:   #8AB801;
+  --naranja: #F16A3A;
+
+  /* tintes (fondos grandes, manchas, tarjetas) = 22 % del color sobre hueso */
+  --azul-tinte:    #CFC7DF;
+  --verde-tinte:   #DDE0AC;
+  --naranja-tinte: #F3CFB8;
+
+  /* "tinta": SOLO si necesitas texto verde o naranja sobre hueso (pasa 4.5:1) */
+  --verde-tinta:   #4F7000;
+  --naranja-tinta: #B83C00;
+
+  /* roles */
+  --fondo:      var(--hueso);
+  --superficie: #FFFFFF99;   /* tarjetas: blanco al 60 % */
+  --texto:      var(--carbon);
+  --contorno:   var(--carbon);
+
+  /* tipografía */
+  --fuente-titulos: "Nunito", "Montserrat", "Arial Rounded MT Bold", sans-serif;
+  --fuente-texto:   "Nunito", "Montserrat", Arial, sans-serif;
+  --fuente-datos:   "Space Mono", "DejaVu Sans Mono", monospace;  /* etiquetas, fechas, precios chicos */
+  --fuente-mate:    "Cambria Math", "STIX Two Math", Georgia, serif;
+
+  /* trazo estilo sticker */
+  --trazo: 3px;
+  --radio: 26px;
+}
+
+[data-modo="oscuro"] {
+  --azul:    #8393FF;
+  --verde:   #C7F000;   /* el lima original de la hoja de marca vive aquí */
+  --naranja: #FF7F53;
+
+  --azul-tinte:    #282E4C;
+  --verde-tinte:   #384225;
+  --naranja-tinte: #503328;
+
+  --fondo:      var(--carbon);
+  --superficie: #2C2C29;
+  --texto:      var(--hueso);
+  --contorno:   var(--hueso);
+}

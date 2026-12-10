@@ -1,0 +1,67 @@
+{% extends "panel.html" %}
+{% from "admin/_avatar.html" import avatar, plataforma, nombre %}
+{% block titulo %}Chatbot web{% endblock %}
+{% block clase_body %}pantalla-chat{% endblock %}
+{% block clase_contenido %} panel__contenido--chat{% endblock %}
+{% block cabeza %}<script src="{{ P }}/estatico/visor.js" defer></script>{% endblock %}
+{% block contenido %}
+<div class="wa{% if actual %} wa--abierto{% endif %}" id="visor"
+     data-intervalo="{{ refresco }}" data-ultimo="{{ ultimo }}"
+     data-conv="{{ actual.id if actual and not antes else '' }}"
+     data-desde="{{ actual.mensajes[0].id if actual and actual.mensajes and not antes else 0 }}"
+     data-url="{{ P }}/admin/chats-actualizar" data-q="{{ q }}" data-plat="{{ plat }}">
+
+  <aside class="wa__lista" aria-label="Conversaciones">
+    <header class="wa__cab">
+      <img class="avatar" src="{{ P }}/estatico/img/biaani-avatar.svg" alt="" width="40" height="40">
+      <h1>Chats</h1>
+      {% if ejemplo %}<span class="pildora pildora--naranja" title="Sin DATABASE_URL: datos inventados">Ejemplo</span>{% endif %}
+      <span class="en-vivo" title="Se actualiza cada {{ refresco }} s" aria-hidden="true"></span>
+    </header>
+    <form class="wa__buscar" method="get" action="{{ P }}/admin/chats" role="search">
+      <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o número" maxlength="80" aria-label="Buscar conversación">
+      {% if plat %}<input type="hidden" name="plat" value="{{ plat }}">{% endif %}
+    </form>
+    <nav class="wa__filtros" aria-label="Filtrar por canal">
+      {% for v, t in [('', 'Todos'), ('whatsapp', 'WhatsApp'), ('telegram', 'Telegram'), ('web', 'Web')] %}
+        <a href="{{ P }}/admin/chats{% if v or q %}?{% endif %}{% if q %}q={{ q|urlencode }}{% endif %}{% if v and q %}&amp;{% endif %}{% if v %}plat={{ v }}{% endif %}" class="chip{% if plat == v %} es-activo{% endif %}">{{ t }}</a>
+      {% endfor %}
+    </nav>
+    <ul class="wa__items" id="visor-lista">{% include "admin/_lista_chats.html" %}</ul>
+  </aside>
+
+  <section class="wa__chat" aria-label="Conversación">
+  {% if actual %}
+    <header class="wa__cab wa__cab--chat">
+      <a class="wa__icono wa__volver" href="{{ P }}/admin/chats{{ qs }}" aria-label="Volver a la lista">←</a>
+      {{ avatar(nombre(actual), actual.contacto) }}
+      <div class="wa__quien">
+        <h2>{{ nombre(actual) }}</h2>
+        <p>{{ plataforma(actual.plataforma) }} <span class="dato">{{ ('+' ~ actual.contacto) if actual.plataforma == 'whatsapp' else ('id ' ~ actual.contacto[:14] ~ ('…' if actual.contacto|length > 14 else '')) }}</span></p>
+      </div>
+      <span class="pildora">Solo lectura</span>
+    </header>
+
+    <div class="wa__mensajes" id="visor-mensajes" tabindex="0" aria-live="polite">
+      {% if antes %}<a class="wa__mas" href="{{ P }}/admin/chats/{{ actual.id }}{{ qs }}">Ir a lo más reciente ↓</a>{% endif %}
+      {% with mensajes=actual.mensajes %}{% include "admin/_mensajes.html" %}{% endwith %}
+      {% if actual.mensajes %}<p class="wa__dia"><span>{{ actual.mensajes[-1].cuando|dia }}</span></p>{% else %}<p class="wa__dia"><span>Sin mensajes</span></p>{% endif %}
+      {% if actual.hay_mas %}
+        <a class="wa__mas" href="{{ P }}/admin/chats/{{ actual.id }}?antes={{ actual.mensajes[-1].id }}{{ ('&q=' ~ q|urlencode) if q else '' }}{{ ('&plat=' ~ plat) if plat else '' }}">↑ Mensajes anteriores</a>
+      {% endif %}
+    </div>
+
+    <footer class="wa__pie">
+      <div class="wa__caja" aria-disabled="true">Por ahora solo puedes leer. Tomar el control (modo manual) llega en la siguiente fase.</div>
+    </footer>
+  {% else %}
+    <div class="wa__bienvenida">
+      <img src="{{ P }}/estatico/img/biaani-isotipo.svg" alt="" width="96" height="96">
+      <h2>Chatbot web de Biaani</h2>
+      <p>Elige una conversación para leerla. Ves lo que escriben por WhatsApp, Telegram y la burbuja de la página, y lo que contestó el bot. Se actualiza cada {{ refresco }} s.</p>
+      <p class="letra-chica">🔒 Solo lectura · la base se abre con un usuario que no puede modificar las conversaciones.</p>
+    </div>
+  {% endif %}
+  </section>
+</div>
+{% endblock %}

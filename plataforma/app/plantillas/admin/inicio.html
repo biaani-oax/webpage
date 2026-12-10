@@ -1,0 +1,41 @@
+{% extends "panel.html" %}
+{% from "_macros.html" import puerta, estado %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Hola, {{ usuario.mostrar.split(' ')[0] }}</h1>
+  <p class="bajada">Modo administrador.</p>
+
+  <div class="cifras">
+    {% for e in ['pendiente', 'activo', 'pausado', 'bloqueado'] %}
+      <a class="cifra cifra--{{ e }}" href="{{ P }}/admin/usuarios?estado={{ e }}">
+        <strong>{{ conteo.get(e, 0) }}</strong><span>{{ e|capitalize }}{{ 's' if conteo.get(e, 0) != 1 else '' }}</span>
+      </a>
+    {% endfor %}
+  </div>
+  {% if conteo.get('pendiente') %}
+    <p class="nota nota--azul">Tienes <strong>{{ conteo.pendiente }}</strong> {{ 'persona' if conteo.pendiente == 1 else 'personas' }} esperando activación. <a href="{{ P }}/admin/usuarios?estado=pendiente">Revisar</a></p>
+  {% endif %}
+
+  <div class="rejilla">
+    <article class="puerta puerta--verde">
+      <img src="{{ P }}/estatico/img/iconos/chat.svg" alt="" width="56" height="56">
+      <div>
+        <p class="etiqueta">WhatsApp · Telegram · Web</p>
+        <h2>Chatbot web</h2>
+        <p>Lee lo que le escriben al bot y lo que contestó.{% if ejemplo %} <strong>Ahora con datos de ejemplo</strong> (falta DATABASE_URL).{% endif %}</p>
+      </div>
+      <a class="boton boton--cta" href="{{ P }}/admin/chats">Abrir chats</a>
+    </article>
+    {% for h in moodle %}{{ puerta(h, 'azul') }}{% endfor %}
+  </div>
+
+  <section class="tarjeta-panel bitacora" aria-labelledby="t-bitacora">
+    <h2 id="t-bitacora">Últimos cambios</h2>
+    {% for b in bitacora %}
+      <p><time class="dato">{{ b.cuando|dia }} {{ b.cuando|hora }}</time> · {{ b.correo }} · <strong>{{ b.accion }}</strong>
+        <span class="dato">{% for k, v in b.detalle.items() %}{{ k }}={{ v }} {% endfor %}</span></p>
+    {% else %}
+      <p class="letra-chica">Aquí aparecerá quién cambió qué y cuándo.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

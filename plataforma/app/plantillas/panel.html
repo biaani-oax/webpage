@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% macro enlace(clave, url, icono, texto) -%}
+<a href="{{ url }}" class="lateral__enlace{% if (pestana or seccion) == clave %} es-activo{% endif %}"{% if (pestana or seccion) == clave %} aria-current="page"{% endif %}>
+  <img src="{{ P }}/estatico/img/iconos/{{ icono }}.svg" alt="" width="28" height="28"><span>{{ texto }}</span>
+</a>
+{%- endmacro %}
+{% block cuerpo %}
+<div class="panel">
+  <nav class="lateral" aria-label="Secciones">
+    {% if usuario.rol == 'admin' and not seccion %}
+      {{ enlace('inicio', P ~ '/admin', 'papel-picado', 'Inicio') }}
+      {{ enlace('usuarios', P ~ '/admin/usuarios', 'birrete', 'Usuarios') }}
+      {{ enlace('herramientas', P ~ '/admin/herramientas', 'rompecabezas', 'Herramientas') }}
+      {{ enlace('chats', P ~ '/admin/chats', 'chat', 'Chatbot web') }}
+      {{ enlace('chatbot', P ~ '/admin/chatbot', 'robot', 'Chatbot') }}
+      <span class="lateral__separador" role="separator"></span>
+      {{ enlace('vista', P ~ '/alumno', 'ninos-programando', 'Vista de alumno') }}
+    {% else %}
+      {{ enlace('inicio', P ~ '/alumno', 'rompecabezas', 'Mis herramientas') }}
+      {{ enlace('perfil', P ~ '/alumno/perfil', 'birrete', 'Mi perfil') }}
+      {% if usuario.rol == 'admin' %}
+        <span class="lateral__separador" role="separator"></span>
+        {{ enlace('admin', P ~ '/admin', 'robot', 'Volver al panel') }}
+      {% endif %}
+    {% endif %}
+  </nav>
+  <main class="panel__contenido{% block clase_contenido %}{% endblock %}" id="contenido">
+    {% if aviso %}<p class="aviso aviso--{{ aviso.tipo }}" role="status">{{ aviso.texto }}</p>{% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

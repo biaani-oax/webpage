@@ -1,0 +1,314 @@
+"""Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor) y Chatbot (ajustes)."""
+import logging
+import re
+from datetime import date
+
+import httpx2 as httpx
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+
+from . import ajustes_bot, chats, db
+from .alumno import limpiar_perfil, subir_foto_de
+from .config import PREFIJO
+from .seguridad import es_admin, requiere_admin, revisar_csrf
+from .web import ICONOS, avisar, pagina, plantillas
+
+router = APIRouter(prefix=f"{PREFIJO}/admin")
+log = logging.getLogger("biaani.admin")
+
+REFRESCO_MIN, REFRESCO_MAX = 3, 300
+
+
+# ---------- Inicio ----------
+
+@router.get("")
+async def inicio(request: Request, u: dict = Depends(requiere_admin)):
+    return await pagina(request, "admin/inicio.html", usuario=u, pestana="inicio",
+                        conteo=await db.conteo_estados(), bitacora=await db.bitacora(15),
+                        ejemplo=chats.modo_ejemplo(),
+                        moodle=[h for h in await db.herramientas(True) if h["clave"].startswith("moodle")])
+
+
+# ---------- Usuarios ----------
+
+@router.get("/usuarios")
+async def usuarios(request: Request, q: str = Query("", max_length=80), estado: str = Query("", max_length=12),
+                   u: dict = Depends(requiere_admin)):
+    return await pagina(request, "admin/usuarios.html", usuario=u, pestana="usuarios",
+                        lista=await db.lista_usuarios(q, estado), q=q, estado=estado,
+                        conteo=await db.conteo_estados(), nuevos=await db.ajuste("nuevos_alumnos", "pendiente"),
+                        estados=db.ESTADOS)
+
+
+@router.post("/usuarios/registro")
+async def registro(request: Request, nuevos: str = Form(...), csrf: str = Form(""),
+                   u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    if nuevos not in ("pendiente", "activo"):
+        raise HTTPException(400, "Opción no válida.")
+    await db.guardar_ajuste("nuevos_alumnos", nuevos, u["correo"])
+    await db.anotar(u["correo"], "registro", nuevos_alumnos=nuevos)
+    avisar(request, "Listo: quien entre por primera vez quedará " + ("activo." if nuevos == "activo" else "pendiente hasta que lo actives."))
+    return RedirectResponse(f"{PREFIJO}/admin/usuarios", status_code=303)
+
+
+@router.post("/usuarios/nuevo")
+async def usuario_nuevo(request: Request, correo: str = Form(...), csrf: str = Form(""),
+                        u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    correo = correo.strip().lower()
+    if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,190}\.[a-z]{2,}", correo):
+        avisar(request, "Ese correo no parece válido.", "error")
+        return RedirectResponse(f"{PREFIJO}/admin/usuarios", status_code=303)
+    fila = await db.preregistrar(correo, "activo")
+    if fila is None:
+        existente = await db.usuario_por_correo(correo)
+        return RedirectResponse(f"{PREFIJO}/admin/usuarios/{existente['id']}", status_code=303)
+    await db.anotar(u["correo"], "alta", correo=correo)
+    avisar(request, f"Agregamos a {correo}. Ya puede entrar con su cuenta de Google.")
+    return RedirectResponse(f"{PREFIJO}/admin/usuarios/{fila['id']}", status_code=303)
+
+
+async def _ficha(request: Request, admin_: dict, uid: int, perfil=None, errores=None, status_code=200):
+    fila = await db.usuario_por_id(uid)
+    if not fila:
+        raise HTTPException(404, "Ese usuario no existe.")
+    return await pagina(request, "admin/usuario.html", status_code=status_code, usuario=admin_,
+                        pestana="usuarios", alumno=fila, perfil=perfil or fila, errores=errores or {},
+                        es_admin_alumno=es_admin(fila["correo"]), estados=db.ESTADOS,
+                        herramientas=[h for h in await db.herramientas() if h["para"] != "admin"],
+                        permisos=await db.permisos_de(uid))
+
+
+@router.get("/usuarios/{uid}")
+async def ficha(request: Request, uid: int, u: dict = Depends(requiere_admin)):
+    return await _ficha(request, u, uid)
+
+
+def _url_ok(v: str) -> bool:
+    return bool(re.fullmatch(r"https?://[^\s<>\"']{3,300}", v))
+
+
+@router.post("/usuarios/{uid}")
+async def guardar_ficha(request: Request, uid: int, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    fila = await db.usuario_por_id(uid)
+    if not fila:
+        raise HTTPException(404)
+
+    datos, errores = limpiar_perfil(form)
+    errores.pop("nombre", None)                       # admin puede dejarlo vacío (alta por correo)
+    estado = form.get("estado", fila["estado"])
+    if estado not in db.ESTADOS or (es_admin(fila["correo"]) and estado == "bloqueado"):
+        errores["estado"] = "Estado no válido."
+    notas = (form.get("notas_admin") or "").strip()[:2000] or None
+
+    permisos = {}
+    for h in await db.herramientas():
+        if h["para"] != "asignada" or form.get(f"h_{h['id']}") != "1":
+            continue
+        url = (form.get(f"url_{h['id']}") or "").strip() or None
+        vence = (form.get(f"vence_{h['id']}") or "").strip() or None
+        if url and not _url_ok(url):
+            errores[f"url_{h['id']}"] = "La dirección debe empezar con https://"
+        if vence:
+            try:
+                vence = date.fromisoformat(vence)
+            except ValueError:
+                errores[f"vence_{h['id']}"] = "Fecha no válida."
+        permisos[h["id"]] = {"url_propia": url, "vence": vence}
+
+    if errores:
+        return await _ficha(request, u, uid, perfil={**dict(fila), **datos, "estado": estado, "notas_admin": notas},
+                            errores=errores, status_code=422)
+    await db.guardar_perfil(uid, datos)
+    await db.guardar_admin_usuario(uid, estado, notas)
+    await db.guardar_permisos(uid, permisos)
+    await db.anotar(u["correo"], "usuario", correo=fila["correo"], estado=estado,
+                    herramientas=sorted(permisos))
+    avisar(request, "Cambios guardados.")
+    return RedirectResponse(f"{PREFIJO}/admin/usuarios/{uid}", status_code=303)
+
+
+@router.post("/usuarios/{uid}/foto")
+async def foto_alumno(request: Request, uid: int, foto: UploadFile = File(...), csrf: str = Form(""),
+                      u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    if not await db.usuario_por_id(uid):
+        raise HTTPException(404)
+    error = await subir_foto_de(request, uid, foto)
+    avisar(request, error or "Foto actualizada.", "error" if error else "ok")
+    return RedirectResponse(f"{PREFIJO}/admin/usuarios/{uid}", status_code=303)
+
+
+# ---------- Herramientas ----------
+
+@router.get("/herramientas")
+async def herramientas(request: Request, editar: str | None = None, u: dict = Depends(requiere_admin)):
+    lista = await db.herramientas()
+    actual = None
+    if editar == "nueva":
+        actual = {"id": None, "clave": "", "nombre": "", "descripcion": "", "url": "", "icono": "chip-ia",
+                  "para": "asignada", "orden": 100, "activa": True}
+    elif editar and editar.isdigit():
+        actual = await db.herramienta(int(editar))
+    return await pagina(request, "admin/herramientas.html", usuario=u, pestana="herramientas",
+                        lista=lista, actual=actual, error=None)
+
+
+@router.post("/herramientas")
+async def guardar_herramienta(request: Request, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    hid = int(form["id"]) if (form.get("id") or "").isdigit() else None
+    d = {
+        "clave": (form.get("clave") or "").strip().lower(),
+        "nombre": " ".join((form.get("nombre") or "").split())[:60],
+        "descripcion": " ".join((form.get("descripcion") or "").split())[:200],
+        "url": (form.get("url") or "").strip() or None,
+        "icono": form.get("icono") if form.get("icono") in ICONOS else "chip-ia",
+        "para": form.get("para") if form.get("para") in db.PARA else "asignada",
+        "orden": int(form["orden"]) if (form.get("orden") or "").lstrip("-").isdigit() else 100,
+        "activa": form.get("activa") == "1",
+    }
+    error = None
+    if not d["nombre"]:
+        error = "Ponle un nombre."
+    elif d["url"] and not _url_ok(d["url"]):
+        error = "La dirección debe empezar con https:// (o http:// dentro de tu red)."
+    elif hid is None and not re.fullmatch(r"[a-z0-9-]{2,40}", d["clave"]):
+        error = "La clave: solo minúsculas, números y guiones (ej. estacion-gpu)."
+    if error:
+        return await pagina(request, "admin/herramientas.html", status_code=422, usuario=u,
+                            pestana="herramientas", lista=await db.herramientas(),
+                            actual={**d, "id": hid}, error=error)
+    try:
+        hid = await db.guardar_herramienta(hid, d)
+    except Exception as e:      # clave repetida
+        if "unique" not in str(e).lower():
+            raise
+        return await pagina(request, "admin/herramientas.html", status_code=422, usuario=u,
+                            pestana="herramientas", lista=await db.herramientas(),
+                            actual={**d, "id": None}, error="Ya existe una herramienta con esa clave.")
+    await db.anotar(u["correo"], "herramienta", clave=d["clave"] or hid, url=d["url"], activa=d["activa"])
+    avisar(request, f"Guardamos «{d['nombre']}».")
+    return RedirectResponse(f"{PREFIJO}/admin/herramientas", status_code=303)
+
+
+# ---------- Chatbot web (visor estilo WhatsApp Web) ----------
+
+def _qs(q: str, plat: str) -> str:
+    from urllib.parse import urlencode
+    p = {k: v for k, v in (("q", q), ("plat", plat)) if v}
+    return ("?" + urlencode(p)) if p else ""
+
+
+@router.get("/chats")
+@router.get("/chats/{conv_id}")
+async def visor_chats(request: Request, conv_id: int | None = None,
+                      q: str = Query("", max_length=80), plat: str = Query("", max_length=10),
+                      antes: int | None = Query(None, ge=1), u: dict = Depends(requiere_admin)):
+    lista = await chats.lista_conversaciones(q, plat)
+    actual = None
+    if conv_id is not None:
+        actual = await chats.conversacion(conv_id, antes)
+        if actual is None:
+            raise HTTPException(404, "Esa conversación no existe.")
+    return await pagina(request, "admin/chats.html", usuario=u, pestana="chats", lista=lista, actual=actual,
+                        q=q, plat=plat if plat in chats.PLATAFORMAS else "", qs=_qs(q, plat),
+                        ejemplo=chats.modo_ejemplo(), ultimo=await chats.ultimo_id(),
+                        refresco=await db.ajuste("visor_refresco_seg", 5), antes=antes)
+
+
+@router.get("/chats-actualizar")
+async def visor_actualizar(request: Request, ultimo: int = Query(0, ge=0), conv: int | None = Query(None, ge=1),
+                           desde: int = Query(0, ge=0), q: str = Query("", max_length=80),
+                           plat: str = Query("", max_length=10), u: dict = Depends(requiere_admin)):
+    """Lo llama visor.js cada N segundos. Si no hay mensajes nuevos en TODA la base,
+    responde 204 sin consultar nada más (una sola lectura barata por intervalo)."""
+    nuevo_ultimo = await chats.ultimo_id()
+    if nuevo_ultimo == ultimo:
+        return Response(status_code=204)
+    entorno = {"P": PREFIJO, "qs": _qs(q, plat)}
+    lista = await chats.lista_conversaciones(q, plat)
+    html_lista = plantillas.get_template("admin/_lista_chats.html").render(lista=lista, actual={"id": conv}, **entorno)
+    html_mensajes, nuevo_desde = "", desde
+    if conv:
+        msgs = await chats.mensajes_nuevos(conv, desde)
+        if msgs:
+            nuevo_desde = msgs[0]["id"]
+            html_mensajes = plantillas.get_template("admin/_mensajes.html").render(mensajes=msgs, **entorno)
+    return JSONResponse({"ultimo": nuevo_ultimo, "desde": nuevo_desde, "lista": html_lista,
+                         "mensajes": html_mensajes})
+
+
+# ---------- Chatbot (ajustes) ----------
+
+async def _modelos_de(host: str) -> list[str]:
+    """Modelos instalados en un Ollama (para la lista del formulario). Si no responde, lista vacía."""
+    host = (host or "http://127.0.0.1:11434").rstrip("/")
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as cli:
+            r = await cli.get(f"{host}/api/tags")
+            return sorted(m["name"] for m in r.json().get("models", []))
+    except Exception:
+        return []
+
+
+@router.get("/chatbot")
+async def chatbot(request: Request, u: dict = Depends(requiere_admin)):
+    versiones = await chats.ajustes_bot_versiones()
+    actuales = ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None)
+    modelos = await _modelos_de(actuales["host"]) if actuales["proveedor"] == "ollama" else []
+    return await pagina(request, "admin/chatbot.html", usuario=u, pestana="chatbot", valores=actuales,
+                        campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=modelos, error=None,
+                        refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=chats.modo_ejemplo())
+
+
+@router.post("/chatbot")
+async def guardar_chatbot(request: Request, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    versiones = await chats.ajustes_bot_versiones()
+    if versiones is None:
+        raise HTTPException(409, "La base del chatbot aún no tiene la tabla bot_ajustes: actualiza whatsapp-chatbot.")
+    try:
+        datos = ajustes_bot.validar(form)
+    except ajustes_bot.ErrorAjustes as e:
+        return await pagina(request, "admin/chatbot.html", status_code=422, usuario=u, pestana="chatbot",
+                            valores={**ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None),
+                                     **{k: form.get(k) for k in ajustes_bot.CAMPOS}},
+                            campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=[], error=str(e),
+                            refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=False)
+    vid = await chats.guardar_ajustes_bot(datos, u["correo"])
+    await db.anotar(u["correo"], "chatbot", version=vid, modelo=datos["modelo"],
+                    piloto_automatico=datos["piloto_automatico"])
+    avisar(request, f"Guardado (versión {vid}). El bot lo toma en unos segundos, sin reiniciar.")
+    return RedirectResponse(f"{PREFIJO}/admin/chatbot", status_code=303)
+
+
+@router.post("/chatbot/restaurar")
+async def restaurar_chatbot(request: Request, version: int = Form(...), csrf: str = Form(""),
+                            u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    versiones = await chats.ajustes_bot_versiones(200) or []
+    v = next((x for x in versiones if x["id"] == version), None)
+    if not v:
+        raise HTTPException(404, "Esa versión no existe.")
+    vid = await chats.guardar_ajustes_bot(ajustes_bot.con_defectos(v["datos"]), u["correo"])
+    await db.anotar(u["correo"], "chatbot-restaurar", desde=version, version=vid)
+    avisar(request, f"Restauramos la versión {version} (quedó como versión {vid}).")
+    return RedirectResponse(f"{PREFIJO}/admin/chatbot", status_code=303)
+
+
+@router.post("/chatbot/visor")
+async def guardar_refresco(request: Request, refresco: int = Form(...), csrf: str = Form(""),
+                           u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    if not REFRESCO_MIN <= refresco <= REFRESCO_MAX:
+        avisar(request, f"El refresco debe estar entre {REFRESCO_MIN} y {REFRESCO_MAX} segundos.", "error")
+    else:
+        await db.guardar_ajuste("visor_refresco_seg", refresco, u["correo"])
+        avisar(request, f"El visor se actualizará cada {refresco} s.")
+    return RedirectResponse(f"{PREFIJO}/admin/chatbot#visor", status_code=303)

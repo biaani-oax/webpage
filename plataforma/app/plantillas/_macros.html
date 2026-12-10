@@ -1,0 +1,34 @@
+{% macro puerta(h, color='azul') -%}
+{% set url = h.url_propia or h.url %}
+<article class="puerta puerta--{{ color }}{% if not url %} puerta--pronto{% endif %}">
+  <img src="{{ P }}/estatico/img/iconos/{{ h.icono }}.svg" alt="" width="56" height="56">
+  <div>
+    {% if h.para == 'admin' %}<p class="etiqueta">Solo administración</p>{% elif h.vence %}<p class="etiqueta">Hasta el {{ h.vence|fecha }}</p>{% endif %}
+    <h2>{{ h.nombre }}</h2>
+    <p>{{ h.descripcion }}</p>
+  </div>
+  {% if url %}
+    <a class="boton boton--cta" href="{{ url }}" target="_blank" rel="noopener noreferrer">Entrar</a>
+  {% else %}
+    <span class="pronto">Próximamente</span>
+  {% endif %}
+</article>
+{%- endmacro %}
+
+{% macro campo(nombre, etiqueta, valor, errores, tipo='text', ayuda=None, largo=None, extra='') -%}
+<label class="campo{% if errores.get(nombre) %} campo--error{% endif %}">
+  <span class="campo__etiqueta">{{ etiqueta }}</span>
+  <input type="{{ tipo }}" name="{{ nombre }}" value="{{ valor if valor is not none else '' }}"{% if largo %} maxlength="{{ largo }}"{% endif %} {{ extra|safe }}>
+  {% if errores.get(nombre) %}<span class="campo__error">{{ errores[nombre] }}</span>{% elif ayuda %}<span class="campo__ayuda">{{ ayuda }}</span>{% endif %}
+</label>
+{%- endmacro %}
+
+{% macro foto(persona, clase='foto') -%}
+{% if persona.foto %}
+  <img class="{{ clase }}" src="{{ P }}/fotos/{{ persona.id }}" alt="Foto de {{ persona.nombre or persona.correo }}" width="150" height="200">
+{% else %}
+  <span class="{{ clase }} {{ clase }}--vacia avatar--{{ persona.correo|color }}" aria-hidden="true">{{ (persona.nombre or persona.nombre_google or persona.correo)|inicial }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro estado(e) -%}<span class="estado estado--{{ e }}">{{ e|capitalize }}</span>{%- endmacro %}

@@ -1,0 +1,32 @@
+# Caddy con HTTPS dentro de Tailscale (fase 1: solo tus aparatos la ven).
+# Cambia el nombre por el de tu servidor: `tailscale status` o la consola de Tailscale → Machines.
+# Requisitos (una vez):
+#   1. Consola de Tailscale → DNS → activar MagicDNS y "HTTPS Certificates".
+#   2. En el servidor: echo 'TS_PERMIT_CERT_UID=caddy' | sudo tee -a /etc/default/tailscaled
+#      sudo systemctl restart tailscaled
+# Caddy pide el certificado de *.ts.net a Tailscale solo.
+
+servidor.tu-tailnet.ts.net {
+	encode zstd gzip
+
+	# La plataforma (Python) vive en /plataforma
+	handle /plataforma* {
+		request_body {
+			max_size 8MB          # la foto más grande que acepta la plataforma es de 6 MB
+		}
+		reverse_proxy 127.0.0.1:8100
+	}
+
+	# Todo lo demás es la página estática
+	handle {
+		root * /srv/biaani/current
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

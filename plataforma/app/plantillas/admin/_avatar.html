@@ -1,0 +1,9 @@
+{% macro avatar(nombre, contacto) -%}
+<span class="avatar avatar--{{ contacto|color }}" aria-hidden="true">{{ nombre|inicial }}</span>
+{%- endmacro %}
+{% macro plataforma(p) -%}
+<span class="plat plat--{{ p }}">{{ {'whatsapp': 'WhatsApp', 'telegram': 'Telegram', 'web': 'Web'}.get(p, p) }}</span>
+{%- endmacro %}
+{% macro nombre(c) -%}
+{{ c.nombre or ('+' ~ c.contacto if c.plataforma == 'whatsapp' else ('Visitante web' if c.plataforma == 'web' else c.contacto)) }}
+{%- endmacro %}

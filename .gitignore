@@ -1,0 +1,14 @@
+# Secretos y entornos: nunca al repo (es público)
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.vscode/
+.idea/
+
+# Fotos de perfil y otros datos de personas: nunca al repo
+plataforma/datos/

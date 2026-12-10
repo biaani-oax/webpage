@@ -1,0 +1,46 @@
+{% extends "panel.html" %}
+{% from "_macros.html" import campo, foto %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Mi perfil</h1>
+  <p class="bajada">Con estos datos y tu foto armamos tu credencial de Biaani. Solo los ve el equipo de Biaani.</p>
+
+  <div class="perfil">
+    <section class="tarjeta-panel perfil__foto" aria-labelledby="t-foto">
+      <h2 id="t-foto">Foto</h2>
+      {{ foto(perfil, 'foto') }}
+      <form method="post" action="{{ P }}/alumno/foto" enctype="multipart/form-data" class="subir-foto">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input class="subir-foto__archivo" type="file" name="foto" accept="image/jpeg,image/png,image/webp" required aria-label="Elegir foto">
+        <button class="boton boton--cta boton--chico" type="submit">Subir</button>
+      </form>
+      <p class="letra-chica">De frente, con fondo liso y buena luz, como para credencial. JPG o PNG, máximo 6 MB. La recortamos a 3:4 y le quitamos los datos ocultos (como la ubicación).</p>
+    </section>
+
+    <form method="post" action="{{ P }}/alumno/perfil" class="tarjeta-panel formulario" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h2>Tus datos</h2>
+      <p class="letra-chica">Entras con <strong>{{ perfil.correo }}</strong> (Google).</p>
+      <div class="formulario__fila">
+        {{ campo('nombre', 'Nombre(s)', perfil.nombre, errores, largo=60, extra='required autocomplete="given-name"') }}
+        {{ campo('apellidos', 'Apellidos', perfil.apellidos, errores, largo=80, extra='autocomplete="family-name"') }}
+      </div>
+      <div class="formulario__fila">
+        {{ campo('fecha_nacimiento', 'Fecha de nacimiento', perfil.fecha_nacimiento, errores, tipo='date', extra='autocomplete="bday"') }}
+        {{ campo('telefono', 'Teléfono / WhatsApp', perfil.telefono, errores, tipo='tel', largo=20, extra='autocomplete="tel"') }}
+      </div>
+      <div class="formulario__fila">
+        {{ campo('escuela', 'Escuela', perfil.escuela, errores, largo=120) }}
+        {{ campo('grado', 'Grado o semestre', perfil.grado, errores, largo=40) }}
+      </div>
+      <fieldset class="formulario__grupo">
+        <legend>Si eres menor de edad: mamá, papá o tutor</legend>
+        <div class="formulario__fila">
+          {{ campo('tutor_nombre', 'Nombre', perfil.tutor_nombre, errores, largo=120) }}
+          {{ campo('tutor_telefono', 'Teléfono', perfil.tutor_telefono, errores, tipo='tel', largo=20) }}
+        </div>
+      </fieldset>
+      <button class="boton boton--cta" type="submit">Guardar</button>
+    </form>
+  </div>
+{% endblock %}
