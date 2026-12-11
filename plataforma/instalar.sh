@@ -10,7 +10,10 @@
 #      con el que la página lee los chats y guarda los ajustes del bot.
 #   3. Genera las claves que faltan (Postgres, sesión, llave del chat web). Nunca las imprime.
 #   4. Crea el entorno de Python (.venv) e instala lo necesario.
-#   5. Escribe plataforma/.env (guarda copia del anterior) y pone la llave del chat en el .env del bot.
+#   5. Escribe plataforma/.env (guarda copia del anterior) y pone la llave del chat en el .env del bot
+#      (y reinicia biaani-bot si la llave cambió).
+#   6. Instala el servicio biaani-plataforma (systemd) y lo reinicia: arranca solo con el servidor.
+#      Para editar con recarga automática: ./desarrollo.sh
 # Lo que ya existe no se toca: las claves se conservan si todavía funcionan.
 set -euo pipefail
 
@@ -20,7 +23,7 @@ ENV="$AQUI/.env"
 # ---------- opciones ----------
 ADMIN="" BASE_URL="" GOOGLE_ID="" GOOGLE_SECRET="" ENTORNO=""
 CHATBOT_DB="biaani_chatbot" BOT_ENV="" BOT_URL="" PG_HOST="127.0.0.1" PG_PORT="5432"
-NUEVAS_CLAVES=0 SIN_VENV=0
+NUEVAS_CLAVES=0 SIN_VENV=0 SIN_SERVICIO=0 ESCUCHAR=""
 
 ayuda() {
   cat <<'TXT'
@@ -39,6 +42,10 @@ Uso: ./instalar.sh [opciones]
   --pg-host / --pg-port    Servidor de Postgres. Por defecto: 127.0.0.1 / 5432
   --nuevas-claves          Cambia TODAS las claves y llaves (cierra sesiones; reinicia bot y plataforma)
   --sin-venv               No crea ni actualiza .venv
+  --escuchar HOST          Dónde escucha el servicio. Por defecto sale de --base-url: con http://…:8100
+                           escucha en ese nombre/IP (solo se llega por Tailscale); con https:// o sin
+                           puerto (Caddy o "tailscale serve" adelante), en 127.0.0.1
+  --sin-servicio           No instala ni reinicia el servicio biaani-plataforma
   -h, --help               Esta ayuda
 
 Las opciones que no pases conservan lo que ya haya en plataforma/.env.
@@ -59,6 +66,8 @@ while [[ $# -gt 0 ]]; do
     --pg-port) PG_PORT="$2"; shift 2 ;;
     --nuevas-claves) NUEVAS_CLAVES=1; shift ;;
     --sin-venv) SIN_VENV=1; shift ;;
+    --sin-servicio) SIN_SERVICIO=1; shift ;;
+    --escuchar) ESCUCHAR="$2"; shift 2 ;;
     -h|--help) ayuda; exit 0 ;;
     *) echo "Opción desconocida: $1 (usa --help)"; exit 1 ;;
   esac
@@ -195,16 +204,75 @@ ok "plataforma/.env escrito (permisos 600; copia del anterior junto a él)"
 # ---------- 5. .env del bot ----------
 paso "5. Llave del chat web en el bot"
 if [[ -z "$BOT_ENV" && -f "$HOME/projects/chatbot/.env" ]]; then BOT_ENV="$HOME/projects/chatbot/.env"; fi
-BOT_LISTO=0
+BOT_LISTO=0 BOT_CAMBIO=0
 if [[ -n "$BOT_ENV" && -w "$BOT_ENV" ]]; then
   export WEB_CHAT_TOKEN="$TOKEN"
   RET="$(leer_env "$BOT_ENV" WEB_RETENCION_DIAS)"; export WEB_RETENCION_DIAS="${RET:-30}"
+  [[ "$(leer_env "$BOT_ENV" WEB_CHAT_TOKEN)" == "$TOKEN" && -n "$RET" ]] || BOT_CAMBIO=1
   cp -p "$BOT_ENV" "$BOT_ENV.respaldo-$(date +%Y%m%d-%H%M%S)"
   poner_env "$BOT_ENV" WEB_CHAT_TOKEN WEB_RETENCION_DIAS
   ok "WEB_CHAT_TOKEN y WEB_RETENCION_DIAS=$WEB_RETENCION_DIAS en $BOT_ENV"
   BOT_LISTO=1
 else
   echo "  ! No encontré el .env del bot (o no puedo escribirlo). Corre otra vez con --bot-env /ruta/al/chatbot/.env"
+fi
+
+BOT_REINICIADO=0
+if [[ $BOT_CAMBIO == 1 ]] && systemctl cat biaani-bot >/dev/null 2>&1; then
+  if sudo systemctl restart biaani-bot; then ok "biaani-bot reiniciado (ya usa la llave nueva)"; BOT_REINICIADO=1
+  else echo "  ! No pude reiniciar biaani-bot: sudo systemctl restart biaani-bot"; fi
+elif [[ $BOT_LISTO == 1 && $BOT_CAMBIO == 0 ]]; then
+  ok "la llave del bot no cambió (no hace falta reiniciarlo)"; BOT_REINICIADO=1
+fi
+
+# ---------- 6. servicio ----------
+SERVICIO="biaani-plataforma"
+URL_HOST="$(python3 -c "import sys; from urllib.parse import urlsplit; print(urlsplit(sys.argv[1]).hostname or '')" "$BASE_URL")"
+URL_PUERTO="$(python3 -c "import sys; from urllib.parse import urlsplit; print(urlsplit(sys.argv[1]).port or '')" "$BASE_URL")"
+PUERTO=8100
+if [[ -n "$ESCUCHAR" ]]; then
+  export ESCUCHAR; poner_env "$ENV" ESCUCHAR          # elegida a mano: se recuerda para la próxima vez
+else
+  ESCUCHAR="$(leer_env "$ENV" ESCUCHAR)"
+fi
+if [[ -z "$ESCUCHAR" ]]; then
+  # http://nombre:8100 → el navegador llega directo a uvicorn (solo por Tailscale).
+  # https:// o sin puerto → hay alguien adelante (Caddy, tailscale serve/funnel) que manda a 127.0.0.1.
+  if [[ "$BASE_URL" == http://* && "$URL_PUERTO" == "$PUERTO" && "$URL_HOST" != "localhost" ]]; then
+    ESCUCHAR="$URL_HOST"
+  else
+    ESCUCHAR="127.0.0.1"
+  fi
+fi
+[[ "$ESCUCHAR" =~ ^[A-Za-z0-9.:_-]+$ ]] || falla "--escuchar: dirección inválida ($ESCUCHAR)"
+SERVICIO_OK=0
+if [[ $SIN_SERVICIO == 1 ]]; then
+  :
+elif ! command -v systemctl >/dev/null || [[ ! -d /run/systemd/system ]]; then
+  echo "  ! Este equipo no usa systemd: arráncala a mano con ./desarrollo.sh"
+else
+  paso "6. Servicio $SERVICIO (arranca solo con el servidor)"
+  FOTOS="$(leer_env "$ENV" FOTOS_DIR)"; DATOS="$AQUI/datos"
+  mkdir -p "$DATOS"; chmod 700 "$DATOS"
+  [[ -n "$FOTOS" ]] && { mkdir -p "$FOTOS"; DATOS="$DATOS $FOTOS"; }
+  UNIDAD_TMP="$(mktemp)"
+  sed -e "s|@USUARIO@|$(id -un)|g" -e "s|@GRUPO@|$(id -gn)|g" -e "s|@CARPETA@|$AQUI|g" \
+      -e "s|@HOST@|$ESCUCHAR|g" -e "s|@PUERTO@|$PUERTO|g" -e "s|@DATOS@|$DATOS|g" \
+      "$AQUI/despliegue/$SERVICIO.service" > "$UNIDAD_TMP"
+  sudo install -m 644 "$UNIDAD_TMP" "/etc/systemd/system/$SERVICIO.service"; rm -f "$UNIDAD_TMP"
+  sudo systemctl daemon-reload
+  sudo systemctl enable -q "$SERVICIO"
+  sudo systemctl restart "$SERVICIO"
+  sleep 3
+  if systemctl is-active --quiet "$SERVICIO"; then
+    ok "$SERVICIO corriendo en $ESCUCHAR:$PUERTO como $(id -un) (y arranca solo al prender el servidor)"
+    SERVICIO_OK=1
+  else
+    echo "  ! $SERVICIO no arrancó. Últimas líneas:"
+    sudo journalctl -u "$SERVICIO" -n 15 --no-pager | sed 's/^/      /'
+    echo "    ¿Tienes un uvicorn abierto a mano en el puerto $PUERTO? Ciérralo (Ctrl+C) y:"
+    echo "    sudo systemctl restart $SERVICIO"
+  fi
 fi
 
 # ---------- listo ----------
@@ -216,7 +284,12 @@ echo "  Entorno:       $ENTORNO"
 [[ -z "$GOOGLE_OK" ]] && echo "  Google:        sin configurar (pasa --google-id y --google-secret; mientras, usa 'Probar como admin' en desarrollo)"
 [[ -n "$GOOGLE_OK" ]] && echo "  Google:        agrega en Google Cloud este URI de redirección: $BASE_URL/plataforma/auth/callback"
 echo
-echo "  Siguiente:"
-[[ $BOT_LISTO == 1 ]] && echo "    sudo systemctl restart biaani-bot        # para que el bot lea la llave nueva"
-HOST="$(python3 -c "from urllib.parse import urlsplit; print(urlsplit('$BASE_URL').hostname)")"
-echo "    cd $AQUI && .venv/bin/uvicorn app.main:app --host $HOST --port 8100 --reload"
+if [[ $SERVICIO_OK == 1 ]]; then
+  echo "  La plataforma ya está corriendo como servicio; no tienes que arrancar nada."
+  echo "    Ver qué pasa:          journalctl -u $SERVICIO -f"
+  echo "    Tras cambiar código:   sudo systemctl restart $SERVICIO   (o vuelve a correr este instalador)"
+  echo "    Editar con recarga:    ./desarrollo.sh   (para el servicio y lo regresa al salir)"
+else
+  echo "  Arráncala con: ./desarrollo.sh"
+fi
+[[ $BOT_LISTO == 1 && $BOT_REINICIADO == 0 ]] && echo "  Falta: sudo systemctl restart biaani-bot   (para que el bot lea la llave nueva)"

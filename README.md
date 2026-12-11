@@ -14,10 +14,10 @@ Página de Biaani (Academia STEAM y Maker Space en Oaxaca), servida desde el ser
 
 ```bash
 git clone https://github.com/biaani-oax/webpage.git && cd webpage
-git checkout claude/project-thread-d4p077
-cd plataforma && ./instalar.sh --admin tu-correo@gmail.com   # Postgres, claves y .env solos
-.venv/bin/uvicorn app.main:app --port 8100 --reload
+cd plataforma && ./instalar.sh --admin tu-correo@gmail.com   # Postgres, claves, .env y servicio solos
 ```
+
+El instalador deja la plataforma corriendo como servicio (`biaani-plataforma`). Para editar con recarga automática: `./desarrollo.sh`.
 
 - http://localhost:8100/ → página de inicio
 - http://localhost:8100/plataforma → entrar (en desarrollo hay botones "Probar como admin/alumno")
