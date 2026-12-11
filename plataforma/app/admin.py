@@ -1,5 +1,6 @@
 """Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor) y Chatbot (ajustes)."""
 import logging
+import os
 import re
 from datetime import date
 
@@ -245,25 +246,64 @@ async def visor_actualizar(request: Request, ultimo: int = Query(0, ge=0), conv:
 
 # ---------- Chatbot (ajustes) ----------
 
-async def _modelos_de(host: str) -> list[str]:
-    """Modelos instalados en un Ollama (para la lista del formulario). Si no responde, lista vacía."""
-    host = (host or "http://127.0.0.1:11434").rstrip("/")
+OTRO_MODELO = "__otro__"   # opción «Otro (escribir nombre)…» del desplegable de modelos
+
+
+async def _modelos_de(host: str) -> list[dict] | None:
+    """Modelos instalados en un Ollama (GET /api/tags), para el desplegable del formulario.
+
+    Ollama no usa llaves, así que la plataforma lo consulta directo (solo lectura). Sin host en los
+    ajustes se usa OLLAMA_HOST del .env de la plataforma o el Ollama local. None = no respondió.
+    """
+    host = (host or os.getenv("OLLAMA_HOST") or "http://127.0.0.1:11434").rstrip("/")
+    if not host.startswith(("http://", "https://")):
+        host = "http://" + host
     try:
         async with httpx.AsyncClient(timeout=2.0) as cli:
             r = await cli.get(f"{host}/api/tags")
-            return sorted(m["name"] for m in r.json().get("models", []))
-    except Exception:
-        return []
+            r.raise_for_status()
+            modelos = r.json().get("models", [])
+    except Exception as e:
+        log.info("No se pudo leer la lista de modelos de %s: %s", host, e)
+        return None
+    lista = []
+    for m in modelos:
+        nombre = m.get("name") or m.get("model")
+        if not nombre:
+            continue
+        det = m.get("details") or {}
+        extra = [x for x in (det.get("parameter_size"), det.get("quantization_level")) if x]
+        if m.get("size"):
+            extra.append(f"{m['size'] / 1e9:.1f} GB")
+        lista.append({"nombre": nombre, "detalle": " · ".join(extra)})
+    return sorted(lista, key=lambda m: m["nombre"])
+
+
+async def _pagina_chatbot(request: Request, u: dict, valores: dict, versiones, error: str | None = None,
+                          status_code: int = 200):
+    modelos = await _modelos_de(valores["host"]) if valores["proveedor"] == "ollama" else None
+    return await pagina(request, "admin/chatbot.html", status_code=status_code, usuario=u, pestana="chatbot",
+                        valores=valores, campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=modelos,
+                        otro_modelo=OTRO_MODELO, error=error,
+                        refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=chats.modo_ejemplo())
 
 
 @router.get("/chatbot")
 async def chatbot(request: Request, u: dict = Depends(requiere_admin)):
     versiones = await chats.ajustes_bot_versiones()
     actuales = ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None)
-    modelos = await _modelos_de(actuales["host"]) if actuales["proveedor"] == "ollama" else []
-    return await pagina(request, "admin/chatbot.html", usuario=u, pestana="chatbot", valores=actuales,
-                        campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=modelos, error=None,
-                        refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=chats.modo_ejemplo())
+    return await _pagina_chatbot(request, u, actuales, versiones)
+
+
+@router.get("/chatbot/modelos")
+async def modelos_chatbot(host: str = Query("", max_length=200), u: dict = Depends(requiere_admin)):
+    """Lista de modelos para refrescar el desplegable al cambiar la máquina (sin recargar la página)."""
+    host = host.strip()
+    if host and not ajustes_bot.URL_VALIDA.match(host):
+        return JSONResponse({"ok": False, "error": "URL no válida"}, status_code=422)
+    modelos = await _modelos_de(host)
+    return JSONResponse({"ok": modelos is not None, "modelos": modelos or []},
+                        headers={"Cache-Control": "no-store"})
 
 
 @router.post("/chatbot")
@@ -273,14 +313,15 @@ async def guardar_chatbot(request: Request, u: dict = Depends(requiere_admin)):
     versiones = await chats.ajustes_bot_versiones()
     if versiones is None:
         raise HTTPException(409, "La base del chatbot aún no tiene la tabla bot_ajustes: actualiza whatsapp-chatbot.")
+    form = dict(form)
+    if form.get("modelo") == OTRO_MODELO:          # eligió «Otro…» en el desplegable
+        form["modelo"] = form.get("modelo_otro", "")
     try:
         datos = ajustes_bot.validar(form)
     except ajustes_bot.ErrorAjustes as e:
-        return await pagina(request, "admin/chatbot.html", status_code=422, usuario=u, pestana="chatbot",
-                            valores={**ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None),
-                                     **{k: form.get(k) for k in ajustes_bot.CAMPOS}},
-                            campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=[], error=str(e),
-                            refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=False)
+        valores = {**ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None),
+                   **{k: form.get(k) for k in ajustes_bot.CAMPOS}}
+        return await _pagina_chatbot(request, u, valores, versiones, error=str(e), status_code=422)
     vid = await chats.guardar_ajustes_bot(datos, u["correo"])
     await db.anotar(u["correo"], "chatbot", version=vid, modelo=datos["modelo"],
                     piloto_automatico=datos["piloto_automatico"])

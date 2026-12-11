@@ -372,3 +372,8 @@ a.persona:hover strong { text-decoration: underline; }
 .interruptor strong { display: block; }
 
 @media (prefers-reduced-motion: reduce) { .boton, .interruptor__pista, .interruptor__pista::after { transition: none; } .en-vivo, .burbuja.es-nueva { animation: none; } }
+
+/* Chatbot → Modelo: desplegable + botón «Actualizar lista» */
+.campo__con-boton { display: flex; gap: .5rem; align-items: center; }
+.campo__con-boton select { flex: 1; min-width: 0; }
+.campo [hidden] { display: none !important; }
