@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 from . import ajustes_bot, chats, db
 from .alumno import limpiar_perfil, subir_foto_de
-from .config import CONFIG, PREFIJO
+from .config import PREFIJO
 from .seguridad import es_admin, requiere_admin, revisar_csrf
 from .web import ICONOS, avisar, pagina, plantillas
 
@@ -245,25 +245,13 @@ async def visor_actualizar(request: Request, ultimo: int = Query(0, ge=0), conv:
 
 # ---------- Chatbot (ajustes) ----------
 
-async def _modelos_de(host: str) -> list[dict]:
-    """Modelos instalados en un Ollama, para la lista del formulario. Si no responde, lista vacía.
-
-    Host vacío = OLLAMA_HOST del .env de la plataforma (el mismo que usa el bot).
-    """
-    host = (host or CONFIG.ollama_host).rstrip("/")
+async def _modelos_de(host: str) -> list[str]:
+    """Modelos instalados en un Ollama (para la lista del formulario). Si no responde, lista vacía."""
+    host = (host or "http://127.0.0.1:11434").rstrip("/")
     try:
         async with httpx.AsyncClient(timeout=2.0) as cli:
             r = await cli.get(f"{host}/api/tags")
-            r.raise_for_status()
-        modelos = []
-        for m in r.json().get("models", []):
-            d = m.get("details") or {}
-            extra = " · ".join(x for x in (d.get("parameter_size"), d.get("quantization_level")) if x)
-            gb = m.get("size", 0) / 1e9
-            if gb:
-                extra = f"{extra} · {gb:.1f} GB" if extra else f"{gb:.1f} GB"
-            modelos.append({"nombre": m["name"], "detalle": extra})
-        return sorted(modelos, key=lambda m: m["nombre"])
+            return sorted(m["name"] for m in r.json().get("models", []))
     except Exception:
         return []
 
@@ -291,8 +279,7 @@ async def guardar_chatbot(request: Request, u: dict = Depends(requiere_admin)):
         return await pagina(request, "admin/chatbot.html", status_code=422, usuario=u, pestana="chatbot",
                             valores={**ajustes_bot.con_defectos(versiones[0]["datos"] if versiones else None),
                                      **{k: form.get(k) for k in ajustes_bot.CAMPOS}},
-                            campos=ajustes_bot.CAMPOS, versiones=versiones, error=str(e),
-                            modelos=await _modelos_de(form.get("host") or "") if form.get("proveedor") == "ollama" else [],
+                            campos=ajustes_bot.CAMPOS, versiones=versiones, modelos=[], error=str(e),
                             refresco=await db.ajuste("visor_refresco_seg", 5), sin_base=False)
     vid = await chats.guardar_ajustes_bot(datos, u["correo"])
     await db.anotar(u["correo"], "chatbot", version=vid, modelo=datos["modelo"],

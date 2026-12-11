@@ -75,9 +75,6 @@ systemctl status biaani-plataforma biaani-bot
 
 Tiene que coincidir letra por letra con `BASE_URL` (puerto incluido). Si pegas la dirección sin `:8443`, Google regresa al **bot** (443) y ves «Not Found».
 
-## Pestaña Chatbot: lista de modelos
-El campo **Modelo** es una lista con los modelos instalados en el Ollama de «Máquina / URL» (tamaño y cuantización incluidos). Si ese campo está vacío, se usa `OLLAMA_HOST` de `plataforma/.env`, que el instalador copia del `.env` del bot. Si cambias de máquina, guarda y la lista se actualiza. Si Ollama no responde, aparece un campo de texto para escribir el nombre.
-
 ## Si algo falla
 | Síntoma | Causa probable |
 |---|---|

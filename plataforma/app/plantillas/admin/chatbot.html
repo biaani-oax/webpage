@@ -40,18 +40,10 @@
           <input type="url" name="host" value="{{ valores.host }}" placeholder="http://rtxa400:11434">{{ ayuda('host') }}</label>
       </div>
       <label class="campo"><span class="campo__etiqueta">{{ campos.modelo[4] }}</span>
-        {% if modelos %}
-          {% set instalados = modelos|map(attribute='nombre')|list %}
-          <select name="modelo" required>
-            {% for m in modelos %}<option value="{{ m.nombre }}"{% if valores.modelo == m.nombre %} selected{% endif %}>{{ m.nombre }}{% if m.detalle %} — {{ m.detalle }}{% endif %}</option>{% endfor %}
-            {% if valores.modelo and valores.modelo not in instalados %}<option value="{{ valores.modelo }}" selected>{{ valores.modelo }} (no está instalado en esa máquina)</option>{% endif %}
-          </select>
-          <span class="campo__ayuda">{{ modelos|length }} modelo{{ 's' if modelos|length != 1 }} instalado{{ 's' if modelos|length != 1 }} en esa máquina. ¿Cambiaste de máquina? Guarda y la lista se actualiza.</span>
-        {% else %}
-          <input name="modelo" value="{{ valores.modelo }}" maxlength="120" required>
-          {% if valores.proveedor == 'ollama' %}<span class="campo__ayuda">No pude leer la lista de modelos de esa máquina (¿Ollama apagado o dirección mal escrita?). Escribe el nombre exacto, o revisa OLLAMA_HOST en plataforma/.env.</span>
-          {% else %}{{ ayuda('modelo') }}{% endif %}
-        {% endif %}</label>
+        <input name="modelo" value="{{ valores.modelo }}" list="modelos" maxlength="120" required>
+        {% if modelos %}<datalist id="modelos">{% for m in modelos %}<option value="{{ m }}">{% endfor %}</datalist>
+          <span class="campo__ayuda">Instalados en esa máquina: {{ modelos|join(', ') }}</span>
+        {% else %}{{ ayuda('modelo') }}{% endif %}</label>
     </section>
 
     <section class="tarjeta-panel formulario">

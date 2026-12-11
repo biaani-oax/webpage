@@ -31,12 +31,6 @@ def _lista_origenes(valor: str | None) -> frozenset[str]:
     return frozenset(origenes)
 
 
-def _con_esquema(url: str) -> str:
-    """Ollama acepta OLLAMA_HOST sin http:// (ej. 0.0.0.0:11434); aquí hace falta."""
-    url = url.strip().rstrip("/")
-    return url if re.match(r"^https?://", url) else "http://" + url
-
-
 def _lista_correos(valor: str | None) -> frozenset[str]:
     return frozenset(c.strip().lower() for c in (valor or "").split(",") if c.strip())
 
@@ -57,7 +51,6 @@ class Config:
     zona_horaria: str
     servir_sitio: bool
     sitio_origenes: frozenset[str]        # otras direcciones de la página que pueden usar el chat (CORS)
-    ollama_host: str                      # para listar los modelos instalados en el panel
 
     @property
     def desarrollo(self) -> bool:
@@ -118,7 +111,6 @@ def cargar() -> Config:
         zona_horaria=os.getenv("ZONA_HORARIA", "America/Mexico_City"),
         servir_sitio=os.getenv("SERVIR_SITIO", "0") == "1",
         sitio_origenes=_lista_origenes(os.getenv("SITIO_ORIGENES")),
-        ollama_host=_con_esquema(os.getenv("OLLAMA_HOST") or "http://127.0.0.1:11434"),
     )
 
     if not cfg.desarrollo and not cfg.google_listo:

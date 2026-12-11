@@ -209,12 +209,6 @@ ok "plataforma/.env escrito (permisos 600; copia del anterior junto a él)"
 paso "5. Llave del chat web en el bot"
 if [[ -z "$BOT_ENV" && -f "$HOME/projects/chatbot/.env" ]]; then BOT_ENV="$HOME/projects/chatbot/.env"; fi
 BOT_LISTO=0 BOT_CAMBIO=0
-# La pestaña Chatbot lista los modelos del mismo Ollama que usa el bot
-if [[ -n "$BOT_ENV" && -r "$BOT_ENV" && -n "$(leer_env "$BOT_ENV" OLLAMA_HOST)" ]]; then
-  export OLLAMA_HOST="$(leer_env "$BOT_ENV" OLLAMA_HOST)"
-  poner_env "$ENV" OLLAMA_HOST
-  ok "OLLAMA_HOST=$OLLAMA_HOST (copiado del bot, para la lista de modelos)"
-fi
 if [[ -n "$BOT_ENV" && -w "$BOT_ENV" ]]; then
   export WEB_CHAT_TOKEN="$TOKEN"
   RET="$(leer_env "$BOT_ENV" WEB_RETENCION_DIAS)"; export WEB_RETENCION_DIAS="${RET:-30}"
