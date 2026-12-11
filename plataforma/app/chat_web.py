@@ -9,7 +9,10 @@ muchas personas comparten IP y verían la conversación de otro):
     porque Safari y Chrome las bloquean. CORS solo se abre para esas direcciones y solo en /chat-web.
 
 Las conversaciones web sin mensajes en 30 días las borra el bot (WEB_RETENCION_DIAS).
-Pendiente: si la persona sigue por WhatsApp/Telegram, pasar su conversación web a ese número.
+
+Pedidos: si la persona quiere pedir algo, el bot contesta con "continuar" (botones a WhatsApp y
+Telegram con una referencia WEB-XXXXXX). Al llegar esa referencia por WhatsApp/Telegram, el bot
+copia la conversación web a ese número (ver app/continuar.py en biaani-oax/chatbot).
 """
 import logging
 import re
@@ -31,6 +34,20 @@ DURACION = 30 * 24 * 3600             # 30 días desde el último mensaje (el bo
                                       # web sin actividad en WEB_RETENCION_DIAS = 30)
 MAX_TEXTO = 1000
 _FORMATO = re.compile(r"^[A-Za-z0-9_-]{24,64}$")
+_REF = re.compile(r"^WEB-[A-Z0-9]{6}$")
+_DESTINOS = {"whatsapp": "https://wa.me/", "telegram": "https://t.me/"}
+
+
+def limpiar_continuar(c) -> dict | None:
+    """Los botones que manda el bot, solo si apuntan a WhatsApp/Telegram (nunca otra dirección)."""
+    if not isinstance(c, dict) or not _REF.match(str(c.get("ref", ""))):
+        return None
+    datos = {"ref": c["ref"]}
+    for canal, inicio in _DESTINOS.items():
+        url = c.get(canal)
+        if isinstance(url, str) and url.startswith(inicio) and len(url) < 500:
+            datos[canal] = url
+    return datos
 
 
 def _origen_externo(request: Request) -> str | None:
@@ -99,14 +116,19 @@ async def enviar(request: Request):
                                headers={"X-Biaani-Token": CONFIG.bot_token},
                                json={"visitante": visitante, "texto": texto})
         r.raise_for_status()
-        respuesta = r.json().get("respuesta")
+        datos = r.json()
+        respuesta = datos.get("respuesta")
+        continuar = limpiar_continuar(datos.get("continuar"))
     except Exception as e:
         log.warning("bot no respondió: %s", e.__class__.__name__)
         return _con_cookie(JSONResponse({"respuesta": None, "error": "El asistente no está disponible ahora. "
                                          "Escríbenos por WhatsApp y te contestamos."}, status_code=502),
                            visitante, nuevo)
     # respuesta None = piloto automático apagado: el mensaje quedó guardado y lo contesta una persona
-    return _con_cookie(JSONResponse({"respuesta": respuesta}), visitante, nuevo, renovar=True)
+    cuerpo = {"respuesta": respuesta}
+    if continuar:
+        cuerpo["continuar"] = continuar       # la burbuja lo muestra como botones
+    return _con_cookie(JSONResponse(cuerpo), visitante, nuevo, renovar=True)
 
 
 class CorsChat:
