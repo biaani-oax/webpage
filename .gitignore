@@ -12,3 +12,6 @@ __pycache__/
 
 # Fotos de perfil y otros datos de personas: nunca al repo
 plataforma/datos/
+
+# Configuración local de la página (dirección de la plataforma): cada servidor la suya
+sitio/config.js

@@ -1,8 +1,12 @@
 """Chat flotante de la página: un canal más del bot ("web"), igual que WhatsApp y Telegram.
 
 Navegador ──► /plataforma/chat-web/enviar ──► bot (127.0.0.1:8000/web/mensaje, con llave)
-Cada visitante se reconoce con una cookie al azar (no por IP: en una escuela o una casa
-muchas personas comparten IP y verían la conversación de otro).
+Cada visitante se reconoce con un identificador al azar (no por IP: en una escuela o una casa
+muchas personas comparten IP y verían la conversación de otro):
+  - misma dirección que la plataforma  → cookie httponly (como siempre);
+  - página en otra dirección (ej. :3000, SITIO_ORIGENES) → el navegador lo guarda en localStorage
+    de la página y lo manda en el encabezado X-Biaani-Visitante. No usamos cookies de terceros
+    porque Safari y Chrome las bloquean. CORS solo se abre para esas direcciones y solo en /chat-web.
 
 Las conversaciones web sin mensajes en 30 días las borra el bot (WEB_RETENCION_DIAS).
 Pendiente: si la persona sigue por WhatsApp/Telegram, pasar su conversación web a ese número.
@@ -13,7 +17,8 @@ import secrets
 
 import httpx2 as httpx
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from . import chats
 from .config import CONFIG, PREFIJO
@@ -28,8 +33,16 @@ MAX_TEXTO = 1000
 _FORMATO = re.compile(r"^[A-Za-z0-9_-]{24,64}$")
 
 
+def _origen_externo(request: Request) -> str | None:
+    """El Origin si es una de las páginas permitidas en otra dirección (SITIO_ORIGENES)."""
+    o = (request.headers.get("origin") or "").rstrip("/").lower()
+    return o if o in CONFIG.sitio_origenes else None
+
+
 def _visitante(request: Request) -> tuple[str, bool]:
     v = request.cookies.get(COOKIE, "")
+    if _origen_externo(request):
+        v = request.headers.get("x-biaani-visitante", "")
     if _FORMATO.match(v):
         return v, False
     return "w-" + secrets.token_urlsafe(24), True
@@ -46,7 +59,7 @@ def _revisar_origen(request: Request) -> None:
     """Solo nuestra página puede mandar mensajes: mismo Origin y encabezado propio
     (otro sitio no puede ponerlo sin permiso CORS, que no damos)."""
     origen = request.headers.get("origin")
-    if origen and origen.rstrip("/") != CONFIG.base_url:
+    if origen and origen.rstrip("/") != CONFIG.base_url and not _origen_externo(request):
         raise HTTPException(403, "Origen no permitido.")
     if request.headers.get("x-biaani-chat") != "1":
         raise HTTPException(403, "Petición no válida.")
@@ -59,7 +72,10 @@ async def estado(request: Request):
         return JSONResponse({"activo": False})
     visitante, nuevo = _visitante(request)
     historial = [] if nuevo else await chats.historial_web(visitante)
-    return _con_cookie(JSONResponse({"activo": True, "historial": historial}), visitante, nuevo)
+    datos = {"activo": True, "historial": historial}
+    if _origen_externo(request):
+        datos["visitante"] = visitante        # la página lo guarda en su localStorage
+    return _con_cookie(JSONResponse(datos), visitante, nuevo)
 
 
 @router.post("/enviar")
@@ -91,3 +107,41 @@ async def enviar(request: Request):
                            visitante, nuevo)
     # respuesta None = piloto automático apagado: el mensaje quedó guardado y lo contesta una persona
     return _con_cookie(JSONResponse({"respuesta": respuesta}), visitante, nuevo, renovar=True)
+
+
+class CorsChat:
+    """CORS solo para /plataforma/chat-web y solo para SITIO_ORIGENES, sin cookies.
+
+    Va como el middleware más externo para que también lleven el encabezado
+    las respuestas de error (429 del límite de mensajes, 403, 502).
+    """
+    RUTA = f"{PREFIJO}/chat-web/"
+    PERMITIDOS = "Content-Type, X-Biaani-Chat, X-Biaani-Visitante"
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        if scope["type"] != "http" or not scope["path"].startswith(self.RUTA) or not CONFIG.sitio_origenes:
+            return await self.app(scope, receive, send)
+        origen = ""
+        for k, v in scope["headers"]:
+            if k == b"origin":
+                origen = v.decode("latin-1").rstrip("/").lower()
+        if origen not in CONFIG.sitio_origenes:
+            return await self.app(scope, receive, send)
+
+        extra = [(b"access-control-allow-origin", origen.encode()), (b"vary", b"Origin")]
+        if scope["method"] == "OPTIONS":          # pregunta previa del navegador
+            resp = Response(status_code=204, headers={
+                "Access-Control-Allow-Origin": origen, "Vary": "Origin",
+                "Access-Control-Allow-Methods": "GET, POST",
+                "Access-Control-Allow-Headers": self.PERMITIDOS,
+                "Access-Control-Max-Age": "600"})
+            return await resp(scope, receive, send)
+
+        async def con_cors(msg):
+            if msg["type"] == "http.response.start":
+                msg["headers"] = list(msg.get("headers", [])) + extra
+            await send(msg)
+        await self.app(scope, receive, con_cors)

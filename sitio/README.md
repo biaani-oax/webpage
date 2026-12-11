@@ -5,6 +5,8 @@ El servidor sirve esta carpeta tal cual (`index.html` en la raíz).
 
 ```
 index.html        página de inicio (móvil primero, adaptada a PC)
+js/sitio.js       enlaces a la plataforma y burbuja de chat (lee config.js)
+config.ejemplo.js copia como config.js (o usa ./configurar.sh) con la dirección de la plataforma
 css/tokens.css    copia de biaani-oax/biaani → kit-marca/marca/tokens.css (colores y fuentes de marca)
 css/estilos.css   estilos del sitio
 img/              logo, isotipo, patrón e íconos copiados del kit de marca
@@ -32,4 +34,5 @@ Solo lo ven los aparatos de tu red Tailscale; no queda público en internet.
 - Colores: usa las variables de `tokens.css`; si cambian en el kit, vuelve a copiar el archivo.
 - Precios, horarios y contacto salen de `biaani-oax/biaani` → `base-conocimiento/01_info_general.md`. No inventes datos.
 - Si falta un dato, no lo inventes: deja `[ PENDIENTE: … ]` o quita el enlace.
+- La dirección de la plataforma va en `config.js` (fuera del repo): `./configurar.sh https://servidor.tu-tailnet.ts.net:8443`. Ver `docs/arquitectura.md`.
 - Zapoteco: *biaani’* = luz; *guenda biaani’* = inteligencia (Vocabulario zapoteco del Istmo, zapotecojuchitan.org).

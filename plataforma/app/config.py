@@ -18,6 +18,19 @@ load_dotenv(RAIZ / ".env")
 PREFIJO = "/plataforma"                             # todas las rutas viven aquí
 
 
+def _lista_origenes(valor: str | None) -> frozenset[str]:
+    """'http://servidor:3000, https://biaani.mx/' → {'http://servidor:3000', 'https://biaani.mx'}"""
+    origenes = set()
+    for o in (valor or "").split(","):
+        o = o.strip().rstrip("/")
+        if not o:
+            continue
+        if not re.match(r"^https?://[\w.\-]+(:\d{1,5})?$", o):
+            sys.exit(f"[config] SITIO_ORIGENES: «{o}» no es un origen válido (ej. http://servidor:3000, sin ruta).")
+        origenes.add(o.lower())
+    return frozenset(origenes)
+
+
 def _lista_correos(valor: str | None) -> frozenset[str]:
     return frozenset(c.strip().lower() for c in (valor or "").split(",") if c.strip())
 
@@ -37,6 +50,7 @@ class Config:
     bot_token: str
     zona_horaria: str
     servir_sitio: bool
+    sitio_origenes: frozenset[str]        # otras direcciones de la página que pueden usar el chat (CORS)
 
     @property
     def desarrollo(self) -> bool:
@@ -96,6 +110,7 @@ def cargar() -> Config:
         bot_token=bot_token,
         zona_horaria=os.getenv("ZONA_HORARIA", "America/Mexico_City"),
         servir_sitio=os.getenv("SERVIR_SITIO", "0") == "1",
+        sitio_origenes=_lista_origenes(os.getenv("SITIO_ORIGENES")),
     )
 
     if not cfg.desarrollo and not cfg.google_listo:
