@@ -61,6 +61,24 @@
     return b;
   }
 
+  // Pedidos: el bot no los toma aquí; manda botones a WhatsApp/Telegram con una referencia
+  // (WEB-XXXXXX) para que el equipo vea esta conversación. Solo enlaces a wa.me y t.me.
+  const DESTINOS = { whatsapp: ["https://wa.me/", "WhatsApp"], telegram: ["https://t.me/", "Telegram"] };
+  function botones(c) {
+    if (!c) return;
+    const fila = el("div", "bchat__continuar");
+    Object.keys(DESTINOS).forEach((canal) => {
+      const url = c[canal], d = DESTINOS[canal];
+      if (typeof url !== "string" || url.indexOf(d[0]) !== 0) return;
+      const a = el("a", "bchat__ir bchat__ir--" + canal, "Seguir por " + d[1]);
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      fila.append(a);
+    });
+    if (!fila.childElementCount) return;
+    lista.append(fila);
+    lista.scrollTop = lista.scrollHeight;
+  }
+
   function alternar(abrir) {
     abierto = abrir;
     panel.hidden = !abrir;
@@ -83,7 +101,7 @@
       const d = await r.json().catch(() => ({}));
       escribiendo.remove();
       if (r.status === 429) burbuja("sistema", "Vas muy rápido 🙂 espera un momento y vuelve a intentar.");
-      else if (d.respuesta) burbuja("assistant", d.respuesta);
+      else if (d.respuesta) { burbuja("assistant", d.respuesta); botones(d.continuar); }
       else if (d.error) burbuja("sistema", d.error);
       else if (r.ok) burbuja("sistema", "Recibimos tu mensaje. Una persona del equipo te contestará aquí pronto.");
       else burbuja("sistema", "No se pudo enviar. Inténtalo de nuevo.");
@@ -112,7 +130,7 @@
     .then((d) => {
       if (!d.activo) return;
       if (EXTERNO && d.visitante) guardar(d.visitante);
-      (d.historial || []).forEach((m) => burbuja(m.rol, m.texto));
+      (d.historial || []).forEach((m) => { burbuja(m.rol, m.texto); botones(m.continuar); });
       document.body.append(raiz);
     })
     .catch(() => {});
