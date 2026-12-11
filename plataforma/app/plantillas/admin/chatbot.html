@@ -6,6 +6,7 @@
   <input type="number" name="{{ c }}" value="{{ valores[c] }}" min="{{ campos[c][2] }}" max="{{ campos[c][3] }}" step="{{ paso }}" required>
   {{ ayuda(c) }}</label>
 {%- endmacro %}
+{% block cabeza %}<script src="{{ P }}/estatico/ajustes-bot.js" defer></script>{% endblock %}
 {% block contenido %}
   <h1 class="titulo-pagina">Chatbot</h1>
   <p class="bajada">Calibra el bot de WhatsApp, Telegram y la página sin entrar por SSH. Cada vez que guardas se crea una versión nueva; el bot la toma en unos segundos, sin reiniciar.</p>
@@ -39,11 +40,27 @@
         <label class="campo"><span class="campo__etiqueta">{{ campos.host[4] }}</span>
           <input type="url" name="host" value="{{ valores.host }}" placeholder="http://rtxa400:11434">{{ ayuda('host') }}</label>
       </div>
-      <label class="campo"><span class="campo__etiqueta">{{ campos.modelo[4] }}</span>
-        <input name="modelo" value="{{ valores.modelo }}" list="modelos" maxlength="120" required>
-        {% if modelos %}<datalist id="modelos">{% for m in modelos %}<option value="{{ m }}">{% endfor %}</datalist>
-          <span class="campo__ayuda">Instalados en esa máquina: {{ modelos|join(', ') }}</span>
-        {% else %}{{ ayuda('modelo') }}{% endif %}</label>
+      {% set instalados = (modelos or [])|map(attribute='nombre')|list %}
+      {% set con_lista = modelos is not none and modelos %}
+      <div class="campo" id="campo-modelo" data-url="{{ P }}/admin/chatbot/modelos" data-otro="{{ otro_modelo }}">
+        <label class="campo__etiqueta" for="modelo">{{ campos.modelo[4] }}</label>
+        <div class="campo__con-boton">
+          <select name="modelo" id="modelo"{% if not con_lista %} hidden disabled{% endif %}>
+            {% for m in modelos or [] %}<option value="{{ m.nombre }}"{% if m.nombre == valores.modelo %} selected{% endif %}>{{ m.nombre }}{% if m.detalle %} ({{ m.detalle }}){% endif %}</option>{% endfor %}
+            {% if con_lista and valores.modelo and valores.modelo not in instalados %}<option value="{{ valores.modelo }}" selected>{{ valores.modelo }} (no está instalado en esa máquina)</option>{% endif %}
+            <option value="{{ otro_modelo }}">Otro (escribir el nombre)…</option>
+          </select>
+          <button type="button" class="boton boton--chico" id="modelos-actualizar"{% if valores.proveedor != 'ollama' %} hidden{% endif %}>Actualizar lista</button>
+        </div>
+        <input name="{{ 'modelo_otro' if con_lista else 'modelo' }}" id="modelo-otro" aria-label="Nombre del modelo"
+               value="{{ '' if con_lista else valores.modelo }}" maxlength="120" placeholder="ej. qwen2.5:7b-instruct"{% if con_lista %} hidden{% endif %}>
+        <span class="campo__ayuda" id="modelos-estado" aria-live="polite">
+          {%- if valores.proveedor != 'ollama' %}{{ campos.modelo[5] }}
+          {%- elif modelos is none %}No pude leer los modelos de esa máquina (¿Ollama apagado o la URL no es correcta?). Escribe el nombre a mano o pulsa «Actualizar lista».
+          {%- elif not modelos %}Esa máquina no tiene modelos descargados (ollama pull …). Escribe el nombre a mano.
+          {%- else %}{{ modelos|length }} modelo{{ 's' if modelos|length != 1 }} instalado{{ 's' if modelos|length != 1 }} en esa máquina.{% endif -%}
+        </span>
+      </div>
     </section>
 
     <section class="tarjeta-panel formulario">

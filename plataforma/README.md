@@ -127,7 +127,7 @@ Con `https://` el servicio escucha solo en `127.0.0.1:8100` y Caddy la expone co
 - **Usuarios**: quien entra por primera vez queda *pendiente* (o *activo*, lo eliges abajo de la lista). En la ficha cambias el estado, das herramientas (con dirección propia, p. ej. el ComfyUI de *su* estación, y fecha de vencimiento), editas sus datos, cambias la foto y dejas notas internas. "Agregar alumno" da de alta un correo antes de que entre.
 - **Herramientas**: nombre, dirección, ícono y quién la ve (*todos los activos*, *por persona* o *solo admin*). Sin dirección = "Próximamente".
 - **Chatbot web**: conversaciones de WhatsApp, Telegram y la burbuja, con filtro por canal. Se actualiza solo cada N segundos (5 por defecto; se cambia en Chatbot → Visor de chats). Si nadie escribió, cada actualización es una sola lectura mínima; con la pestaña oculta no consulta nada.
-- **Chatbot**: piloto automático (apagado = guarda pero no contesta), proveedor (Ollama o API compatible con OpenAI), máquina, modelo (sugiere los instalados), temperatura, top-p, largo de respuesta, contexto, memoria, keep-alive, RAG y el system prompt. Cada guardado es una versión con autor; puedes restaurar cualquiera. El bot la toma en ~10 s sin reiniciar.
+- **Chatbot**: piloto automático (apagado = guarda pero no contesta), proveedor (Ollama o API compatible con OpenAI), máquina, modelo (desplegable con los modelos instalados en ese Ollama, con tamaño; «Otro…» para escribir uno, y se actualiza solo al cambiar de máquina), temperatura, top-p, largo de respuesta, contexto, memoria, keep-alive, RAG y el system prompt. Cada guardado es una versión con autor; puedes restaurar cualquiera. El bot la toma en ~10 s sin reiniciar.
 
 ## Seguridad
 

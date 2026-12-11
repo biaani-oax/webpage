@@ -47,6 +47,8 @@ CAMPOS = {
                       "Las reglas que sigue el bot en cada respuesta."),
 }
 
+URL_VALIDA = re.compile(r"^https?://[\w.\-:\[\]]+(/[\w.\-/]*)?$")
+
 POR_DEFECTO = {k: v[1] for k, v in CAMPOS.items()}
 
 
@@ -77,7 +79,7 @@ def validar(form: dict) -> dict:
                     raise ValueError
                 v = crudo
             elif tipo == "url":
-                if crudo and not re.match(r"^https?://[\w.\-:\[\]]+(/[\w.\-/]*)?$", crudo):
+                if crudo and not URL_VALIDA.match(crudo):
                     raise ValueError
                 v = crudo
             elif tipo == "duracion":
