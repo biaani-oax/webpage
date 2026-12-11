@@ -377,3 +377,17 @@ a.persona:hover strong { text-decoration: underline; }
 .campo__con-boton { display: flex; gap: .5rem; align-items: center; }
 .campo__con-boton select { flex: 1; min-width: 0; }
 .campo [hidden] { display: none !important; }
+
+/* ---------- pedidos (ventana a Google Sheets) ---------- */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.boton--peligro { background: var(--naranja-tinte); }
+.campo--ancho { grid-column: 1 / -1; }
+.aviso ul { margin: .4rem 0; padding-left: 1.2rem; font-weight: 400; }
+.aviso p { margin: .2rem 0; }
+.tabla--pedidos td, .tabla--pedidos th { white-space: nowrap; }
+.tabla--pedidos td.corta { white-space: nowrap; }
+.tabla--pedidos tr.es-elegida td { background: var(--azul-tinte); }
+.tabla .acciones { display: flex; gap: .4rem; }
+.aviso + .herramientas-barra, .aviso + .aviso { margin-top: 1rem; }
+.chip--estado { font-size: .72rem; padding: .3rem .6rem; }
+.confirmar { border-color: var(--naranja-tinta); }

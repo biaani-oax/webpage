@@ -1,0 +1,112 @@
+{% extends "panel.html" %}
+{% block titulo %}Pedidos{% endblock %}
+{% macro campo(i, columna, valor, es_nuevo) -%}
+  {%- set t = tipo_campo(columna, valor) -%}
+  <label class="campo{% if t == 'texto-largo' %} campo--ancho{% endif %}"><span class="campo__etiqueta">{{ columna }}</span>
+  {%- if i == 0 %}
+    <input name="c0" value="{{ valor }}" maxlength="60"{% if not es_nuevo %} readonly{% else %} placeholder="Se pone solo (ej. P-251211-3F9A)"{% endif %}>
+  {%- elif t == 'texto-largo' %}
+    <textarea name="c{{ i }}" rows="3" maxlength="1000">{{ valor }}</textarea>
+  {%- elif t == 'estado' %}
+    <input name="c{{ i }}" value="{{ valor }}" maxlength="60" list="estados-pedido" autocomplete="off">
+  {%- elif t == 'date' %}
+    <input type="date" name="c{{ i }}" value="{{ valor }}">
+  {%- elif t == 'tel' %}
+    <input type="tel" name="c{{ i }}" value="{{ valor }}" maxlength="40" autocomplete="off">
+  {%- elif t == 'email' %}
+    <input type="email" name="c{{ i }}" value="{{ valor }}" maxlength="200" autocomplete="off">
+  {%- elif t == 'numero' %}
+    <input name="c{{ i }}" value="{{ valor }}" maxlength="40" inputmode="decimal">
+  {%- else %}
+    <input name="c{{ i }}" value="{{ valor }}" maxlength="1000">
+  {%- endif %}</label>
+{%- endmacro %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Pedidos</h1>
+  <p class="bajada">Los pedidos viven en una hoja de Google Sheets: lo que cambies aquí se guarda allá y viceversa.
+    Las columnas son las de la hoja{% if pestana_hoja %} (pestaña «{{ pestana_hoja }}»){% endif %}.</p>
+
+  {% if ejemplo %}
+  <div class="aviso aviso--error" role="note">
+    <p><strong>Modo ejemplo:</strong> estos pedidos son de muestra y se borran al reiniciar. Falta en <code>plataforma/.env</code>:</p>
+    <ul>{% for f in falta %}<li>{{ f }}</li>{% endfor %}</ul>
+    <p>Pasos en <code>docs/pedidos-google-sheets.md</code>.</p>
+  </div>
+  {% endif %}
+  {% if error_hoja %}<p class="aviso aviso--error" role="alert">{{ error_hoja }}</p>{% endif %}
+
+  <div class="herramientas-barra">
+    <form method="get" class="filtros" role="search">
+      <input type="search" name="q" value="{{ q }}" placeholder="Folio, cliente, producto…" maxlength="80" aria-label="Buscar pedido">
+      <button class="boton boton--chico" type="submit">Buscar</button>
+      {% if q %}<a class="boton boton--chico" href="{{ P }}/admin/pedidos">Ver todos</a>{% endif %}
+    </form>
+    <div class="botones-fila">
+      {% if columnas %}<a class="boton boton--cta boton--chico" href="?editar=nuevo">+ Nuevo pedido</a>{% endif %}
+      {% if enlace and not ejemplo %}<a class="boton boton--chico" href="{{ enlace }}" target="_blank" rel="noopener">Abrir en Google Sheets ↗</a>{% endif %}
+    </div>
+  </div>
+
+  {% if actual and columnas %}
+  {% set es_nuevo = not actual.folio %}
+  <form method="post" action="{{ P }}/admin/pedidos" class="tarjeta-panel formulario" id="formulario-pedido">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="folio" value="{{ actual.folio }}">
+    <h2>{{ 'Nuevo pedido' if es_nuevo else 'Editar pedido ' ~ actual.folio }}</h2>
+    {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
+    <div class="formulario__fila formulario__fila--3">
+      {% for c in columnas %}{{ campo(loop.index0, c, actual.valores[loop.index0], es_nuevo) }}{% endfor %}
+    </div>
+    <datalist id="estados-pedido">{% for e in estados %}<option value="{{ e }}">{% endfor %}</datalist>
+    <div class="botones-fila">
+      <button class="boton boton--cta" type="submit">{{ 'Registrar en la hoja' if es_nuevo else 'Guardar cambios' }}</button>
+      <a class="boton" href="{{ P }}/admin/pedidos">Cancelar</a>
+    </div>
+  </form>
+  {% elif error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if borrar %}
+  <form method="post" action="{{ P }}/admin/pedidos/borrar" class="tarjeta-panel formulario confirmar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="folio" value="{{ borrar.folio }}">
+    <h2>¿Eliminar el pedido {{ borrar.folio }}?</h2>
+    <p>Se borra la fila completa de la hoja{% if columnas|length > 2 %} ({{ borrar.valores[1:4]|select|join(' · ') }}){% endif %}.
+      Si te equivocas, en Google Sheets puedes recuperarla desde <em>Archivo → Historial de versiones</em>.</p>
+    <div class="botones-fila">
+      <button class="boton boton--peligro" type="submit">Sí, eliminar</button>
+      <a class="boton" href="{{ P }}/admin/pedidos">Cancelar</a>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if columnas %}
+  <p class="dato">{{ filas|length }}{% if q %} de {{ total }}{% endif %} pedido{{ '' if filas|length == 1 else 's' }} · los más recientes arriba</p>
+  <div class="tabla-envoltura">
+  <table class="tabla tabla--pedidos">
+    <thead><tr><th scope="col"><span class="solo-lector">Acciones</span></th>{% for c in columnas %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for f in filas %}
+      <tr{% if actual and actual.folio and actual.folio == f.folio %} class="es-elegida"{% endif %}>
+        <td><span class="acciones">
+          {% if f.folio %}
+          <a class="boton boton--chico" href="?editar={{ f.folio|urlencode }}#formulario-pedido">Editar</a>
+          <a class="boton boton--chico" href="?borrar={{ f.folio|urlencode }}">Eliminar</a>
+          {% else %}<small title="Ponle un folio en la hoja para poder editarla aquí">sin folio</small>{% endif %}
+        </span></td>
+        {% for v in f.valores %}
+          {% set t = tipo_campo(columnas[loop.index0], v) %}
+          {% if loop.first %}<td class="dato"><strong>{{ v or '—' }}</strong></td>
+          {% elif loop.index0 == i_estado %}<td>{% if v %}<span class="chip chip--estado">{{ v }}</span>{% endif %}</td>
+          {% elif t == 'texto-largo' %}<td class="corta" title="{{ v }}">{{ v }}</td>
+          {% elif t in ('numero', 'date', 'tel') %}<td class="dato">{{ v }}</td>
+          {% else %}<td>{{ v }}</td>{% endif %}
+        {% endfor %}
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ columnas|length + 1 }}" class="vacio">{{ 'Ningún pedido coincide con la búsqueda.' if q else 'Aún no hay pedidos. Registra el primero con «+ Nuevo pedido».' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+{% endblock %}
