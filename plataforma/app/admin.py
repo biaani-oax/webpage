@@ -27,7 +27,8 @@ async def inicio(request: Request, u: dict = Depends(requiere_admin)):
     return await pagina(request, "admin/inicio.html", usuario=u, pestana="inicio",
                         conteo=await db.conteo_estados(), bitacora=await db.bitacora(15),
                         ejemplo=chats.modo_ejemplo(),
-                        moodle=[h for h in await db.herramientas(True) if h["clave"].startswith("moodle")])
+                        puertas=[h for h in await db.herramientas(True)
+                                 if h["clave"].startswith(("moodle", "agenda"))])
 
 
 # ---------- Usuarios ----------

@@ -1,12 +1,13 @@
 # Cómo está armado Biaani (página, plataforma y bot)
 
-Tres servicios **separados a propósito**: cada uno tiene su puerto, su público y su mantenimiento. Si uno se cae, los otros siguen.
+Servicios **separados a propósito**: cada uno tiene su puerto, su público y su mantenimiento. Si uno se cae, los otros siguen.
 
 | Servicio | Para quién | Puerto en el servidor | Cómo se llega | Quién lo ve |
 |---|---|---|---|---|
 | **Página** (`sitio/`) | Cualquier visitante | `3000` (browser-sync, desarrollo) | `http://servidor:3000` | Tu red Tailscale |
 | **Plataforma** (`plataforma/`, FastAPI) | Alumnos, docentes y tú (con Google) | `127.0.0.1:8100` | `tailscale serve` → `https://servidor.tu-tailnet.ts.net:8443/plataforma` | Tu red Tailscale |
 | **Bot** (`biaani-oax/chatbot`) | WhatsApp, Telegram y la burbuja | `127.0.0.1:8000` | `tailscale funnel` → `https://servidor.tu-tailnet.ts.net` (443) | Internet (Meta y Telegram tienen que llegar) |
+| **Agenda** (`agenda/`, Easy!Appointments) | Quien quiere clase muestra; tú en su panel | `127.0.0.1:8200` (Docker) | `tailscale serve` → `https://servidor.tu-tailnet.ts.net:8444` | Tu red Tailscale |
 
 `servidor.tu-tailnet.ts.net` es el nombre completo de tu servidor en Tailscale (lo ves con `tailscale status --json | grep DNSName`). Cámbialo por el real en todo lo que sigue. No lo escribas en archivos del repo: el repo es público.
 
