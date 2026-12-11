@@ -105,9 +105,17 @@ address { font-style: normal; margin-bottom: 1em; }
 .cabecera__acciones { display: flex; align-items: center; gap: 1rem; }
 .cabecera__entrar { font-weight: 800; text-decoration: none; }
 .cabecera__entrar:hover { text-decoration: underline; }
+.solo-pc { display: none; }
 .menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
 
 /* ---------- bienvenida (pantalla completa) ---------- */
+.bienvenida__entrar {   /* Ingresar / Registrarse, arriba a la derecha desde el primer vistazo */
+  position: absolute; top: 1rem; right: 1rem; z-index: 2;
+  font-weight: 800; text-decoration: none;
+  padding: .4rem .9rem; border: var(--trazo) solid var(--carbon); border-radius: 999px;
+  background: var(--hueso); box-shadow: 3px 3px 0 var(--carbon);
+}
+.bienvenida__entrar:hover { text-decoration: underline; }
 .bienvenida {
   position: relative; isolation: isolate; overflow: hidden;
   min-height: 100vh; min-height: 100svh;          /* svh: no salta con la barra del navegador en el teléfono */
@@ -223,6 +231,7 @@ address { font-style: normal; margin-bottom: 1em; }
   .menu a { text-decoration: none; }
   .menu a:hover { text-decoration: underline; }
   .cabecera__logo img { width: 9rem; }
+  .solo-pc { display: inline; }
   .seccion { padding-block: 5rem; }
   .pie__fila { grid-template-columns: auto 1fr auto; align-items: center; }
 }

@@ -87,7 +87,7 @@ Detiene el servicio (los dos no pueden usar el puerto 8100 a la vez), corre `uvi
 - `http://TU-IP:8100/` → página de inicio con la burbuja de chat (con `SERVIR_SITIO=1`)
 - `http://TU-IP:8100/plataforma` → entrar. Con `ENTORNO=desarrollo` hay botones **Probar como admin** / **Probar como alumno** sin Google.
 
-> La burbuja solo funciona si la página y la plataforma están en la **misma dirección** (el puerto 8100 con `SERVIR_SITIO=1`, o detrás de Caddy). En el `:3000` de browser-sync no aparece.
+> La burbuja funciona en la misma dirección que la plataforma (`:8100` con `SERVIR_SITIO=1`, o detrás de Caddy) **y** en una página aparte (el `:3000` de browser-sync u otro dominio) si esa dirección está en `SITIO_ORIGENES` y la página tiene su `sitio/config.js`. Guía completa: [`docs/arquitectura.md`](../docs/arquitectura.md).
 
 ## 2. ¿Por qué dos bases?
 

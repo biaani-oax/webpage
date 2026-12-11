@@ -20,12 +20,13 @@
 
   <!-- 0 · BIENVENIDA: pantalla completa -->
   <section class="bienvenida" id="inicio" aria-label="Bienvenida">
+    <a class="bienvenida__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar / Registrarse</a>
     <div class="bienvenida__centro">
       <img class="bienvenida__logo" src="img/biaani-logo-claro.svg" alt="Biaani, Academia STEAM y Maker Space" width="1600" height="560">
       <h1>Aprender <span class="azul">haciendo.</span></h1>
       <p class="bienvenida__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca.</p>
       <div class="botones botones--centro">
-        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes">
+        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
           <img src="img/iconos/chat.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
       </div>
     </div>
@@ -46,8 +47,8 @@
         </ul>
       </nav>
       <div class="cabecera__acciones">
-        <a class="cabecera__entrar" href="/plataforma">Entrar</a>
-        <a class="boton boton--cta boton--chico" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes">WhatsApp</a>
+        <a class="cabecera__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
+        <a class="boton boton--cta boton--chico" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
   </header>
@@ -153,7 +154,7 @@
           <li><strong>10% de descuento</strong> para el segundo hermano. Los meses con 5 sábados cuestan lo mismo y el quinto hay taller especial sin costo para miembros.</li>
           <li>Regularización <strong>en línea</strong> entre semana: $560, $640 u $800 al mes.</li>
         </ul>
-        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra">
+        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra" target="_blank" rel="noopener">
           <img src="img/iconos/calendario.svg" alt="" width="32" height="32">Agenda tu clase muestra</a>
       </div>
     </section>
@@ -177,7 +178,7 @@
             <li>Impresión y restauración de fotos</li>
           </ul>
           <p class="nota">Miembros de la academia: 20% o 10% de descuento en el catálogo.</p>
-          <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20cotizar%20un%20pedido">Cotiza por WhatsApp</a>
+          <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20cotizar%20un%20pedido" target="_blank" rel="noopener">Cotiza por WhatsApp</a>
         </div>
       </div>
     </section>
@@ -211,9 +212,9 @@
           </address>
           <p>Planta baja, accesible. Estacionamiento en la calle.</p>
           <div class="botones">
-            <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes">
+            <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
               <img src="img/iconos/chat.svg" alt="" width="32" height="32">951 707 1757</a>
-            <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20%C2%BFme%20mandan%20la%20ubicaci%C3%B3n%3F">
+            <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20%C2%BFme%20mandan%20la%20ubicaci%C3%B3n%3F" target="_blank" rel="noopener">
               <img src="img/iconos/ubicacion.svg" alt="" width="32" height="32">Pide la ubicación</a>
           </div>
         </div>
@@ -242,8 +243,8 @@
       <p class="pie__legal">Efectivo, transferencia SPEI y tarjeta · © 2026 Biaani</p>
     </div>
   </footer>
-  <!-- Burbuja de chat (canal "web" del bot). Solo aparece si la plataforma está corriendo en el mismo dominio. -->
-  <link rel="stylesheet" href="/plataforma/estatico/chat-flotante.css">
-  <script src="/plataforma/estatico/chat-flotante.js" defer></script>
+  <!-- Dirección de la plataforma (config.js, fuera del repo) + enlaces de Ingresar y burbuja de chat -->
+  <script src="config.js"></script>
+  <script src="js/sitio.js" defer></script>
 </body>
 </html>

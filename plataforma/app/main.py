@@ -50,6 +50,7 @@ app.add_middleware(
 )
 app.add_middleware(LimitePeticiones)
 app.add_middleware(Encabezados)
+app.add_middleware(chat_web.CorsChat)       # el más externo: también en respuestas 429/403
 
 oauth = OAuth()
 if CONFIG.google_listo:

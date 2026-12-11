@@ -23,7 +23,7 @@ ENV="$AQUI/.env"
 # ---------- opciones ----------
 ADMIN="" BASE_URL="" GOOGLE_ID="" GOOGLE_SECRET="" ENTORNO=""
 CHATBOT_DB="biaani_chatbot" BOT_ENV="" BOT_URL="" PG_HOST="127.0.0.1" PG_PORT="5432"
-NUEVAS_CLAVES=0 SIN_VENV=0 SIN_SERVICIO=0 ESCUCHAR=""
+NUEVAS_CLAVES=0 SIN_VENV=0 SIN_SERVICIO=0 ESCUCHAR="" SITIO_ORIGENES_OPC=""
 
 ayuda() {
   cat <<'TXT'
@@ -39,6 +39,8 @@ Uso: ./instalar.sh [opciones]
   --bot-env RUTA           .env del chatbot donde va la llave del chat web.
                            Por defecto: ~/projects/chatbot/.env si existe
   --bot-url URL            Dónde escucha el bot. Por defecto: http://127.0.0.1:8000
+  --sitio-origen URLS      Direcciones de la página de inicio que viven aparte (otro puerto/dominio) y
+                           muestran la burbuja de chat, separadas por coma. Ej.: http://servidor:3000
   --pg-host / --pg-port    Servidor de Postgres. Por defecto: 127.0.0.1 / 5432
   --nuevas-claves          Cambia TODAS las claves y llaves (cierra sesiones; reinicia bot y plataforma)
   --sin-venv               No crea ni actualiza .venv
@@ -62,6 +64,7 @@ while [[ $# -gt 0 ]]; do
     --chatbot-db) CHATBOT_DB="$2"; shift 2 ;;
     --bot-env) BOT_ENV="$2"; shift 2 ;;
     --bot-url) BOT_URL="${2%/}"; shift 2 ;;
+    --sitio-origen) SITIO_ORIGENES_OPC="$2"; shift 2 ;;
     --pg-host) PG_HOST="$2"; shift 2 ;;
     --pg-port) PG_PORT="$2"; shift 2 ;;
     --nuevas-claves) NUEVAS_CLAVES=1; shift ;;
@@ -196,6 +199,7 @@ export ADMIN_EMAILS="$ADMIN" BASE_URL PLATAFORMA_DATABASE_URL="$PLAT_URL" DATABA
 export BOT_URL="${BOT_URL:-http://127.0.0.1:8000}"
 export ENTORNO="${ENTORNO:-$(leer_env "$ENV" ENTORNO)}"; export ENTORNO="${ENTORNO:-desarrollo}"
 CLAVES=(ADMIN_EMAILS BASE_URL PLATAFORMA_DATABASE_URL DATABASE_URL SESSION_SECRET BOT_WEB_TOKEN BOT_URL ENTORNO)
+if [[ -n "$SITIO_ORIGENES_OPC" ]]; then export SITIO_ORIGENES="$SITIO_ORIGENES_OPC"; CLAVES+=(SITIO_ORIGENES); fi
 if [[ -n "$GOOGLE_ID" ]]; then export GOOGLE_CLIENT_ID="$GOOGLE_ID"; CLAVES+=(GOOGLE_CLIENT_ID); fi
 if [[ -n "$GOOGLE_SECRET" ]]; then export GOOGLE_CLIENT_SECRET="$GOOGLE_SECRET"; CLAVES+=(GOOGLE_CLIENT_SECRET); fi
 poner_env "$ENV" "${CLAVES[@]}"
@@ -205,6 +209,12 @@ ok "plataforma/.env escrito (permisos 600; copia del anterior junto a él)"
 paso "5. Llave del chat web en el bot"
 if [[ -z "$BOT_ENV" && -f "$HOME/projects/chatbot/.env" ]]; then BOT_ENV="$HOME/projects/chatbot/.env"; fi
 BOT_LISTO=0 BOT_CAMBIO=0
+# La pestaña Chatbot lista los modelos del mismo Ollama que usa el bot
+if [[ -n "$BOT_ENV" && -r "$BOT_ENV" && -n "$(leer_env "$BOT_ENV" OLLAMA_HOST)" ]]; then
+  export OLLAMA_HOST="$(leer_env "$BOT_ENV" OLLAMA_HOST)"
+  poner_env "$ENV" OLLAMA_HOST
+  ok "OLLAMA_HOST=$OLLAMA_HOST (copiado del bot, para la lista de modelos)"
+fi
 if [[ -n "$BOT_ENV" && -w "$BOT_ENV" ]]; then
   export WEB_CHAT_TOKEN="$TOKEN"
   RET="$(leer_env "$BOT_ENV" WEB_RETENCION_DIAS)"; export WEB_RETENCION_DIAS="${RET:-30}"
@@ -281,6 +291,8 @@ paso "Listo ✨"
 echo "  Administrador: $ADMIN"
 echo "  Dirección:     $BASE_URL/plataforma"
 echo "  Entorno:       $ENTORNO"
+SO="$(leer_env "$ENV" SITIO_ORIGENES)"
+[[ -n "$SO" ]] && echo "  Página aparte: $SO   (burbuja de chat permitida ahí)"
 [[ -z "$GOOGLE_OK" ]] && echo "  Google:        sin configurar (pasa --google-id y --google-secret; mientras, usa 'Probar como admin' en desarrollo)"
 [[ -n "$GOOGLE_OK" ]] && echo "  Google:        agrega en Google Cloud este URI de redirección: $BASE_URL/plataforma/auth/callback"
 echo

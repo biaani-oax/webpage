@@ -1,9 +1,24 @@
-// Burbuja de chat de Biaani. Se incluye en cualquier página del mismo dominio:
+// Burbuja de chat de Biaani.
+// En la misma dirección que la plataforma:
 //   <link rel="stylesheet" href="/plataforma/estatico/chat-flotante.css">
 //   <script src="/plataforma/estatico/chat-flotante.js" defer></script>
+// En otra dirección (la página en :3000 o en otro dominio) se carga con la dirección completa de la
+// plataforma (sitio/js/sitio.js lo hace) y esa dirección debe estar en SITIO_ORIGENES del .env.
 // Todo el texto se pone con textContent (nunca innerHTML): un mensaje no puede inyectar código.
 (function () {
-  const BASE = "/plataforma/chat-web";
+  // La API vive junto a este archivo: …/plataforma/estatico/chat-flotante.js → …/plataforma/chat-web
+  const yo = document.currentScript && document.currentScript.src;
+  const BASE = yo ? new URL("../chat-web", yo).href : "/plataforma/chat-web";
+  const EXTERNO = new URL(BASE, location.href).origin !== location.origin;
+  // En otra dirección no hay cookie de la plataforma: el identificador se guarda aquí y va en un encabezado.
+  const LLAVE = "biaani_visitante";
+  const guardado = () => { try { return localStorage.getItem(LLAVE) || ""; } catch (e) { return ""; } };
+  const guardar = (v) => { try { localStorage.setItem(LLAVE, v); } catch (e) {} };
+  const opciones = (extra) => {
+    const h = Object.assign({}, extra || {});
+    if (EXTERNO && guardado()) h["X-Biaani-Visitante"] = guardado();
+    return { credentials: EXTERNO ? "omit" : "same-origin", headers: h };
+  };
   let abierto = false, enviando = false, cargado = false;
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -62,11 +77,9 @@
     burbuja("user", texto);
     const escribiendo = burbuja("sistema", "escribiendo…");
     try {
-      const r = await fetch(BASE + "/enviar", {
-        method: "POST", credentials: "same-origin",
-        headers: { "Content-Type": "application/json", "X-Biaani-Chat": "1" },
-        body: JSON.stringify({ texto })
-      });
+      const r = await fetch(BASE + "/enviar", Object.assign(
+        opciones({ "Content-Type": "application/json", "X-Biaani-Chat": "1" }),
+        { method: "POST", body: JSON.stringify({ texto }) }));
       const d = await r.json().catch(() => ({}));
       escribiendo.remove();
       if (r.status === 429) burbuja("sistema", "Vas muy rápido 🙂 espera un momento y vuelve a intentar.");
@@ -94,10 +107,11 @@
   entrada.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 
   // Solo se muestra si el chat está activo en el servidor; trae la conversación anterior.
-  fetch(BASE + "/estado", { credentials: "same-origin" })
+  fetch(BASE + "/estado", opciones({ "X-Biaani-Chat": "1" }))
     .then((r) => r.ok ? r.json() : { activo: false })
     .then((d) => {
       if (!d.activo) return;
+      if (EXTERNO && d.visitante) guardar(d.visitante);
       (d.historial || []).forEach((m) => burbuja(m.rol, m.texto));
       document.body.append(raiz);
     })
