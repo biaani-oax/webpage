@@ -74,6 +74,8 @@ CREATE INDEX IF NOT EXISTS idx_bitacora_cuando ON bitacora (cuando DESC);
 INSERT INTO herramientas (clave, nombre, descripcion, icono, para, orden) VALUES
   ('moodle',       'Moodle',            'Tus cursos, guías, actividades y exámenes.',               'birrete', 'todos',    10),
   ('moodle-admin', 'Moodle · administración', 'Cursos, calificaciones y alta de alumnos.',          'robot',   'admin',    11),
+  -- Easy!Appointments (agenda/README.md). URL: https://TU-AGENDA/index.php/calendar, se pone en Herramientas
+  ('agenda-admin', 'Agenda · clases muestra', 'Quién agendó clase muestra, horarios y cupo.',       'calendario', 'admin', 12),
   ('comfyui',      'ComfyUI',           'Genera imágenes con IA en tu estación de trabajo.',       'camara',  'asignada', 20),
   ('anythingllm',  'AnythingLLM',       'Platica con modelos de lenguaje locales.',                 'chip-ia', 'asignada', 30),
   ('archivos',     'Mis archivos',      'Los archivos de tu estación de trabajo.',                  'conector','asignada', 40),

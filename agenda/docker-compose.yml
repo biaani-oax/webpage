@@ -1,0 +1,64 @@
+# Agenda de clases muestra: Easy!Appointments (GPL-3, libre) + MariaDB, cada uno en su contenedor.
+# No edites contraseñas ni direcciones aquí: salen de agenda/.env (lo crea ./instalar.sh, no se sube a GitHub).
+#
+# Por qué MariaDB y no PostgreSQL: Easy!Appointments solo funciona con MySQL/MariaDB.
+# Queda encerrada en este contenedor (sin puerto hacia afuera), así no toca el Postgres de la plataforma.
+
+name: biaani-agenda
+
+services:
+  agenda:
+    # Versión fija. «php2shell-fix» = imagen reconstruida con PHP parchado (CVE de octubre 2026).
+    # Para actualizar: cambia la etiqueta, `docker compose pull && docker compose up -d`.
+    image: alextselegidis/easyappointments:1.6.1-php2shell-fix
+    restart: unless-stopped
+    depends_on:
+      bd:
+        condition: service_healthy
+    ports:
+      # Solo escucha dentro del servidor. Hacia afuera la publica «tailscale serve» (o Caddy con tu dominio).
+      - "127.0.0.1:${AGENDA_PUERTO:-8200}:80"
+    environment:
+      BASE_URL: ${AGENDA_BASE_URL:?Falta AGENDA_BASE_URL en agenda/.env}
+      LANGUAGE: spanish
+      DEBUG_MODE: "FALSE"
+      TZ: America/Mexico_City
+      XDEBUG_MODE: "off"            # la imagen trae xdebug; apagado va más rápido
+      DB_HOST: bd
+      DB_NAME: agenda
+      DB_USERNAME: agenda
+      DB_PASSWORD: ${AGENDA_BD_CLAVE:?Falta AGENDA_BD_CLAVE}
+      # Correos de confirmación (opcional, ver agenda/README.md §5). Vacío = no manda correos.
+      MAIL_PROTOCOL: ${CORREO_PROTOCOLO:-smtp}
+      MAIL_SMTP_AUTH: ${CORREO_AUTH:-0}
+      MAIL_SMTP_HOST: ${CORREO_SERVIDOR:-}
+      MAIL_SMTP_USER: ${CORREO_USUARIO:-}
+      MAIL_SMTP_PASS: ${CORREO_CLAVE:-}
+      MAIL_SMTP_CRYPTO: tls
+      MAIL_SMTP_PORT: ${CORREO_PUERTO:-587}
+      MAIL_FROM_ADDRESS: ${CORREO_DE:-}
+      MAIL_FROM_NAME: Biaani
+      MAIL_REPLY_TO_ADDRESS: ${CORREO_DE:-}
+    volumes:
+      - archivos:/var/www/html/storage   # bitácoras, sesiones y archivos subidos
+
+  bd:
+    image: mariadb:11.4                 # versión LTS
+    restart: unless-stopped
+    environment:
+      TZ: America/Mexico_City
+      MARIADB_DATABASE: agenda
+      MARIADB_USER: agenda
+      MARIADB_PASSWORD: ${AGENDA_BD_CLAVE:?Falta AGENDA_BD_CLAVE}
+      MARIADB_ROOT_PASSWORD: ${AGENDA_BD_CLAVE_ROOT:?Falta AGENDA_BD_CLAVE_ROOT}
+    volumes:
+      - bd:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  archivos:
+  bd:

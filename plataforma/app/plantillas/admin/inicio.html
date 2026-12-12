@@ -26,7 +26,7 @@
       </div>
       <a class="boton boton--cta" href="{{ P }}/admin/chats">Abrir chats</a>
     </article>
-    {% for h in moodle %}{{ puerta(h, 'azul') }}{% endfor %}
+    {% for h in puertas %}{{ puerta(h, 'naranja' if h.clave.startswith('agenda') else 'azul') }}{% endfor %}
   </div>
 
   <section class="tarjeta-panel bitacora" aria-labelledby="t-bitacora">
