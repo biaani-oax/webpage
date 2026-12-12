@@ -1,5 +1,7 @@
 # Cómo está armado Biaani (página, plataforma y bot)
 
+> ¿Qué puerto es qué y cómo entrar desde fuera? Ver [accesos.md](accesos.md).
+
 Servicios **separados a propósito**: cada uno tiene su puerto, su público y su mantenimiento. Si uno se cae, los otros siguen.
 
 | Servicio | Para quién | Puerto en el servidor | Cómo se llega | Quién lo ve |
