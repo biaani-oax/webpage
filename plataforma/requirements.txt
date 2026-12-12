@@ -8,6 +8,7 @@ itsdangerous==2.2.0        # firma la cookie de sesión
 authlib==1.9.11            # acceso con Google (OpenID Connect)
 httpx2==2.18.0             # cliente HTTP (authlib, chat flotante, lista de modelos)
 asyncpg==0.32.0            # Postgres (plataforma y chatbot)
+cryptography>=44         # viene con authlib; firma la llave de Google para la hoja de pedidos
 pillow==13.0.0             # fotos de perfil: recorte, tamaño y borrar EXIF
 python-dotenv==1.2.4
 tzdata==2026.6

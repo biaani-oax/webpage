@@ -1,4 +1,4 @@
-"""Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor) y Chatbot (ajustes)."""
+"""Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor), Chatbot (ajustes) y Pedidos."""
 import logging
 import os
 import re
@@ -8,7 +8,7 @@ import httpx2 as httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
-from . import ajustes_bot, chats, db
+from . import ajustes_bot, chats, db, pedidos
 from .alumno import limpiar_perfil, subir_foto_de
 from .config import PREFIJO
 from .seguridad import es_admin, requiere_admin, revisar_csrf
@@ -353,3 +353,100 @@ async def guardar_refresco(request: Request, refresco: int = Form(...), csrf: st
         await db.guardar_ajuste("visor_refresco_seg", refresco, u["correo"])
         avisar(request, f"El visor se actualizará cada {refresco} s.")
     return RedirectResponse(f"{PREFIJO}/admin/chatbot#visor", status_code=303)
+
+
+# ---------- Pedidos (ventana a una hoja de Google Sheets; ver app/pedidos.py) ----------
+
+async def _pagina_pedidos(request: Request, u: dict, q: str = "", actual: dict | None = None,
+                          borrar: dict | None = None, error: str | None = None, status_code: int = 200):
+    tabla, error_hoja = None, None
+    try:
+        tabla = await pedidos.leer()
+    except pedidos.ErrorHoja as e:
+        error_hoja = str(e)
+    filas = tabla.filas if tabla else []
+    if q:
+        qq = q.lower()
+        filas = [f for f in filas if any(qq in str(v).lower() for v in f["valores"])]
+    columnas = tabla.columnas if tabla else []
+    # Estados ya usados en la hoja + los sugeridos, para el autocompletado del campo "Estado"
+    i_estado = next((i for i, c in enumerate(columnas) if pedidos.tipo_campo(c) == "estado"), None)
+    usados = {f["valores"][i_estado] for f in (tabla.filas if tabla else []) if i_estado is not None}
+    estados = list(dict.fromkeys(pedidos.ESTADOS_SUGERIDOS + sorted(e for e in usados if e)))
+    return await pagina(request, "admin/pedidos.html", status_code=status_code, usuario=u, pestana="pedidos",
+                        columnas=columnas, filas=list(reversed(filas)), total=len(tabla.filas) if tabla else 0,
+                        q=q, actual=actual, borrar=borrar, error=error, error_hoja=error_hoja,
+                        estados=estados, i_estado=i_estado, tipo_campo=pedidos.tipo_campo,
+                        ejemplo=pedidos.modo_ejemplo(), falta=pedidos.que_falta(),
+                        enlace=pedidos.AJUSTES.enlace, pestana_hoja=pedidos.AJUSTES.pestana,
+                        cuenta=pedidos.correo_cuenta_servicio())
+
+
+@router.get("/pedidos")
+async def lista_pedidos(request: Request, q: str = Query("", max_length=80),
+                        editar: str = Query("", max_length=60), borrar: str = Query("", max_length=60),
+                        u: dict = Depends(requiere_admin)):
+    actual = elegido = None
+    if editar or borrar:
+        try:
+            tabla = await pedidos.leer()
+        except pedidos.ErrorHoja:
+            tabla = None              # el error se muestra arriba de la tabla
+        if editar == "nuevo" and tabla:
+            vals = [""] * len(tabla.columnas)
+            for i, c in enumerate(tabla.columnas):
+                t = pedidos.tipo_campo(c)
+                if t == "date" and c.lower().startswith("fecha"):
+                    vals[i] = pedidos.hoy()
+                elif t == "estado":
+                    vals[i] = pedidos.ESTADOS_SUGERIDOS[0]
+            actual = {"folio": "", "valores": vals}
+        elif tabla:
+            folio = editar or borrar
+            elegido = next((f for f in tabla.filas if f["folio"] == folio), None)
+            if not elegido:
+                avisar(request, f"No encontré el pedido {folio}: quizá lo cambiaron en la hoja.", "error")
+                return RedirectResponse(f"{PREFIJO}/admin/pedidos", status_code=303)
+            if editar:
+                actual = elegido
+    return await _pagina_pedidos(request, u, q, actual=actual, borrar=elegido if borrar else None)
+
+
+@router.post("/pedidos")
+async def guardar_pedido(request: Request, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    folio = (form.get("folio") or "").strip()
+    valores = None
+    try:
+        tabla = await pedidos.leer()
+        valores = pedidos.limpiar(tabla.columnas, form)
+        if not any(valores[1:]):
+            return await _pagina_pedidos(request, u, actual={"folio": folio, "valores": valores},
+                                         error="El pedido está vacío: llena al menos un dato.", status_code=422)
+        if folio:
+            n = await pedidos.editar(folio, valores)
+            texto = f"Pedido {folio} actualizado en la hoja." if n else f"El pedido {folio} no tenía cambios."
+        else:
+            folio = await pedidos.agregar(valores)
+            texto = f"Pedido {folio} registrado en la hoja."
+    except pedidos.ErrorHoja as e:
+        actual = {"folio": folio, "valores": valores} if valores else None   # no se pierde lo escrito
+        return await _pagina_pedidos(request, u, actual=actual, error=str(e), status_code=502)
+    await db.anotar(u["correo"], "pedido", folio=folio, accion="editar" if form.get("folio") else "nuevo")
+    avisar(request, texto)
+    return RedirectResponse(f"{PREFIJO}/admin/pedidos", status_code=303)
+
+
+@router.post("/pedidos/borrar")
+async def borrar_pedido(request: Request, folio: str = Form(..., max_length=60), csrf: str = Form(""),
+                        u: dict = Depends(requiere_admin)):
+    revisar_csrf(request, csrf)
+    try:
+        await pedidos.borrar(folio)
+    except pedidos.ErrorHoja as e:
+        avisar(request, str(e), "error")
+        return RedirectResponse(f"{PREFIJO}/admin/pedidos", status_code=303)
+    await db.anotar(u["correo"], "pedido", folio=folio, accion="borrar")
+    avisar(request, f"Pedido {folio} eliminado de la hoja.")
+    return RedirectResponse(f"{PREFIJO}/admin/pedidos", status_code=303)

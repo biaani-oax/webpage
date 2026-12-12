@@ -24,6 +24,7 @@ ENV="$AQUI/.env"
 ADMIN="" BASE_URL="" GOOGLE_ID="" GOOGLE_SECRET="" ENTORNO=""
 CHATBOT_DB="biaani_chatbot" BOT_ENV="" BOT_URL="" PG_HOST="127.0.0.1" PG_PORT="5432"
 NUEVAS_CLAVES=0 SIN_VENV=0 SIN_SERVICIO=0 ESCUCHAR="" SITIO_ORIGENES_OPC=""
+PEDIDOS_HOJA_OPC="" PEDIDOS_PESTANA_OPC="" CUENTA_SERVICIO_OPC=""
 
 ayuda() {
   cat <<'TXT'
@@ -41,6 +42,10 @@ Uso: ./instalar.sh [opciones]
   --bot-url URL            Dónde escucha el bot. Por defecto: http://127.0.0.1:8000
   --sitio-origen URLS      Direcciones de la página de inicio que viven aparte (otro puerto/dominio) y
                            muestran la burbuja de chat, separadas por coma. Ej.: http://servidor:3000
+  --pedidos-hoja URL       Enlace de la hoja de Google Sheets de pedidos (o solo su ID)
+  --pedidos-pestana NOMBRE Pestaña de esa hoja. Por defecto: Pedidos
+  --cuenta-servicio RUTA   Llave .json de la cuenta de servicio de Google (se copia a plataforma/datos/)
+                           Guía: docs/pedidos-google-sheets.md
   --pg-host / --pg-port    Servidor de Postgres. Por defecto: 127.0.0.1 / 5432
   --nuevas-claves          Cambia TODAS las claves y llaves (cierra sesiones; reinicia bot y plataforma)
   --sin-venv               No crea ni actualiza .venv
@@ -65,6 +70,9 @@ while [[ $# -gt 0 ]]; do
     --bot-env) BOT_ENV="$2"; shift 2 ;;
     --bot-url) BOT_URL="${2%/}"; shift 2 ;;
     --sitio-origen) SITIO_ORIGENES_OPC="$2"; shift 2 ;;
+    --pedidos-hoja) PEDIDOS_HOJA_OPC="$2"; shift 2 ;;
+    --pedidos-pestana) PEDIDOS_PESTANA_OPC="$2"; shift 2 ;;
+    --cuenta-servicio) CUENTA_SERVICIO_OPC="$2"; shift 2 ;;
     --pg-host) PG_HOST="$2"; shift 2 ;;
     --pg-port) PG_PORT="$2"; shift 2 ;;
     --nuevas-claves) NUEVAS_CLAVES=1; shift ;;
@@ -202,6 +210,22 @@ CLAVES=(ADMIN_EMAILS BASE_URL PLATAFORMA_DATABASE_URL DATABASE_URL SESSION_SECRE
 if [[ -n "$SITIO_ORIGENES_OPC" ]]; then export SITIO_ORIGENES="$SITIO_ORIGENES_OPC"; CLAVES+=(SITIO_ORIGENES); fi
 if [[ -n "$GOOGLE_ID" ]]; then export GOOGLE_CLIENT_ID="$GOOGLE_ID"; CLAVES+=(GOOGLE_CLIENT_ID); fi
 if [[ -n "$GOOGLE_SECRET" ]]; then export GOOGLE_CLIENT_SECRET="$GOOGLE_SECRET"; CLAVES+=(GOOGLE_CLIENT_SECRET); fi
+# Pedidos (Google Sheets): ver docs/pedidos-google-sheets.md
+if [[ -n "$PEDIDOS_HOJA_OPC" ]]; then
+  [[ "$PEDIDOS_HOJA_OPC" =~ ^(https://docs\.google\.com/spreadsheets/d/)?[A-Za-z0-9_-]{20,} ]] \
+    || falla "--pedidos-hoja: no parece un enlace de Google Sheets"
+  export PEDIDOS_HOJA="$PEDIDOS_HOJA_OPC"; CLAVES+=(PEDIDOS_HOJA)
+fi
+if [[ -n "$PEDIDOS_PESTANA_OPC" ]]; then export PEDIDOS_PESTANA="$PEDIDOS_PESTANA_OPC"; CLAVES+=(PEDIDOS_PESTANA); fi
+if [[ -n "$CUENTA_SERVICIO_OPC" ]]; then
+  [[ -f "$CUENTA_SERVICIO_OPC" ]] || falla "--cuenta-servicio: no existe $CUENTA_SERVICIO_OPC"
+  python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['type']=='service_account' and d['private_key']" \
+    "$CUENTA_SERVICIO_OPC" 2>/dev/null || falla "--cuenta-servicio: no es la llave .json de una cuenta de servicio"
+  mkdir -p "$AQUI/datos"; chmod 700 "$AQUI/datos"
+  install -m 600 "$CUENTA_SERVICIO_OPC" "$AQUI/datos/cuenta-servicio.json"
+  export GOOGLE_CUENTA_SERVICIO="$AQUI/datos/cuenta-servicio.json"; CLAVES+=(GOOGLE_CUENTA_SERVICIO)
+  ok "llave de la cuenta de servicio copiada a plataforma/datos/ (permisos 600)"
+fi
 poner_env "$ENV" "${CLAVES[@]}"
 ok "plataforma/.env escrito (permisos 600; copia del anterior junto a él)"
 
@@ -289,6 +313,14 @@ SO="$(leer_env "$ENV" SITIO_ORIGENES)"
 [[ -n "$SO" ]] && echo "  Página aparte: $SO   (burbuja de chat permitida ahí)"
 [[ -z "$GOOGLE_OK" ]] && echo "  Google:        sin configurar (pasa --google-id y --google-secret; mientras, usa 'Probar como admin' en desarrollo)"
 [[ -n "$GOOGLE_OK" ]] && echo "  Google:        agrega en Google Cloud este URI de redirección: $BASE_URL/plataforma/auth/callback"
+PH="$(leer_env "$ENV" PEDIDOS_HOJA)"
+CS="$(leer_env "$ENV" GOOGLE_CUENTA_SERVICIO)"; CS="${CS:-$AQUI/datos/cuenta-servicio.json}"
+if [[ -n "$PH" && -f "$CS" ]]; then
+  CORREO_CS="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['client_email'])" "$CS" 2>/dev/null || true)"
+  echo "  Pedidos:       conectado a la hoja. Compártela como Editor con: ${CORREO_CS:-(correo de la cuenta de servicio)}"
+else
+  echo "  Pedidos:       modo ejemplo (falta --pedidos-hoja y/o --cuenta-servicio; ver docs/pedidos-google-sheets.md)"
+fi
 echo
 if [[ $SERVICIO_OK == 1 ]]; then
   echo "  La plataforma ya está corriendo como servicio; no tienes que arrancar nada."

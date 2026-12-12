@@ -4,7 +4,7 @@ La parte "con cuenta" de la web de Biaani. Todo vive bajo `/plataforma` (Caddy s
 
 | Quién | Qué ve |
 |---|---|
-| Correos en `ADMIN_EMAILS` | Panel con pestañas a la izquierda: **Inicio**, **Usuarios**, **Herramientas**, **Chatbot web** (visor tipo WhatsApp Web), **Chatbot** (ajustes del bot) |
+| Correos en `ADMIN_EMAILS` | Panel con pestañas a la izquierda: **Inicio**, **Usuarios**, **Herramientas**, **Chatbot web** (visor tipo WhatsApp Web), **Chatbot** (ajustes del bot), **Pedidos** (ventana a Google Sheets) |
 | Alumno **activo** | Sus herramientas (Moodle para todos + las que le asignes) y su perfil con foto |
 | Alumno **pendiente** o **pausado** | Solo su perfil (datos y foto) y un aviso |
 | **Bloqueado** | No puede entrar |
@@ -128,6 +128,7 @@ Con `https://` el servicio escucha solo en `127.0.0.1:8100` y Caddy la expone co
 - **Herramientas**: nombre, dirección, ícono y quién la ve (*todos los activos*, *por persona* o *solo admin*). Sin dirección = "Próximamente".
 - **Chatbot web**: conversaciones de WhatsApp, Telegram y la burbuja, con filtro por canal. Se actualiza solo cada N segundos (5 por defecto; se cambia en Chatbot → Visor de chats). Si nadie escribió, cada actualización es una sola lectura mínima; con la pestaña oculta no consulta nada.
 - **Chatbot**: piloto automático (apagado = guarda pero no contesta), proveedor (Ollama o API compatible con OpenAI), máquina, modelo (desplegable con los modelos instalados en ese Ollama, con tamaño; «Otro…» para escribir uno, y se actualiza solo al cambiar de máquina), temperatura, top-p, largo de respuesta, contexto, memoria, keep-alive, RAG y el system prompt. Cada guardado es una versión con autor; puedes restaurar cualquiera. El bot la toma en ~10 s sin reiniciar.
+- **Pedidos**: lista, búsqueda, registrar, editar y eliminar pedidos. No hay base propia: todo se lee y escribe en una hoja de Google Sheets (`PEDIDOS_HOJA` + cuenta de servicio). Sin configurar, muestra pedidos de ejemplo. Guía: [`docs/pedidos-google-sheets.md`](../docs/pedidos-google-sheets.md).
 
 ## Seguridad
 
