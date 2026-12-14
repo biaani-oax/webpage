@@ -24,7 +24,7 @@ Por eso: adentro del servidor todo es `http`; lo que tú escribes en el navegado
 | **Agenda** (clases muestra) | Easy!Appointments en Docker | `127.0.0.1:8200` · `http` | No | `https://servidor.tu-tailnet.ts.net:8444` (serve) | No (opción: Funnel 10000, ver abajo) |
 | **ComfyUI** | ComfyUI | `8188` (normal) · `http` | No | `https://servidor.tu-tailnet.ts.net:8445` (serve) | **Nunca**: no tiene contraseña |
 | **AnythingLLM** | AnythingLLM | `3001` (normal) · `http` | No | `https://servidor.tu-tailnet.ts.net:8446` (serve) | **Nunca** sin login propio |
-| **Moodle** | — | — | No está instalado | — | — |
+| **Moodle** (cursos) | nginx + php8.4-fpm, con PostgreSQL y Redis (repo `moodle-server`) | `80` · `http` | No (te manda a la dirección de Tailscale) | `https://servidor.tu-tailnet.ts.net:8447` (serve) | No, por ahora |
 | PostgreSQL (plataforma y bot) | postgres | `127.0.0.1:5432` | No | No | No |
 | MariaDB (agenda) | Docker | sin puerto afuera | No | No | No |
 | Ollama (modelos del bot) | ollama | `127.0.0.1:11434` | No | No | No |
@@ -58,6 +58,7 @@ internet / tailnet ──► Funnel :443 ──► Caddy 127.0.0.1:8080 ─┬�
 tailnet ──► serve :8443 ──► plataforma 127.0.0.1:8100
 tailnet ──► serve :8444 ──► agenda 127.0.0.1:8200
 tailnet ──► serve :8445 / :8446 ──► ComfyUI / AnythingLLM
+tailnet ──► serve :8447 ──► Moodle (nginx :80)
 ```
 
 La URL del webhook de WhatsApp **no cambia** (`https://servidor.tu-tailnet.ts.net/webhook`): no hay que tocar nada en Meta.
@@ -145,6 +146,7 @@ sudo tailscale serve --bg --https=8443 http://127.0.0.1:8100   # plataforma
 sudo tailscale serve --bg --https=8444 http://127.0.0.1:8200   # agenda
 sudo tailscale serve --bg --https=8445 http://127.0.0.1:8188   # ComfyUI
 sudo tailscale serve --bg --https=8446 http://127.0.0.1:3001   # AnythingLLM
+sudo tailscale serve --bg --https=8447 http://127.0.0.1:80     # Moodle (ver sección Moodle: también cambia wwwroot)
 ```
 
 Para que ComfyUI y AnythingLLM no se salten esto, deben escuchar en `127.0.0.1` (no en `0.0.0.0`). En ComfyUI es `--listen 127.0.0.1`; en AnythingLLM, el puerto de Docker como `127.0.0.1:3001:3001`.
@@ -185,16 +187,69 @@ sudo tailscale funnel --https=443 off && sudo tailscale funnel --bg 8000
 
 ## Moodle
 
-**No hay Moodle instalado.** En los repos solo existe la guía para que entre con Google ([moodle-con-google.md](moodle-con-google.md)); no hay instalador, contenedor ni puerto. Por eso no lo encuentras.
+Moodle **sí está instalado** en el servidor, con el repo privado `biaani-oax/moodle-server` (no con Docker):
 
-Cómo se agregaría, igual que la agenda:
-1. Moodle + su base de datos en Docker (o paquete), escuchando en `127.0.0.1:8300`.
-2. Publicarlo:
-   - Solo tu tailnet: `sudo tailscale serve --bg --https=8447 http://127.0.0.1:8300`
-   - Alumnos desde internet antes del dominio: `sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8300` (10000 es el único puerto de Funnel libre: 443 es la página y 8443 la plataforma; si usas el 10000 para la agenda, ya no queda).
-   - Con dominio: `moodle.tu-dominio.mx` en Caddy.
-3. En la configuración de Moodle, `wwwroot` tiene que ser **exactamente** esa dirección (con puerto). Moodle no funciona bien en una subruta como `/moodle` detrás de un proxy: dale su propio puerto o subdominio.
-4. Después, "Entrar con Google" con la guía de arriba.
+| Pieza | Servicio | Dónde |
+|---|---|---|
+| Web | `nginx` | puerto `80`, raíz `/var/www/moodle/public` |
+| PHP | `php8.4-fpm` | `/run/php/php8.4-fpm.sock` |
+| Base de datos | `postgresql` | base y usuario `moodle` |
+| Caché y sesiones | `redis-server` | — |
+| Configuración | — | `/var/www/moodle/config.php` (`$CFG->wwwroot`) |
+
+### Por qué `http://servidor.tu-tailnet.ts.net` muestra el chatbot y no Moodle
+
+El instalador dejó a Moodle en `http://servidor.tu-tailnet.ts.net` (puerto 80, sin candado). Los navegadores convierten las direcciones `.ts.net` a `https`, así que la petición llega al **443**, y el 443 es de Funnel (hoy el bot; después del arreglo de arriba, Caddy). Por eso ves `"Biaani Chatbot"`. Moodle además siempre te regresa a su `wwwroot`, así que tampoco sirve entrar por la IP o por `http://servidor`.
+
+### El arreglo: Moodle en su propio puerto con HTTPS (8447)
+
+En la terminal del servidor:
+
+```bash
+# 1. Tailscale publica Moodle con candado en el 8447 (solo tu tailnet)
+sudo tailscale serve --bg --https=8447 http://127.0.0.1:80
+
+# 2. Moodle tiene que saber su nueva dirección
+sudo nano /var/www/moodle/config.php
+#    $CFG->wwwroot  = 'https://servidor.tu-tailnet.ts.net:8447';
+#    $CFG->sslproxy = true;     // el candado lo pone Tailscale, nginx recibe http
+
+# 3. Borrar la caché
+cd / && sudo -u www-data php8.4 /var/www/moodle/admin/cli/purge_caches.php
+```
+
+Abre `https://servidor.tu-tailnet.ts.net:8447` desde un aparato con Tailscale.
+
+- Si el navegador dice **demasiadas redirecciones**: agrega `$CFG->reverseproxy = true;` en `config.php` y repite el paso 3.
+- **Para regresar como estaba:** `sudo tailscale serve --https=8447 off` y vuelve a poner el `wwwroot` anterior.
+- Después, en la plataforma (pestaña **Herramientas**), pon la herramienta Moodle en `https://servidor.tu-tailnet.ts.net:8447/login/index.php`, y sigue [moodle-con-google.md](moodle-con-google.md) para entrar con Google (el URI de redirección también lleva `:8447`).
+- **Alumnos desde internet** antes de tener dominio: `sudo tailscale funnel --bg --https=10000 http://127.0.0.1:80` y `wwwroot` con `:10000` (10000 es el único puerto de Funnel libre; si lo usas para la agenda, ya no queda).
+- **Con dominio:** `aula.tu-dominio.mx` (o el nombre que elijas) en Caddy. Moodle no funciona bien en una subruta como `/moodle`: dale su propio puerto o subdominio.
+
+## ¿Está corriendo? Revisión rápida de Moodle y la plataforma
+
+Si el navegador dice **No se puede conectar** (Firefox: *Unable to connect*), algo no está escuchando. Revisa en este orden:
+
+```bash
+# Moodle: debe responder "active" cuatro veces
+systemctl is-active nginx php8.4-fpm postgresql redis-server
+curl -sI http://127.0.0.1/ | head -1        # 200 o 303 = Moodle responde por dentro
+
+# Plataforma
+systemctl is-active biaani-plataforma
+curl -sI http://127.0.0.1:8100/plataforma | head -1
+
+# ¿Tailscale publica los puertos? Deben salir :8443 (plataforma) y :8447 (Moodle)
+tailscale serve status
+```
+
+| Lo que sale | Qué significa | Qué hacer |
+|---|---|---|
+| Algún servicio dice `inactive` o `failed` | Ese servicio se detuvo | `sudo systemctl restart NOMBRE` y mira por qué con `journalctl -u NOMBRE -n 50` |
+| Todo `active` y `curl` responde, pero el navegador no conecta | Tailscale no publica ese puerto, o tu aparato no tiene Tailscale encendido | `tailscale serve status`; si falta `:8447`, corre el paso 1 del arreglo. En tu aparato, enciende Tailscale |
+| Abres `…:8447` y no conecta | Aún no corres el paso 1 del arreglo | Corre el paso 1 |
+| `502 Bad Gateway` | Tailscale publica el puerto, pero el servicio de atrás está apagado | Revisa `nginx` (Moodle) o `biaani-plataforma` |
+| `curl` a Moodle da `500` | PHP o la base de datos fallan | `journalctl -u php8.4-fpm -n 50` y `systemctl status postgresql` |
 
 ## Si algo falla: cómo diagnosticar
 
@@ -214,6 +269,7 @@ curl -sI http://127.0.0.1:8100/plataforma | head -1    # ¿responde la plataform
 | Lo que ves | Causa probable | Qué hacer |
 |---|---|---|
 | `https://…ts.net/` muestra `"Biaani Chatbot"` | Funnel 443 apunta directo al bot | El arreglo de arriba (pasos 3 y 4) |
+| Moodle muestra el chatbot o "No se puede conectar" | Moodle está en `http` puerto 80 y el navegador va al 443, o falta publicar el 8447 | Sección [Moodle](#moodle) y la revisión rápida |
 | `502 Bad Gateway` en una dirección `ts.net` | Tailscale publica el puerto, pero el servicio de atrás está apagado | `systemctl status …` del servicio; `sudo ss -tlnp` para ver que escuche en ese puerto |
 | La página no carga desde internet pero sí con Tailscale | Ese puerto es `serve`, no `funnel`, o Funnel no está permitido en la consola | `tailscale serve status` debe decir *Funnel on*. En la consola de Tailscale → Access controls, permite Funnel a la máquina |
 | No abre nada `https://…ts.net` ni con Tailscale | Tailscale apagado en tu aparato o MagicDNS/HTTPS desactivado | `tailscale status`; consola → DNS → MagicDNS y HTTPS Certificates activados |
