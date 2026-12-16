@@ -17,9 +17,8 @@ Defensa en capas para que no toque las conversaciones:
 
 Sin DATABASE_URL se muestran conversaciones de ejemplo para ver el diseño.
 """
-from datetime import datetime, timedelta, timezone
-
 import json
+from datetime import datetime, timedelta, timezone
 
 import asyncpg
 
@@ -170,14 +169,22 @@ async def historial_web(visitante: str, limite: int = 40) -> list[dict]:
     if modo_ejemplo():
         return []
     filas = await _pool.fetch("""
-        SELECT m.role, m.content, m.created_at
+        SELECT m.role, m.content, m.created_at, m.metadata->'continuar' AS continuar
         FROM users u JOIN conversations c ON c.user_id = u.id
         JOIN messages m ON m.conversation_id = c.id
         WHERE u.platform = 'web' AND u.platform_user_id = $1 AND m.role IN ('user', 'assistant')
         ORDER BY m.created_at DESC, m.id DESC LIMIT $2
     """, visitante, limite)
-    return [{"rol": f["role"], "texto": f["content"], "cuando": f["created_at"].isoformat()}
-            for f in reversed(filas)]
+    from .chat_web import limpiar_continuar
+    salida = []
+    for f in reversed(filas):
+        m = {"rol": f["role"], "texto": f["content"], "cuando": f["created_at"].isoformat()}
+        # Botones de WhatsApp/Telegram que el bot guardó con su respuesta (pedidos)
+        c = limpiar_continuar(json.loads(f["continuar"]) if f["continuar"] else None)
+        if c:
+            m["continuar"] = c
+        salida.append(m)
+    return salida
 
 
 # ---------- Ajustes del bot (tabla bot_ajustes, la crea whatsapp-chatbot) ----------

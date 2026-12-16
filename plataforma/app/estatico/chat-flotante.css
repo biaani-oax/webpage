@@ -22,6 +22,14 @@
 .bchat__burbuja--bot { align-self: flex-start; background: #fff; border-top-left-radius: 4px; }
 .bchat__burbuja--yo { align-self: flex-end; background: var(--b-verde-tinte); border-top-right-radius: 4px; }
 .bchat__burbuja--sistema { align-self: center; border-style: dashed; font-size: .82rem; background: transparent; }
+.bchat__continuar { align-self: flex-start; display: flex; flex-wrap: wrap; gap: .4rem; max-width: 85%; }
+.bchat__ir { display: inline-flex; align-items: center; min-height: 40px; padding: .35rem .9rem; border-radius: 999px;
+  border: 2px solid var(--b-carbon); box-shadow: 2px 2px 0 var(--b-carbon); color: var(--b-carbon);
+  font-weight: 800; font-size: .9rem; text-decoration: none; }
+.bchat__ir--whatsapp { background: var(--b-verde); }
+.bchat__ir--telegram { background: #fff; }
+.bchat__ir:hover { transform: translate(-1px, -1px); }
+.bchat__ir:focus-visible { outline: 3px solid #4B49E8; outline-offset: 2px; }
 .bchat__aviso { margin: 0; padding: .3rem .9rem; font-size: .72rem; opacity: .7; color: var(--b-carbon); }
 .bchat__form { display: flex; gap: .5rem; padding: .6rem; border-top: 2px solid var(--b-carbon); background: #fff; }
 .bchat__entrada { flex: 1; resize: none; font: inherit; font-size: 16px; padding: .55rem .8rem; border: 2px solid var(--b-carbon); border-radius: 18px; max-height: 120px; }
