@@ -19,10 +19,10 @@
     </a>
     {% if usuario %}
     <div class="barra__yo">
-      <span class="etiqueta-rol etiqueta-rol--{{ usuario.rol }}">{{ 'Admin' if usuario.rol == 'admin' else 'Alumno' }}</span>
-      <a class="barra__nombre" href="{{ P }}/alumno/perfil" title="{{ usuario.correo }}">
+      <a class="barra__nombre" href="{{ P }}/alumno/perfil" title="Mi perfil · {{ usuario.correo }}">
         {% if usuario.foto %}<img class="mini-foto" src="{{ P }}/fotos/{{ usuario.id }}" alt="" width="32" height="32">{% endif %}
         <span>{{ usuario.mostrar }}</span>
+        <span class="etiqueta-rol etiqueta-rol--{{ usuario.rol }}">{{ 'Admin' if usuario.rol == 'admin' else 'Alumno' }}</span>
       </a>
       <form method="post" action="{{ P }}/salir">
         <input type="hidden" name="csrf" value="{{ csrf }}">
