@@ -108,38 +108,7 @@ address { font-style: normal; margin-bottom: 1em; }
 .solo-pc { display: none; }
 .menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
 
-/* ---------- bienvenida (pantalla completa) ---------- */
-.bienvenida__entrar {   /* Ingresar / Registrarse, arriba a la derecha desde el primer vistazo */
-  position: absolute; top: 1rem; right: 1rem; z-index: 2;
-  font-weight: 800; text-decoration: none;
-  padding: .4rem .9rem; border: var(--trazo) solid var(--carbon); border-radius: 999px;
-  background: var(--hueso); box-shadow: 3px 3px 0 var(--carbon);
-}
-.bienvenida__entrar:hover { text-decoration: underline; }
-.bienvenida {
-  position: relative; isolation: isolate; overflow: hidden;
-  min-height: 100vh; min-height: 100svh;          /* svh: no salta con la barra del navegador en el teléfono */
-  display: grid; place-items: center;
-  padding: 2rem 1.25rem 5rem; text-align: center;
-}
-.bienvenida::before {   /* patrón de marca solo en las orillas */
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: url("../img/patron-biaani.svg") center / 448px auto;
-  opacity: .2;
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
-          mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
-}
-.bienvenida__centro { max-width: 46rem; }
-.bienvenida__logo { width: min(100%, 34rem); margin: 0 auto 2rem; }
-.bienvenida__bajada { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-inline: auto; max-width: 32rem; }
 .botones--centro { justify-content: center; }
-.bienvenida__bajar {
-  position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0;
-  display: grid; justify-items: center; gap: .15rem;
-  font: 700 .75rem var(--fuente-datos); text-transform: uppercase; letter-spacing: .08em; text-decoration: none;
-}
-.bienvenida__bajar span { font-size: 1.5rem; animation: rebote 1.8s ease-in-out infinite; }
-@keyframes rebote { 50% { translate: 0 .35rem; } }
 
 .portada__ilustracion { margin: 0; padding: 1.25rem; background: var(--hueso); }
 .nombre__grande { font-size: clamp(1.2rem, 3.5vw, 1.5rem); font-weight: 700; }
@@ -151,7 +120,6 @@ address { font-style: normal; margin-bottom: 1em; }
     @keyframes aparece { from { opacity: 0; translate: 0 2.5rem; } }
   }
 }
-@media (prefers-reduced-motion: reduce) { .bienvenida__bajar span { animation: none; } }
 
 /* ---------- secciones ---------- */
 .seccion { padding-block: 3.5rem; }

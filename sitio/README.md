@@ -5,6 +5,8 @@ El servidor sirve esta carpeta tal cual (`index.html` en la raíz).
 
 ```
 index.html        página de inicio (móvil primero, adaptada a PC)
+js/hero/          hero por diapositivas: navegación, transiciones y laboratorio (?probar)
+css/hero/         estilo del hero, un archivo por plantilla (guía: ../docs/hero-diapositivas.md)
 js/sitio.js       enlaces a la plataforma y burbuja de chat (lee config.js)
 config.ejemplo.js copia como config.js (o usa ./configurar.sh) con la dirección de la plataforma
 css/tokens.css    copia de biaani-oax/biaani → kit-marca/marca/tokens.css (colores y fuentes de marca)

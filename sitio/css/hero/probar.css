@@ -1,0 +1,20 @@
+/* Laboratorio de transiciones (solo con ?probar) */
+.lab { position: fixed; inset: 0 0 auto; z-index: 1001; background: var(--hueso); color: var(--carbon); border-bottom: var(--trazo) solid var(--carbon); padding: .5rem .75rem .6rem; font-size: .95rem; line-height: 1.25; }
+.lab__fila { display: flex; gap: .4rem; align-items: center; max-width: 76rem; margin-inline: auto; }
+.lab__fila + .lab__fila { margin-top: .4rem; }
+.lab button { appearance: none; cursor: pointer; font: 800 .95rem/1.15 var(--fuente-titulos); color: inherit; background: none; border: 2px solid var(--carbon); border-radius: 12px; min-height: 2.75rem; padding: .25rem .6rem; }
+.lab button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.lab__pasos button { flex: 1; border-color: transparent; border-bottom: 4px solid transparent; border-radius: 8px 8px 0 0; min-height: 2.4rem; padding-inline: .2rem; }
+.lab__pasos button[aria-pressed=true] { border-bottom-color: var(--azul); color: var(--azul); }
+.lab__opciones button { flex: 1; }
+.lab__opciones button[aria-pressed=true] { background: var(--azul); color: var(--hueso); }
+.lab__idea { margin: 0; flex: 1; font-size: .9rem; min-height: 2.5em; display: flex; align-items: center; }
+.lab .lab__copiar { background: var(--naranja); }
+.lab__largo { display: none; }
+.con-lab { padding-top: var(--alto-lab); }
+.con-lab .cabecera { top: var(--alto-lab); }
+@media (min-width: 48rem) {
+  .lab__largo { display: inline; } .lab__corto { display: none; }
+  .lab__idea { min-height: 0; }
+}
+@media (max-width: 47.99rem) and (max-height: 54rem) { .con-lab :is(.s-moodle__pantalla, .s-maker__taller, .s-academia__centro [data-agenda], .s-tienda p) { display: none; } }

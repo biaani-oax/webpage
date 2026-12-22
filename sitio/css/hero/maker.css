@@ -1,0 +1,32 @@
+/* Plantilla 2 · Maker Space: taller de noche, mesa de corte cuadriculada y máquinas en stickers */
+.s-maker .slide__lienzo {
+  background-image:
+    linear-gradient(rgb(244 235 220 / .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(244 235 220 / .07) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: center;
+}
+.s-maker__fila { display: grid; gap: 1.25rem; width: 100%; max-width: 76rem; margin-inline: auto; }
+.s-maker h2 { color: var(--hueso); }
+.s-maker p { max-width: 34rem; margin-bottom: .75rem; }
+.s-maker__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .5rem; }
+.s-maker__lista li { padding: .15rem .75rem; border: 2px solid var(--verde); border-radius: 999px; font-weight: 800; font-size: .95rem; }
+.s-maker .boton { border-color: var(--hueso); box-shadow: 4px 5px 0 var(--hueso); }
+.s-maker__taller { order: -1; position: relative; height: clamp(6rem, 19vh, 13rem); }
+.s-maker__taller img { position: absolute; width: auto; }
+.s-maker__impresora { height: 100%; left: 4%; bottom: 0; }
+.s-maker__laser { height: 72%; right: 6%; bottom: 0; rotate: 3deg; }
+.s-maker__dron { height: 48%; right: 30%; top: -8%; rotate: -4deg; }
+@media (max-width: 47.99rem) and (max-height: 38rem) { .s-maker__taller { display: none; } }
+@media (min-width: 48rem) {
+  .s-maker__fila { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3rem; }
+  .s-maker p { font-size: 1.25rem; margin-bottom: 1.25rem; }
+  .s-maker__lista li { font-size: 1.05rem; }
+  .s-maker__taller { order: 0; height: min(32rem, 60vh, 40vw); }
+  .s-maker__impresora { height: auto; width: 84%; left: 0; bottom: 4%; }
+  .s-maker__laser { height: 46%; right: 0; bottom: 0; }
+  .s-maker__dron { height: 38%; right: 4%; top: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .es-activa .s-maker__dron { animation: flota 3.2s ease-in-out infinite alternate; }
+  @keyframes flota { to { transform: translateY(8%); } }
+}

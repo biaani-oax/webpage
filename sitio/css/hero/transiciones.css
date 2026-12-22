@@ -1,0 +1,40 @@
+/* Piezas que dibujan las transiciones (js/hero/transiciones.js). Al elegir, borra las que no se usen. */
+.fx { position: absolute; }
+.fx-todo { inset: 0; }
+
+/* laser: haz vertical con cabezal */
+.fx-laser::before { content: ""; position: absolute; inset: 0 auto 0 -3px; width: 6px; background: var(--hueso); box-shadow: 0 0 0 4px var(--naranja), 0 0 36px 14px rgb(241 106 58 / .55); }
+.fx-laser::after { content: ""; position: absolute; top: 0; left: -2.4rem; width: 4.8rem; height: 2.6rem; background: var(--azul); border: var(--trazo) solid var(--carbon); border-top: 0; border-radius: 0 0 14px 14px; }
+
+/* capas: puente y boquilla de impresora 3D */
+.fx-puente::before { content: ""; position: absolute; inset: -14px 0 auto; height: 14px; background: var(--azul); border-block: var(--trazo) solid var(--carbon); }
+.fx-boquilla { left: 0; top: -58px; width: 100%; height: 58px; }
+.fx-boquilla::before { content: ""; position: absolute; left: -32px; top: 0; width: 64px; height: 40px; background: var(--naranja); border: var(--trazo) solid var(--hueso); border-radius: 10px; }
+.fx-boquilla::after { content: ""; position: absolute; left: -11px; top: 40px; border: 11px solid transparent; border-top: 18px solid var(--hueso); border-bottom: 0; }
+
+/* paneles */
+.fx-panel { inset: 0 -25%; border-inline: var(--trazo) solid var(--carbon); }
+
+/* papel picado: tira que cuelga del borde */
+.fx-picado::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; margin-top: -3px; background: url("../../img/papel-picado-guia.svg") center top / 480px 120px repeat-x; }
+
+/* rompecabezas: el botón de cada pieza es un círculo que se mete en la vecina */
+.fx-mesa { inset: 0; display: grid; }
+.fx-pieza { position: relative; margin: -1px; }
+.fx-pieza::after { content: ""; position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: inherit; right: -14%; top: 50%; translate: 0 -50%; }
+
+/* aparador: las diapositivas se vuelven tarjetas */
+.con-marco .slide.en-escena { border-radius: 28px; outline: 6px solid var(--hueso); }
+.con-marco .hero__pista { background: var(--azul); }
+
+/* página */
+.fx-sombra { inset: 0; background: var(--carbon); }
+
+/* código: columnas de terminal */
+.fx-columnas { inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.fx-columna { margin-inline: -1px; background: var(--carbon); color: #C7F000; overflow: hidden; white-space: pre; text-align: center; font: 700 clamp(1rem, 2vw, 1.6rem)/1.7 var(--fuente-datos); }
+
+/* luz y conector */
+.fx-luz { left: 50%; top: 42%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; border-radius: 50%; }
+.fx-linea { left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; background: var(--hueso); }
+.fx-nodo { width: 5rem; height: 5rem; margin: -2.5rem; border-radius: 50%; border: var(--trazo) solid var(--carbon); }

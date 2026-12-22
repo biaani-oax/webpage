@@ -14,23 +14,120 @@
   <meta property="og:locale" content="es_MX">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/hero/hero.css">
+  <link rel="stylesheet" href="css/hero/transiciones.css">
+  <link rel="stylesheet" href="css/hero/academia.css">
+  <link rel="stylesheet" href="css/hero/maker.css">
+  <link rel="stylesheet" href="css/hero/tienda.css">
+  <link rel="stylesheet" href="css/hero/moodle.css">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- 0 · BIENVENIDA: pantalla completa -->
-  <section class="bienvenida" id="inicio" aria-label="Bienvenida">
-    <a class="bienvenida__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar / Registrarse</a>
-    <div class="bienvenida__centro">
-      <img class="bienvenida__logo" src="img/biaani-logo-claro.svg" alt="Biaani, Academia STEAM y Maker Space" width="1600" height="560">
-      <h1>Aprender <span class="azul">haciendo.</span></h1>
-      <p class="bienvenida__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca.</p>
-      <div class="botones botones--centro">
-        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
-          <img src="img/iconos/chat.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
-      </div>
+  <!-- 0 · HERO POR DIAPOSITIVAS
+       Cada <article class="slide"> es una plantilla independiente: su HTML está entre las marcas INICIO/FIN
+       y su estilo en css/hero/<nombre>.css. Para cambiar una, reemplaza esas dos cosas (guía: docs/hero-diapositivas.md).
+       data-slide      clave que usan el menú, el asistente y los eventos
+       data-transicion cómo se pasa de ESTA diapositiva a la siguiente (nombres en js/hero/transiciones.js) -->
+  <section class="hero" id="inicio" aria-roledescription="carrusel" aria-label="Bienvenida a Biaani">
+    <a class="hero__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
+
+    <div class="hero__pista">
+
+      <!-- INICIO plantilla: academia -->
+      <article class="slide s-academia" data-slide="academia" data-nombre="Academia" data-transicion="laser">
+        <div class="slide__lienzo">
+          <div class="s-academia__centro">
+            <img class="s-academia__logo" src="img/biaani-logo-claro.svg" alt="Biaani, Academia STEAM y Maker Space" width="1600" height="560">
+            <h1>Aprender <span class="azul">haciendo.</span></h1>
+            <p class="s-academia__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca, de 8 a 18 años.</p>
+            <div class="botones botones--centro">
+              <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
+                <img src="img/iconos/chat.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
+              <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra" target="_blank" rel="noopener" data-agenda>Agenda tu clase muestra</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- FIN plantilla: academia -->
+
+      <!-- INICIO plantilla: maker -->
+      <article class="slide s-maker" data-slide="maker" data-nombre="Maker Space" data-transicion="papel-picado">
+        <div class="slide__lienzo" data-modo="oscuro">
+          <div class="s-maker__fila">
+            <div class="s-maker__texto">
+              <h2>Maker Space: tu idea, hecha pieza</h2>
+              <p>Diseñamos, cortamos, imprimimos y armamos. Con máquinas de verdad y con quien te enseñe a usarlas.</p>
+              <ul class="s-maker__lista">
+                <li>Corte y grabado láser</li>
+                <li>Impresión 3D</li>
+                <li>Vinil y Print &amp; Cut</li>
+                <li>Sublimación</li>
+                <li>Electrónica y robótica</li>
+              </ul>
+              <div class="botones"><a class="boton boton--cta" href="#maker">Conoce el Maker Space</a></div>
+            </div>
+            <div class="s-maker__taller" aria-hidden="true">
+              <img class="s-maker__impresora" src="img/iconos/impresora-3d-oscuro.svg" alt="" width="150" height="102">
+              <img class="s-maker__laser" src="img/iconos/laser-sticker.svg" alt="" width="200" height="200">
+              <img class="s-maker__dron" src="img/iconos/dron.svg" alt="" width="200" height="200">
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- FIN plantilla: maker -->
+
+      <!-- INICIO plantilla: tienda (precios: biaani-oax/biaani → base-conocimiento/03_catalogo_productos.md) -->
+      <article class="slide s-tienda" data-slide="tienda" data-nombre="Tienda" data-transicion="pagina">
+        <div class="slide__lienzo">
+          <div class="s-tienda__toldo" aria-hidden="true"></div>
+          <div class="s-tienda__centro">
+            <h2>Pídelo a tu medida</h2>
+            <p>Productos y servicios personalizados, hechos en nuestro taller de Oaxaca.</p>
+            <ul class="s-tienda__estante">
+              <li><img src="img/iconos/rompecabezas.svg" alt="" width="64" height="64"><strong>Rompecabezas con tu foto</strong><span>desde $45</span></li>
+              <li><img src="img/iconos/laser-sticker.svg" alt="" width="64" height="64"><strong>Grabado láser en MDF</strong><span>desde $35</span></li>
+              <li><img src="img/iconos/camara.svg" alt="" width="64" height="64"><strong>Restauración de una foto</strong><span>$50 con impresión</span></li>
+              <li><img src="img/iconos/papel-picado.svg" alt="" width="64" height="64"><strong>Papel picado láser</strong><span>desde $25 la docena</span></li>
+            </ul>
+            <div class="botones botones--centro">
+              <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20hacer%20un%20pedido" target="_blank" rel="noopener">
+                <img src="img/iconos/chat.svg" alt="" width="32" height="32">Haz tu pedido</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- FIN plantilla: tienda -->
+
+      <!-- INICIO plantilla: moodle (dirección: config.js → moodle y moodleInvitado) -->
+      <article class="slide s-moodle" data-slide="moodle" data-nombre="Aula en línea" data-transicion="luz">
+        <div class="slide__lienzo">
+          <div class="s-moodle__fila">
+            <div>
+              <h2>Tu aula sigue abierta en casa</h2>
+              <p>Lecciones, ejercicios y proyectos en nuestra plataforma Moodle, a tu ritmo.</p>
+              <div class="botones">
+                <a class="boton boton--cta" href="https://aula.biaanioax.com/login/index.php" data-moodle="estudiante">
+                  <img src="img/iconos/birrete.svg" alt="" width="32" height="32">Entrar como estudiante</a>
+                <a class="boton" href="https://aula.biaanioax.com/login/index.php" data-moodle="invitado">Entrar como invitado</a>
+              </div>
+            </div>
+            <div class="s-moodle__pantalla" aria-hidden="true">
+              <div class="s-moodle__barra"><i></i><i></i><i></i></div>
+              <div class="s-moodle__cursos">
+                <div><img src="img/iconos/grafica-integral.svg" alt="" width="206" height="104"><b>Matemáticas</b></div>
+                <div><img src="img/iconos/codigo.svg" alt="" width="64" height="64"><b>Programación</b></div>
+                <div><img src="img/iconos/robot.svg" alt="" width="150" height="124"><b>Robótica</b></div>
+                <div><img src="img/iconos/chip-ia.svg" alt="" width="200" height="200"><b>Inteligencia artificial</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- FIN plantilla: moodle -->
+
     </div>
-    <a class="bienvenida__bajar" href="#contenido">Desliza para conocernos<span aria-hidden="true">↓</span></a>
+    <!-- js/hero/hero.js agrega aquí las flechas, los puntos y la capa de efectos. Sin JavaScript se desliza con el dedo. -->
   </section>
 
   <header class="cabecera">
@@ -246,5 +343,7 @@
   <!-- Dirección de la plataforma (config.js, fuera del repo) + enlaces de Ingresar y burbuja de chat -->
   <script src="config.js"></script>
   <script src="js/sitio.js" defer></script>
+  <script src="js/hero/transiciones.js" defer></script>
+  <script src="js/hero/hero.js" defer></script>
 </body>
 </html>
