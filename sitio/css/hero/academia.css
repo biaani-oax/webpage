@@ -1,6 +1,6 @@
 /* Plantilla 1 · Academia y bienvenida: hueso con el patrón de marca en las orillas */
-.s-academia .slide__lienzo { position: relative; isolation: isolate; justify-items: center; text-align: center; }
-.s-academia .slide__lienzo::before {
+.s-academia .portada { position: relative; isolation: isolate; justify-items: center; text-align: center; }
+.s-academia .portada::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: url("../../img/patron-biaani.svg") center / 448px auto;
   opacity: .2;

@@ -1,12 +1,12 @@
 /* Plantilla 3 · Tienda: fachada naranja con toldo y estante de productos (sobre naranja, texto carbón) */
-.s-tienda .slide__lienzo { position: relative; background-color: var(--naranja); justify-items: center; text-align: center; }
+.s-tienda .portada { position: relative; background-color: var(--naranja); justify-items: center; text-align: center; }
 .s-tienda__toldo {
   position: absolute; inset: 0 0 auto; height: 3.4rem;
   background: repeating-linear-gradient(90deg, var(--hueso) 0 3rem, var(--azul) 3rem 6rem);
   border-bottom: var(--trazo) solid var(--carbon);
 }
 .s-tienda__centro { width: 100%; max-width: 72rem; }
-.s-tienda p { margin-bottom: 1rem; }
+.s-tienda .portada p { margin-bottom: 1rem; }
 .s-tienda__estante {
   list-style: none; margin: 0; padding: 0 0 .7rem; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem;
 }
@@ -19,15 +19,15 @@
 .s-tienda__estante img { height: clamp(2.4rem, 8vh, 6.5rem); width: auto; }
 .s-tienda__estante strong { font-weight: 800; }
 .s-tienda__estante span { font: 700 .85rem var(--fuente-datos); }
-.s-tienda .botones { margin-top: .9rem; }
+.s-tienda .portada .botones { margin-top: .9rem; }
 @media (min-width: 48rem) and (max-height: 46rem) { .s-tienda__centro { padding-top: 1.75rem; } .s-tienda__estante li { padding-block: .8rem; } }
 @media (min-width: 48rem) {
   .s-tienda__toldo { height: 4.5rem; }
-  .s-tienda p { font-size: 1.25rem; margin-bottom: clamp(.8rem, 3vh, 1.75rem); }
+  .s-tienda .portada p { font-size: 1.25rem; margin-bottom: clamp(.8rem, 3vh, 1.75rem); }
   .s-tienda__estante { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; border-bottom: 10px solid var(--carbon); padding: 0 1.25rem 1.1rem; }
   .s-tienda__estante li { padding: 1.4rem 1rem; gap: .6rem; font-size: 1.1rem; }
   .s-tienda__estante li:nth-child(odd) { rotate: -1.5deg; }
   .s-tienda__estante li:nth-child(even) { rotate: 1.5deg; }
-  .s-tienda .botones { margin-top: clamp(.9rem, 3vh, 1.75rem); }
+  .s-tienda .portada .botones { margin-top: clamp(.9rem, 3vh, 1.75rem); }
 }
-@media (max-width: 47.99rem) and (max-height: 38rem) { .s-tienda p { display: none; } }
+@media (max-width: 47.99rem) and (max-height: 38rem) { .s-tienda .portada p { display: none; } }

@@ -1,4 +1,8 @@
-// Hero por diapositivas: navegación (rueda, dedo, teclado, flechas, puntos) y reproducción de transiciones.
+// Hero por temas. Hacia los lados se cambia de tema (rueda lateral, dedo, flechas, menú) y el recorrido da la vuelta.
+// Hacia abajo cada tema tiene sus páginas: eso lo hace el navegador con scroll-snap (css/hero/paginas.css).
+// Eventos en document, para el asistente:
+//   emite    biaani:seccion {seccion}   al cargar y al terminar cada cambio de tema
+//   atiende  biaani:ir {seccion}        cancelable; acepta un tema o el id de una página y hace preventDefault si existe
 // Hacia los lados el recorrido da la vuelta sin fin. Hacia abajo avanza una por gesto y después de la última
 // sigue la página, para que nadie se quede atrapado. Contrato con el asistente (eventos en document):
 //   emite    biaani:seccion {seccion}   al cargar y al terminar cada cambio
@@ -10,6 +14,8 @@
   const pista = hero.querySelector(".hero__pista");
   const slides = [...hero.querySelectorAll(".slide")];
   const total = slides.length;
+  const lienzos = slides.map((s) => s.querySelector(".slide__lienzo"));
+  const cierre = document.querySelector("[data-cierre]");   // última página, compartida por todos los temas
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   let actual = 0;
   let enCurso = null;      // { animaciones, terminar }
@@ -39,17 +45,73 @@
     return b;
   });
   flecha("M9 5l7 7-7 7", "Siguiente", () => mover(1));
-  flecha("M12 4v15M5 12l7 7 7-7", "Bajar al resto de la página", () =>
-    scrollTo({ top: hero.offsetHeight, behavior: quieto.matches ? "auto" : "smooth" }));
+  flecha("M12 4v15M5 12l7 7 7-7", "Página siguiente de este tema", () => pasar(1));
+  const logo = crea("a", "hero__logo es-oculto", hero, { href: "#inicio", "aria-label": "Biaani, inicio" });
+  crea("img", "", logo, { src: "img/biaani-logo-claro-sin-descriptor.svg", alt: "", width: 160, height: 47 });
+  logo.addEventListener("click", (e) => { e.preventDefault(); irAPagina(slides[0].querySelector(".pagina")); });
+  const niveles = crea("div", "hero__niveles", hero, { role: "group", "aria-label": "Páginas de este tema" });
   const aviso = crea("p", "hero__aviso", hero, { "aria-live": "polite" });
 
   function asienta(i, callado) {
     actual = i;
+    if (cierre && cierre.parentNode !== lienzos[i]) lienzos[i].append(cierre);
+    lienzos.forEach((l, k) => { if (k !== i) l.scrollTop = 0; });   // cada tema empieza en su portada
     slides.forEach((s, k) => { s.classList.toggle("es-activa", k === i); s.inert = k !== i; });
     puntos.forEach((p, k) => (k === i ? p.setAttribute("aria-current", "true") : p.removeAttribute("aria-current")));
     if (!callado) aviso.textContent = slides[i].getAttribute("aria-label");
+    pintaNiveles();
     document.dispatchEvent(new CustomEvent("biaani:seccion", { detail: { seccion: slides[i].dataset.slide } }));
   }
+
+  /* ---------- páginas del tema (hacia abajo) ---------- */
+  const paginas = () => [...lienzos[actual].querySelectorAll(":scope > .pagina")];
+  const suave = () => (quieto.matches ? "instant" : "smooth");
+  function nivel() {   // la página que ocupa la mitad de la pantalla
+    const medio = lienzos[actual].scrollTop + lienzos[actual].clientHeight / 2;
+    return Math.max(0, paginas().findLastIndex((p) => p.offsetTop <= medio));
+  }
+  function porRecorrer(d) {   // px que faltan para llegar a la orilla de la página actual
+    const l = lienzos[actual], p = paginas()[nivel()];
+    return d > 0 ? p.offsetTop + p.offsetHeight - l.scrollTop - l.clientHeight : l.scrollTop - p.offsetTop;
+  }
+  function pasar(d) {
+    const l = lienzos[actual], ps = paginas(), n = nivel(), p = ps[n];
+    const resta = porRecorrer(d);   // si la página es más alta que la pantalla, primero se recorre
+    if (resta > 8) l.scrollBy({ top: d * Math.min(resta, l.clientHeight * .85), behavior: suave() });
+    else if (ps[n + d]) l.scrollTo({ top: d > 0 ? ps[n + 1].offsetTop : p.offsetTop - l.clientHeight, behavior: suave() });
+  }
+  function pintaNiveles() {
+    niveles.replaceChildren(...paginas().map((p) => {
+      const b = crea("button", "", null, { type: "button", "aria-label": p.dataset.titulo, title: p.dataset.titulo });
+      b.addEventListener("click", () => lienzos[actual].scrollTo({ top: p.offsetTop, behavior: suave() }));
+      return b;
+    }));
+    marcaNivel();
+  }
+  function marcaNivel() {
+    const n = nivel();
+    [...niveles.children].forEach((b, k) => (k === n ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    logo.classList.toggle("es-oculto", actual === 0 && n === 0);
+  }
+  lienzos.forEach((l, i) => l.addEventListener("scroll", () => { if (i === actual && !enCurso) marcaNivel(); }, { passive: true }));
+
+  // Va a cualquier página del sitio, aunque esté en otro tema
+  function irAPagina(p) {
+    if (enCurso) enCurso.terminar();
+    const i = p === cierre ? actual : slides.findIndex((s) => s.contains(p));
+    if (i < 0) return false;
+    if (i === actual) lienzos[i].scrollTo({ top: p.offsetTop, behavior: suave() });
+    else {
+      lienzos[i].scrollTop = p.offsetTop;
+      ir(i);
+    }
+    return true;
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    const p = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1));
+    if (p && p.matches(".pagina") && irAPagina(p)) e.preventDefault();
+  });
 
   /* ---------- transiciones ---------- */
   const mover = (d) => {
@@ -125,90 +187,63 @@
     Promise.all(animaciones.map((an) => an.finished)).then(terminar, () => {});
   }
 
-  /* ---------- rueda y trackpad: un gesto, una diapositiva ---------- */
-  const cabe = () => hero.offsetHeight <= innerHeight + 4;   // si no cabe entera, hacia abajo manda el scroll normal
-  const arriba = () => scrollY <= 2;
-  const puedeVertical = (d) => cabe() && arriba() && (d > 0 ? actual < total - 1 : actual > 0);
-  let ultimo = 0, fuerza = 0, libre = 0, tragando = false;
-
-  // Fuera del hero solo se toma nota (sin frenar el scroll), para reconocer la inercia al volver arriba.
-  addEventListener("wheel", (e) => {
-    if (!hero.contains(e.target)) { ultimo = performance.now(); fuerza = Math.abs(e.deltaY); }
-  }, { passive: true });
-
+  /* ---------- rueda y trackpad: un gesto, una página (abajo) o un tema (a los lados) ---------- */
+  let ultimo = 0, fuerza = 0, libre = 0;
   hero.addEventListener("wheel", (e) => {
     if (e.ctrlKey) return;
     const lateral = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    const escala = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1;
-    const delta = (lateral ? e.deltaX : e.deltaY) * escala;
-    const m = Math.abs(delta), ahora = performance.now();
+    const delta = (lateral ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+    const m = Math.abs(delta), d = delta > 0 ? 1 : -1, ahora = performance.now();
     // La inercia del trackpad manda eventos seguidos y cada vez más débiles: eso no es un gesto nuevo.
-    const nuevo = ahora - ultimo > 140 || (m >= 60 && m > fuerza * 1.15) || (m >= 100 && m === fuerza);   // lo último: rueda de ratón
+    const nuevo = ahora - ultimo > 140 || (m >= 60 && m > fuerza * 1.15) || (m >= 100 && m === fuerza);
     ultimo = ahora; fuerza = m;
-    if (!delta) return;
-    const d = delta > 0 ? 1 : -1;
-    if (enCurso || ahora < libre || (tragando && !nuevo)) {
-      if (lateral || arriba()) e.preventDefault();
-      return;
-    }
-    tragando = false;
-    if (!lateral && !puedeVertical(d)) return;
+    const ocupado = enCurso || ahora < libre;
+    if (!lateral && !ocupado && porRecorrer(d) > 8) { libre = 0; return; }   // página más alta que la pantalla: scroll normal
     e.preventDefault();
-    if (!nuevo && m < 4) return;
-    tragando = true;
-    mover(d);
-    libre = ahora + (quieto.matches ? 500 : 250);
+    if (!nuevo || ocupado || m < 4) return;
+    if (lateral) mover(d);
+    else { pasar(d); libre = ahora + 650; }
   }, { passive: false });
 
-  /* ---------- dedo ---------- */
+  /* ---------- dedo a los lados (hacia abajo lo atiende el navegador: touch-action en paginas.css) ---------- */
   let toque = null;
   hero.addEventListener("touchstart", (e) => {
-    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, eje: "" } : null;
+    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   }, { passive: true });
-  hero.addEventListener("touchmove", (e) => {
-    if (!toque) return;
-    if (e.touches.length > 1) { toque = null; return; }
-    toque.dx = toque.x - e.touches[0].clientX;
-    toque.dy = toque.y - e.touches[0].clientY;
-    if (!toque.eje) {
-      if (Math.hypot(toque.dx, toque.dy) < 4) return;
-      if (Math.abs(toque.dx) > Math.abs(toque.dy)) toque.eje = "x";
-      else if (enCurso ? arriba() && cabe() : puedeVertical(toque.dy > 0 ? 1 : -1)) toque.eje = "y";
-      else { toque = null; return; }                       // scroll normal de la página
-    }
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
-  hero.addEventListener("touchend", () => {
-    if (toque && toque.eje && !enCurso) {
-      const v = toque.eje === "x" ? toque.dx : toque.dy;
-      if (Math.abs(v) > 36) mover(v > 0 ? 1 : -1);
-    }
+  hero.addEventListener("touchend", (e) => {
+    if (!toque || enCurso) return;
+    const dx = toque.x - e.changedTouches[0].clientX, dy = toque.y - e.changedTouches[0].clientY;
     toque = null;
-  });
-  hero.addEventListener("touchcancel", () => { toque = null; });
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) mover(dx > 0 ? 1 : -1);
+  }, { passive: true });
+  hero.addEventListener("touchcancel", () => { toque = null; }, { passive: true });
 
   /* ---------- teclado ---------- */
   addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || scrollY > hero.offsetHeight / 2) return;
-    if (e.target.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (e.target !== document.body && !hero.contains(e.target)) return;   // el chat y el asistente tienen sus teclas
+    const espacio = e.key === " " && !e.target.closest("a, button");
     if (e.key === "ArrowRight") mover(1);
     else if (e.key === "ArrowLeft") mover(-1);
+    else if (e.key === "ArrowDown" || e.key === "PageDown" || (espacio && !e.shiftKey)) pasar(1);
+    else if (e.key === "ArrowUp" || e.key === "PageUp" || espacio) pasar(-1);
+    else return;
+    e.preventDefault();
   });
 
   /* ---------- asistente ---------- */
   document.addEventListener("biaani:ir", (e) => {
-    const i = slides.findIndex((s) => s.dataset.slide === (e.detail && e.detail.seccion));
-    if (i < 0) return;
-    e.preventDefault();
-    scrollTo({ top: 0, behavior: quieto.matches ? "auto" : "smooth" });
-    ir(i);
+    const clave = e.detail && e.detail.seccion;
+    const tema = slides.find((s) => s.dataset.slide === clave);
+    const p = tema ? tema.querySelector(".pagina") : document.getElementById(clave);
+    if (p && p.matches(".pagina") && irAPagina(p)) e.preventDefault();
   });
 
   hero.classList.add("hero--js");
   asienta(0, true);
   window.BIAANI_HERO = {
-    ir, mover, slides,
-    colocar(i) { if (enCurso) enCurso.terminar(); if (i !== actual) asienta(i); },   // sin animar
+    ir, mover, pasar, slides,
+    colocar(i) { if (enCurso) enCurso.terminar(); if (i !== actual) asienta(i); lienzos[i].scrollTop = 0; },   // sin animar
     get actual() { return actual; },
   };
 })();

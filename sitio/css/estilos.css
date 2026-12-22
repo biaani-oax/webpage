@@ -49,8 +49,6 @@ address { font-style: normal; margin-bottom: 1em; }
 
 .contenedor { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
 
-.saltar { position: absolute; left: -999px; top: 0; }
-.saltar:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--hueso); padding: .5rem 1rem; border: var(--trazo) solid var(--carbon); border-radius: 12px; }
 
 /* etiquetas tipo dato */
 .etiqueta {
@@ -93,50 +91,23 @@ address { font-style: normal; margin-bottom: 1em; }
 .boton--chico { min-height: 2.5rem; padding: .35rem 1rem; font-size: .95rem; box-shadow: 3px 3px 0 var(--carbon); }
 .boton img { width: 1.75rem; height: 1.75rem; }
 
-/* ---------- cabecera ---------- */
-.cabecera {
-  position: sticky; top: 0; z-index: 10;
-  background: color-mix(in srgb, var(--hueso) 92%, transparent);
-  backdrop-filter: blur(6px);
-  border-bottom: var(--trazo) solid var(--carbon);
-}
-.cabecera__fila { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .6rem; }
-.cabecera__logo img { width: 7.5rem; }
-.cabecera__acciones { display: flex; align-items: center; gap: 1rem; }
-.cabecera__entrar { font-weight: 800; text-decoration: none; }
-.cabecera__entrar:hover { text-decoration: underline; }
 .solo-pc { display: none; }
-.menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
-
 .botones--centro { justify-content: center; }
 
 .portada__ilustracion { margin: 0; padding: 1.25rem; background: var(--hueso); }
 .nombre__grande { font-size: clamp(1.2rem, 3.5vw, 1.5rem); font-weight: 700; }
 
-/* aparecer al bajar: animación ligada al scroll, solo CSS (navegadores sin soporte la muestran fija) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .revela { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    @keyframes aparece { from { opacity: 0; translate: 0 2.5rem; } }
-  }
-}
-
 /* ---------- secciones ---------- */
 .seccion { padding-block: 3.5rem; }
-.seccion--tinte-azul  { background: var(--azul-tinte);  border-block: var(--trazo) solid var(--carbon); }
-.seccion--tinte-verde { background: var(--verde-tinte); border-block: var(--trazo) solid var(--carbon); }
+.seccion--tinte-azul  { background: var(--azul-tinte);  }
+.seccion--tinte-verde { background: var(--verde-tinte); }
+.seccion--tinte-naranja { background: var(--naranja-tinte); }
 .seccion--oscura { background: var(--carbon); color: var(--hueso); }
 .seccion--oscura .boton { box-shadow: 4px 5px 0 var(--hueso); border-color: var(--hueso); }
 .seccion--oscura a:not(.boton) { color: var(--hueso); }
 
 .rejilla-2, .rejilla-3 { display: grid; gap: 1.5rem; }
 .rejilla-2 { gap: 2.5rem; align-items: center; }
-
-/* tarjetas de "qué hacemos" */
-.tarjeta { display: block; padding: 1.5rem; text-decoration: none; transition: rotate .15s; }
-.tarjeta:hover { rotate: 0deg; }
-.tarjeta__ilus { height: 6.5rem; width: auto; margin-bottom: 1rem; }
-.tarjeta p { margin: 0; }
 
 /* línea de tiempo del sábado */
 .linea-tiempo { list-style: none; margin: 0; padding: 1.5rem; display: grid; gap: 1rem;
@@ -157,6 +128,18 @@ address { font-style: normal; margin-bottom: 1em; }
 
 .datos { padding-left: 1.2rem; margin: 0 0 2rem; display: grid; gap: .6rem; max-width: 48rem; }
 .datos li::marker { color: var(--azul); }
+
+.lista-precios { margin: 0; padding: .5rem 1.25rem; background: var(--hueso); border: var(--trazo) solid var(--carbon); border-radius: var(--radio); box-shadow: 5px 6px 0 var(--carbon); }
+.lista-precios div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .7rem; font-weight: 800; }
+.lista-precios div + div { border-top: 2px dashed color-mix(in srgb, var(--carbon) 30%, transparent); }
+.lista-precios dd { margin: 0; font: 700 1rem var(--fuente-datos); white-space: nowrap; }
+
+/* pasos de un pedido */
+.pasos { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .9rem; counter-reset: paso; }
+.pasos li { counter-increment: paso; padding: 1rem 1.25rem; background: var(--hueso); }
+.pasos li::before { content: counter(paso); display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: .5rem; border-radius: 50%; background: var(--azul); color: var(--hueso); font: 900 1.2rem var(--fuente-titulos); }
+.pasos h3 { margin-bottom: .2rem; }
+.pasos p { margin: 0; }
 
 /* maker */
 .ilus-cuadrada { margin: 0; padding: 2rem; background: var(--hueso); max-width: 22rem; justify-self: center; }
@@ -194,11 +177,7 @@ address { font-style: normal; margin-bottom: 1em; }
 /* ---------- tableta ---------- */
 @media (min-width: 48rem) {
   .rejilla-2 { grid-template-columns: 1fr 1fr; }
-  .rejilla-3 { grid-template-columns: repeat(2, 1fr); }
-  .menu { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; font-weight: 800; }
-  .menu a { text-decoration: none; }
-  .menu a:hover { text-decoration: underline; }
-  .cabecera__logo img { width: 9rem; }
+  .rejilla-3, .pasos { grid-template-columns: repeat(2, 1fr); }
   .solo-pc { display: inline; }
   .seccion { padding-block: 5rem; }
   .pie__fila { grid-template-columns: auto 1fr auto; align-items: center; }
@@ -207,4 +186,5 @@ address { font-style: normal; margin-bottom: 1em; }
 /* ---------- PC ---------- */
 @media (min-width: 64rem) {
   .rejilla-3 { grid-template-columns: repeat(3, 1fr); }
+  .pasos { grid-template-columns: repeat(4, 1fr); }
 }

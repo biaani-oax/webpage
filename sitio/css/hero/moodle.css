@@ -1,8 +1,8 @@
 /* Plantilla 4 · Aula en línea (Moodle): azul pleno con la pantalla de cursos (sobre azul, texto hueso) */
-.s-moodle .slide__lienzo { background-color: var(--azul); color: var(--hueso); }
+.s-moodle .portada { background-color: var(--azul); color: var(--hueso); }
 .s-moodle__fila { display: grid; gap: 1.5rem; width: 100%; max-width: 76rem; margin-inline: auto; }
-.s-moodle p { max-width: 32rem; margin-bottom: 0; }
-.s-moodle .botones { margin-top: 1.1rem; }
+.s-moodle .portada p { max-width: 32rem; margin-bottom: 0; }
+.s-moodle .portada .botones { margin-top: 1.1rem; }
 .s-moodle__pantalla {
   background: var(--hueso); color: var(--carbon); overflow: hidden;
   border: var(--trazo) solid var(--carbon); border-radius: 20px; box-shadow: 6px 7px 0 var(--carbon);
@@ -20,7 +20,7 @@
 @media (max-width: 47.99rem) and (max-height: 38rem) { .s-moodle__pantalla { display: none; } }
 @media (min-width: 48rem) {
   .s-moodle__fila { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3.5rem; }
-  .s-moodle p { font-size: 1.25rem; }
+  .s-moodle .portada p { font-size: 1.25rem; }
   .s-moodle__pantalla { rotate: 1.5deg; }
   .s-moodle__cursos { gap: 1rem; padding: 1.25rem; }
   .s-moodle__cursos div { padding: 1.1rem .75rem; font-size: 1.1rem; gap: .6rem; }
