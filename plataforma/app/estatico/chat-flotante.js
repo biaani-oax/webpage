@@ -124,14 +124,19 @@
   });
   entrada.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 
+  // Si no aparece, la consola del navegador (F12) dice por qué. Revisión completa: plataforma/revisar-burbuja.sh
+  const avisar = (motivo) => console.warn("[Biaani] La burbuja de chat no aparece: " + motivo);
+
   // Solo se muestra si el chat está activo en el servidor; trae la conversación anterior.
   fetch(BASE + "/estado", opciones({ "X-Biaani-Chat": "1" }))
-    .then((r) => r.ok ? r.json() : { activo: false })
+    .then((r) => r.ok ? r.json() : { activo: false, motivo: "la plataforma respondió " + r.status })
     .then((d) => {
-      if (!d.activo) return;
+      if (!d.activo) { avisar(d.motivo || "el chat está apagado en la plataforma"); return; }
       if (EXTERNO && d.visitante) guardar(d.visitante);
       (d.historial || []).forEach((m) => { burbuja(m.rol, m.texto); botones(m.continuar); });
       document.body.append(raiz);
     })
-    .catch(() => {});
+    .catch(() => avisar(EXTERNO
+      ? "no hubo respuesta de " + BASE + ", o falta " + location.origin + " en SITIO_ORIGENES (plataforma/.env)"
+      : "no hubo respuesta de " + BASE));
 })();

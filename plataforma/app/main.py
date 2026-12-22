@@ -30,7 +30,7 @@ async def vida(app: FastAPI):
     log.info("chats: %s", "datos de EJEMPLO (sin DATABASE_URL)" if chats.modo_ejemplo()
              else "conectado a la base del chatbot")
     if not CONFIG.chat_web_listo:
-        log.info("chat flotante apagado (faltan DATABASE_URL o BOT_WEB_TOKEN)")
+        log.warning("chat flotante apagado (falta BOT_WEB_TOKEN)")
     yield
     await chats.cerrar()
     await db.cerrar()

@@ -82,6 +82,7 @@ Tiene que coincidir letra por letra con `BASE_URL` (puerto incluido). Si pegas l
 | Síntoma | Causa probable |
 |---|---|
 | «Ingresar» manda a `http://servidor:3000/plataforma` | Falta `sitio/config.js`: corre el paso 3 |
+| No aparece la burbuja (no sabes por qué) | En el servidor de la plataforma: `./plataforma/revisar-burbuja.sh http://servidor:3000` (la dirección con la que abres la página). Dice qué falla y el comando para arreglarlo |
 | No aparece la burbuja en `:3000` | La dirección de la barra del navegador no está en `SITIO_ORIGENES` (tiene que ser idéntica: `http://`, nombre y puerto). En la consola del navegador verás un error de CORS |
 | La burbuja dice «El asistente no está disponible» | El bot está apagado o `BOT_WEB_TOKEN` (plataforma) ≠ `WEB_CHAT_TOKEN` (bot): vuelve a correr el instalador |
 | Google dice `redirect_uri_mismatch` | El URI de redirección de la tabla de arriba no está igual en Google Cloud |

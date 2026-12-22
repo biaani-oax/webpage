@@ -86,9 +86,13 @@ def _revisar_origen(request: Request) -> None:
 async def estado(request: Request):
     """Para que la burbuja sepa si mostrarse y cargue la conversación anterior."""
     if not CONFIG.chat_web_listo:
-        return JSONResponse({"activo": False})
+        return JSONResponse({"activo": False, "motivo": "falta BOT_WEB_TOKEN en plataforma/.env"})
     visitante, nuevo = _visitante(request)
-    historial = [] if nuevo else await chats.historial_web(visitante)
+    try:
+        historial = [] if nuevo else await chats.historial_web(visitante)
+    except Exception as e:                    # sin historial la burbuja sigue sirviendo: que no desaparezca
+        log.warning("no pude leer la conversación anterior: %s", e.__class__.__name__)
+        historial = []
     datos = {"activo": True, "historial": historial}
     if _origen_externo(request):
         datos["visitante"] = visitante        # la página lo guarda en su localStorage

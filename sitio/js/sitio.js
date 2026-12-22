@@ -24,5 +24,7 @@
   const js = document.createElement("script");
   js.src = plataforma + "/estatico/chat-flotante.js";
   js.defer = true;
+  js.onerror = () => console.warn("[Biaani] La burbuja de chat no aparece: no se pudo descargar " + js.src +
+    ". Revisa sitio/config.js (./sitio/configurar.sh) y que la plataforma esté corriendo.");
   document.body.append(js);
 })();
