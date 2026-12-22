@@ -13,10 +13,11 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import admin, alumno, asistente, chat_web, chats, db
+from . import admin, alumno, chat_web, chats, db
 from .config import CONFIG, PREFIJO, RAIZ
 from .seguridad import (DURACION_SESION, Encabezados, FaltaSesion, LimitePeticiones,
                         es_admin, revisar_csrf, usuario_actual)
+from .asistente import router as rutas_asistente
 from .web import AQUI, pagina
 
 log = logging.getLogger("biaani.acceso")
@@ -37,6 +38,7 @@ async def vida(app: FastAPI):
 
 
 app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(rutas_asistente)
 
 # El orden importa: la última que se agrega es la primera que corre.
 app.add_middleware(
@@ -175,7 +177,6 @@ async def salir(request: Request, csrf: str = Form("")):
 app.include_router(admin.router)
 app.include_router(alumno.router)
 app.include_router(chat_web.router)
-app.include_router(asistente.router)
 app.mount(f"{PREFIJO}/estatico", StaticFiles(directory=AQUI / "estatico"), name="estatico")
 
 # En tu compu puedes ver también la página de inicio (sitio/) con SERVIR_SITIO=1.
