@@ -28,6 +28,9 @@
     ". Revisa sitio/config.js (./sitio/configurar.sh) y que la plataforma esté corriendo.");
   document.body.append(js);
 
+  // El hero anuncia su primera diapositiva antes de que el asistente termine de bajar: aquí queda anotada.
+  document.addEventListener("biaani:seccion", (e) => { document.documentElement.dataset.seccion = e.detail.seccion; });
+
   // Asistente flotante: solo aparece si está encendido en el panel; entonces ocupa el lugar de la burbuja.
   const asistente = document.createElement("script");
   asistente.src = plataforma + "/estatico/asistente/asistente.js";

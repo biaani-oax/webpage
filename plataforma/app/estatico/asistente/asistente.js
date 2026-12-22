@@ -236,8 +236,8 @@
     seccion: (s) => { if (cfg) cambiarSeccion(s); },
   };
 
-  // La página puede anunciar su sección antes de que termine de cargar: se recuerda la última.
-  let primera = null;
+  // La página puede anunciar su sección antes de que esto cargue: sitio.js la deja en <html data-seccion>.
+  let primera = document.documentElement.dataset.seccion || null;
   document.addEventListener("biaani:seccion", (e) => {
     const s = e.detail && e.detail.seccion;
     if (raiz.isConnected) cambiarSeccion(s); else primera = s;
