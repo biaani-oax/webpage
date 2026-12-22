@@ -125,8 +125,9 @@ async def enviar(request: Request):
         continuar = limpiar_continuar(datos.get("continuar"))
     except Exception as e:
         log.warning("bot no respondió: %s", e.__class__.__name__)
+        # 503 y no 502: Cloudflare cambia los 502 por su propia página (sin CORS) y la burbuja diría «Sin conexión»
         return _con_cookie(JSONResponse({"respuesta": None, "error": "El asistente no está disponible ahora. "
-                                         "Escríbenos por WhatsApp y te contestamos."}, status_code=502),
+                                         "Escríbenos por WhatsApp y te contestamos."}, status_code=503),
                            visitante, nuevo)
     # respuesta None = piloto automático apagado: el mensaje quedó guardado y lo contesta una persona
     cuerpo = {"respuesta": respuesta}
@@ -139,7 +140,7 @@ class CorsChat:
     """CORS solo para /plataforma/chat-web y solo para SITIO_ORIGENES, sin cookies.
 
     Va como el middleware más externo para que también lleven el encabezado
-    las respuestas de error (429 del límite de mensajes, 403, 502).
+    las respuestas de error (429 del límite de mensajes, 403, 503).
     """
     RUTA = f"{PREFIJO}/chat-web/"
     PERMITIDOS = "Content-Type, X-Biaani-Chat, X-Biaani-Visitante"
