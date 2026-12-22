@@ -1,4 +1,4 @@
-# Asistente flotante: cómo ponerle tu diseño
+# Asistente flotante: el robotsito y cómo cambiarlo
 
 El asistente aparece abajo a la derecha de la página, se puede tocar y cambia lo que dice según la sección. Está hecho en tres piezas para que el diseño se trabaje aparte:
 
@@ -10,12 +10,14 @@ El asistente aparece abajo a la derecha de la página, se puede tocar y cambia l
 
 Las preguntas escritas las contesta el bot de siempre (pestaña Chatbot). Los botones no usan el modelo de lenguaje: responden al instante aunque esté apagado.
 
-## Poner tu diseño
+## Poner otro diseño
+
+El diseño actual es `robot`, hecho con el kit de marca. `prueba` es una cara sencilla que sirve de plantilla.
 
 1. Copia la carpeta `vestidos/prueba` con otro nombre (minúsculas, números y guiones), por ejemplo `vestidos/robot`.
 2. Cambia `vestido.js` y `vestido.css`. Las imágenes van en la misma carpeta.
 3. Panel → Asistente → **Abrir banco de pruebas** → elige tu diseño y prueba cada estado y sección.
-4. En Asistente elige el diseño, enciende **Mostrarlo en la página** y guarda. No hay que reiniciar.
+4. En Asistente elige el diseño, enciende **Mostrarlo en la página** si está apagado, y guarda. No hay que reiniciar.
 
 Mientras esté apagado, o si el diseño falla al cargar, la página muestra la burbuja de chat normal.
 
@@ -34,7 +36,7 @@ Un dibujo por estado. El motor decide cuándo toca cada uno:
 | `dormido` | Un minuto sin actividad | Hasta que lo despierten |
 | `error` | El chat falló | 3 s |
 
-- **Tamaño:** 104 × 104 px en PC y 88 × 88 px en teléfono. Se cambia con `--ancho` y `--alto` en `.basist` dentro de tu `vestido.css`.
+- **Tamaño:** 104 × 104 px en PC y 88 × 88 px en teléfono (el robotsito usa 128 × 116 y 104 × 95). Se cambia con `--ancho` y `--alto` en `.basist` dentro de tu `vestido.css`.
 - **Formato recomendado:** un SVG con animaciones CSS de `transform` y `opacity`. Es lo más ligero y se ve nítido en cualquier pantalla. También sirven imágenes WebP (una por estado, o una tira de cuadros).
 - **Si usas una librería** (Lottie, por ejemplo), copia su archivo a tu carpeta. El banco de pruebas bloquea lo que venga de otros sitios, los `<script>` y `style="…"` escritos dentro del HTML, y WebAssembly (lo usa Rive).
 - **Movimiento reducido:** respeta `prefers-reduced-motion`, como en el ejemplo.
@@ -57,6 +59,11 @@ Muchas veces basta con CSS, porque el estado y la sección están en el HTML:
 [data-estado="pensando"] .mi-antena { animation: parpadea 1s infinite; }
 .basist[data-seccion="maker"] .mi-cuerpo { fill: #F16A3A; }
 ```
+
+## Qué recuerda
+
+- **Tus ajustes** (diseño, nombre, frases y botones) se guardan en la base de la plataforma.
+- **Lo que prefiere cada visitante:** si cierra un mensaje con la ×, el asistente deja de hablar solo hasta que lo vuelva a tocar. Se guarda en su navegador.
 
 ## Conectar la página (hero, diapositivas)
 

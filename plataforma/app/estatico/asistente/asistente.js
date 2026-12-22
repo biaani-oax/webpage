@@ -147,8 +147,15 @@
     tFrase = setTimeout(() => { if (!abierto) globo.hidden = true; }, FRASE_VISIBLE);
   }
 
+  // Si la persona cerró un mensaje con la ×, deja de hablar solo (se recuerda en su navegador)
+  // hasta que lo vuelva a tocar. En el banco de pruebas siempre habla.
+  const CALLADO = "biaani_asistente_callado";
+  const callado = () => { try { return !PRUEBA && localStorage.getItem(CALLADO) === "1"; } catch (e) { return false; } };
+  const callar = (si) => { try { si ? localStorage.setItem(CALLADO, "1") : localStorage.removeItem(CALLADO); } catch (e) {} };
+
   // Cada frase sale sola una vez por visita; después, solo si lo tocan.
   function presentar(alLlegar) {
+    if (callado()) return;
     const llave = "biaani_asistente_" + (cfg.secciones[seccion] && cfg.secciones[seccion].texto ? seccion : "general");
     try {
       if (!PRUEBA && sessionStorage.getItem(llave)) return;
@@ -187,12 +194,13 @@
     cuerpo.addEventListener("click", () => {
       despertar();
       if (chatAbierto && window.BiaaniChat) return window.BiaaniChat.cerrar();
+      callar(false);
       if (!abierto) contar("clic");
       alternar(!abierto);
     });
     cuerpo.addEventListener("pointerenter", () => { despertar(); if (estado === "reposo") ponerEstado("atento"); });
     cuerpo.addEventListener("pointerleave", () => { if (estado === "atento") ponerEstado(base()); });
-    cerrar.addEventListener("click", () => { alternar(false); cuerpo.focus(); });
+    cerrar.addEventListener("click", () => { callar(true); alternar(false); cuerpo.focus(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && abierto) { alternar(false); cuerpo.focus(); } });
     document.addEventListener("biaani:chat", alCambiarChat);
 

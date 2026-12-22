@@ -26,7 +26,7 @@ router = APIRouter(prefix=f"{PREFIJO}/asistente")
 
 VERSION = 1                       # versión del contrato; sube solo si cambia algo que rompa un vestido
 VESTIDOS = AQUI / "estatico" / "asistente" / "vestidos"
-VESTIDO_BASE = "prueba"
+VESTIDO_BASE = "robot"
 MAX_ACCIONES = 3
 MAX_NOMBRE, MAX_FRASE, MAX_BOTON, MAX_VALOR = 40, 240, 40, 300
 
@@ -56,7 +56,7 @@ def _a(texto: str, tipo: str, valor: str = "") -> dict:
 
 
 POR_DEFECTO = {
-    "activo": False,              # se enciende en el panel cuando el diseño esté listo
+    "activo": True,               # se apaga en el panel
     "nombre": "Asistente de Biaani",
     "vestido": VESTIDO_BASE,
     "secciones": {
