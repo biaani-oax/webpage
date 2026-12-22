@@ -27,4 +27,10 @@
   js.onerror = () => console.warn("[Biaani] La burbuja de chat no aparece: no se pudo descargar " + js.src +
     ". Revisa sitio/config.js (./sitio/configurar.sh) y que la plataforma esté corriendo.");
   document.body.append(js);
+
+  // Asistente flotante: solo aparece si está encendido en el panel; entonces ocupa el lugar de la burbuja.
+  const asistente = document.createElement("script");
+  asistente.src = plataforma + "/estatico/asistente/asistente.js";
+  asistente.defer = true;
+  document.body.append(asistente);
 })();

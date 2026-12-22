@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import admin, alumno, chat_web, chats, db
+from . import admin, alumno, asistente, chat_web, chats, db
 from .config import CONFIG, PREFIJO, RAIZ
 from .seguridad import (DURACION_SESION, Encabezados, FaltaSesion, LimitePeticiones,
                         es_admin, revisar_csrf, usuario_actual)
@@ -70,7 +70,8 @@ async def _sin_sesion(request: Request, exc: FaltaSesion):
 
 @app.exception_handler(StarletteHTTPException)
 async def _error(request: Request, exc: StarletteHTTPException):
-    if not request.url.path.startswith(PREFIJO) or request.url.path.startswith(f"{PREFIJO}/chat-web"):
+    if not request.url.path.startswith(PREFIJO) or request.url.path.startswith(
+            (f"{PREFIJO}/chat-web", f"{PREFIJO}/asistente")):
         return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
     return await pagina(request, "error.html", status_code=exc.status_code,
                         codigo=exc.status_code, mensaje=exc.detail)
@@ -174,6 +175,7 @@ async def salir(request: Request, csrf: str = Form("")):
 app.include_router(admin.router)
 app.include_router(alumno.router)
 app.include_router(chat_web.router)
+app.include_router(asistente.router)
 app.mount(f"{PREFIJO}/estatico", StaticFiles(directory=AQUI / "estatico"), name="estatico")
 
 # En tu compu puedes ver también la página de inicio (sitio/) con SERVIR_SITIO=1.
