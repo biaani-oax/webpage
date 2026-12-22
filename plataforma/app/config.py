@@ -48,6 +48,7 @@ class Config:
     fotos_dir: Path
     bot_url: str
     bot_token: str
+    energia_url: str                      # API del panel de energía (rpi3b); vacío = sin sección Estaciones
     zona_horaria: str
     servir_sitio: bool
     sitio_origenes: frozenset[str]        # otras direcciones de la página que pueden usar el chat (CORS)
@@ -96,6 +97,10 @@ def cargar() -> Config:
     if not re.match(r"^https?://", bot_url):
         sys.exit("[config] BOT_URL debe empezar con http:// o https://")
 
+    energia_url = os.getenv("ENERGIA_URL", "https://rpi3b.tail360842.ts.net").strip().rstrip("/")
+    if energia_url and not re.match(r"^https?://", energia_url):
+        sys.exit("[config] ENERGIA_URL debe empezar con http:// o https://")
+
     cfg = Config(
         entorno=entorno,
         base_url=os.getenv("BASE_URL", "http://localhost:8100").rstrip("/"),
@@ -108,6 +113,7 @@ def cargar() -> Config:
         fotos_dir=Path(os.getenv("FOTOS_DIR") or RAIZ / "datos" / "fotos"),
         bot_url=bot_url,
         bot_token=bot_token,
+        energia_url=energia_url,
         zona_horaria=os.getenv("ZONA_HORARIA", "America/Mexico_City"),
         servir_sitio=os.getenv("SERVIR_SITIO", "0") == "1",
         sitio_origenes=_lista_origenes(os.getenv("SITIO_ORIGENES")),

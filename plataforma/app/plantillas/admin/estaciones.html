@@ -1,0 +1,21 @@
+{% extends "panel.html" %}
+{% block titulo %}Estaciones{% endblock %}
+{% block cabeza %}<script src="{{ P }}/estatico/estaciones.js" defer></script>{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Estaciones de trabajo</h1>
+  <p class="bajada">Enciende, apaga y revisa las máquinas del taller. Las órdenes las ejecuta la rpi3b
+    (Wake-on-LAN y apagado con permisos limitados); cada una queda en la bitácora.</p>
+
+  {% if not configurada %}
+    <p class="nota nota--naranja">Falta <code>ENERGIA_URL</code> en el <code>.env</code> de la plataforma.</p>
+  {% else %}
+    <div id="estaciones" data-url="{{ P }}/admin/estaciones" data-csrf="{{ csrf }}">
+      <p class="estaciones__linea" role="status" aria-live="polite">
+        <span id="estaciones-estado">Consultando a la rpi3b…</span>
+      </p>
+      <div id="estaciones-lista" class="estaciones"></div>
+    </div>
+    <p class="letra-chica">La terminal web de la rpi3b solo abre desde un equipo con Tailscale:
+      <a href="https://rpi3b.tail360842.ts.net:8443" target="_blank" rel="noopener">rpi3b:8443</a>.</p>
+  {% endif %}
+{% endblock %}
