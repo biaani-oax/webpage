@@ -364,7 +364,7 @@ async def _pagina_asistente(request: Request, u: dict, guion: dict, error: str |
     totales = {t: sum(f["n"] for f in conteo if f["tipo"] == t) for t in asistente.EVENTOS}
     return await pagina(request, "admin/asistente.html", status_code=status_code, usuario=u, pestana="asistente",
                         guion=guion, secciones=asistente.SECCIONES, tipos=asistente.TIPOS,
-                        vestidos=asistente.vestidos(), max_acciones=asistente.MAX_ACCIONES, error=error,
+                        vestidos=asistente.vestidos(), momentos=asistente.MOMENTOS, max_acciones=asistente.MAX_ACCIONES, error=error,
                         totales=totales, botones=[f for f in conteo if f["tipo"] == "accion"][:10],
                         espera=await espera.ajustes(), etapas=espera.ETAPAS)
 

@@ -3,7 +3,7 @@
 .basist { --ancho: 104px; --alto: 104px; --a-carbon: var(--carbon); --a-hueso: var(--hueso); --a-verde: var(--verde); --a-azul: var(--azul);
   position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 999; display: grid; justify-items: end; gap: 10px; pointer-events: none;
-  font-family: var(--fuente-texto); color: var(--a-carbon); transition: transform .3s ease; }
+  font-family: var(--fuente-texto); color: var(--a-carbon); transition: transform .3s ease, translate .9s ease-in-out; }
 .basist > * { pointer-events: auto; }
 .basist__cuerpo { width: var(--ancho); height: var(--alto); padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 24px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -31,6 +31,9 @@
 .con-asistente .bchat__boton { display: none; }
 /* Con el chat abierto se hace a un lado para que se le vea pensar y hablar; en el teléfono se esconde */
 .basist--con-chat { transform: translateX(calc(-1 * (min(380px, 100vw - 32px) + 14px))); }
+/* Furioso: anda suelto tras el puntero y los clics lo atraviesan, para que la página se pueda seguir usando */
+.basist--suelto { transition: none; will-change: translate; }
+.basist--suelto > * { pointer-events: none; }
 @media (max-width: 560px) { .basist { --ancho: 88px; --alto: 88px; } .basist--con-chat { visibility: hidden; } }
 @keyframes basist-entra { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .basist { transition: none; } .basist__globo { animation: none; } }

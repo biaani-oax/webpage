@@ -7,6 +7,7 @@ Varias sesiones trabajan a la vez en Biaani. Esta carpeta evita que se pisen: ca
 | [estilos.md](estilos.md) | Paleta y tipografías sin valores fijos |
 | [fase-2.md](fase-2.md) | Bot + WhatsApp Business: pasos y entregables |
 | [equipo-de-bots.md](equipo-de-bots.md) | Futuro: varios bots con personalidad, repartidos entre máquinas |
+| [robotsito.md](robotsito.md) | Carácter del robot de la página: qué hace y qué ideas siguen |
 | [unir.md](unir.md) | Página, plataforma y Moodle como un solo sistema |
 | [buzon/](buzon/) | Peticiones de otras sesiones al agente de webpage |
 
@@ -46,15 +47,15 @@ El agente de webpage lo borra en el mismo PR que lo resuelve.
 
 ## PRs abiertos (24 dic 2026)
 
-Se probó unir todos juntos: **no hay conflictos**. Orden sugerido:
+Ya se unieron #10, #12, #15, #16, #18, #20 y #21.
 
-| Orden | PR | Qué hace | Antes de unir |
-|---|---|---|---|
-| 1 | [#10](https://github.com/biaani-oax/webpage/pull/10) → [#12](https://github.com/biaani-oax/webpage/pull/12) → [#13](https://github.com/biaani-oax/webpage/pull/13) | Dominio, aviso de privacidad, etiqueta de rol. **Ya están publicados**, pero no en la rama principal | #12: falta el domicilio completo del responsable |
-| 2 | [#14](https://github.com/biaani-oax/webpage/pull/14) | Panel de estaciones | Trae escrito el nombre real de la red de Tailscale; debe quedar solo en `.env` |
-| 3 | [#11](https://github.com/biaani-oax/webpage/pull/11) | Guía: Moodle en `aula.biaanioax.com` | Nada |
-| 4 | [#17](https://github.com/biaani-oax/webpage/pull/17) | Inicio por temas | Biaani elige las transiciones |
+| PR | Qué hace | Antes de unir |
+|---|---|---|
+| [#23](https://github.com/biaani-oax/webpage/pull/23) | Lo publicado se ve al momento, sin esperar la caché | Nada |
+| [#13](https://github.com/biaani-oax/webpage/pull/13) | Etiqueta de rol junto a Mi perfil | Un blanco fijo en `plataforma.css` |
+| [#14](https://github.com/biaani-oax/webpage/pull/14) | Panel de estaciones | Trae escrito el nombre real de la red de Tailscale (debe quedar solo en `.env`) y un blanco fijo |
+| [#11](https://github.com/biaani-oax/webpage/pull/11) | Guía: Moodle en `aula.biaanioax.com` | Nada |
+| [#17](https://github.com/biaani-oax/webpage/pull/17) | Inicio por temas | Revisión final de Biaani |
+| [#22](https://github.com/biaani-oax/webpage/pull/22) | Selector de colores | Va después del #17 |
 
-#10, #12, #13 y #14 están apilados: al unir uno, hay que cambiar la base del siguiente a la rama principal.
-
-El revisor encuentra 6 valores fijos en esos PRs: 2 blancos en `plataforma.css` (#13 y #14) y 4 colores en `css/hero/` (#17). Los corrige el agente de webpage al integrarlos.
+Al #13 y al #14 hay que cambiarles la base a la rama principal. Los valores fijos los corrige el agente de webpage al integrar.
