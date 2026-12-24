@@ -399,7 +399,7 @@ const acciones = {
   async guardar() {
     const datos = JSON.parse(JSON.stringify(D, (k, v) => (k === '_nuevo' ? undefined : v)));
     if (DEMO) {
-      localStorage.setItem(CLAVE_DEMO, JSON.stringify(datos));
+      try { localStorage.setItem(CLAVE_DEMO, JSON.stringify(datos)); } catch (err) { avisar('Este navegador no deja guardar aquí.', 'error'); return; }
       limpio('Guardado en este navegador (vista previa). En la plataforma se guarda para todos.');
       return;
     }

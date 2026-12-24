@@ -347,7 +347,7 @@ const acciones = {
   'sin-imagen'(x) { const b = bloque(sel); poner(b, x.dataset.kImg, ''); llenar(); dibujar(); ensuciar(); },
   async guardar() {
     const datos = JSON.parse(sinMarcas(D));
-    if (DEMO) { localStorage.setItem(CLAVE_DEMO, JSON.stringify(datos)); limpio('Guardado en este navegador (vista previa). En la plataforma se guarda para todos.'); return; }
+    if (DEMO) { try { localStorage.setItem(CLAVE_DEMO, JSON.stringify(datos)); } catch (err) { avisar('Este navegador no deja guardar aquí.', 'error'); return; } limpio('Guardado en este navegador (vista previa). En la plataforma se guarda para todos.'); return; }
     avisar('Guardando…');
     try {
       const j = await pedir('/guardar', datos);

@@ -113,7 +113,12 @@ def cmd_vista_previa(carpeta: str | None = None) -> Path:
         html_ed = html_ed.replace("</head>", "<script>window.TOUR_DEMO = true;</script>\n</head>", 1)
         html_pub = html_pub.replace("</head>", f"<script>try{{const g=JSON.parse(localStorage.getItem('{clave}'));"
                                     f"if(g)window.{variable}=g}}catch(e){{}}</script>\n</head>", 1)
+        html_ed = html_ed.replace("<script>window.TOUR_DEMO = true;</script>",
+                                  "<script>window.TOUR_DEMO = true; window.confirm = () => true;</script>", 1)
         for nombre, html in ((f_pub, html_pub), (f_ed, html_ed)):
+            html = html.replace("<body", BARRA_DEMO_CSS + "\n<body", 1)
+            html = re.sub(r"(<body[^>]*>)", lambda m: m[1] + BARRA_DEMO, html, count=1)
+            html = html.replace("</title>", "</title>\n  " + BUSQUEDA, 1)
             html = html.replace(f'href="{ruta}"', f'href="{f_pub}"')
             html = html.replace(f'"{PREFIJO}/tour/maker"', '"index.html"')     # «Tour al maker» de la academia
             html = _incrustar(html)
@@ -122,6 +127,18 @@ def cmd_vista_previa(carpeta: str | None = None) -> Path:
             (salida / nombre).write_text(html, encoding="utf-8")
     print(f"Listo en {salida}: index.html (tour), editor.html, academia.html y editor-academia.html")
     return salida
+
+
+BARRA_DEMO = ('<nav class="vp-barra" aria-label="Vista previa">Vista previa ·'
+              ' <a href="index.html">Tour del maker</a> <a href="editor.html">Editor del tour</a>'
+              ' <a href="academia.html">Conoce la academia</a> <a href="editor-academia.html">Editor de la academia</a></nav>')
+BARRA_DEMO_CSS = ("<style>.vp-barra{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding:.5rem 1rem;"
+                  "font:700 .9rem/1.3 var(--fuente-texto);background:var(--azul-tinte);color:var(--carbon)}"
+                  ".vp-barra a{color:inherit}</style>")
+BUSQUEDA = ('<meta name="claude:search" content="Vista previa de dos páginas de una academia STEAM con maker space: '
+            'un plano visto desde arriba con las máquinas del taller y sus fichas, y un rectángulo de bloques que se '
+            'abren (qué es STEAM, maker, aula en línea, talleres y eventos). Incluye sus editores para mover, cambiar '
+            'el tamaño y llenar cada ficha o bloque, que guardan en el navegador.">')
 
 
 def _img(ruta: str) -> str:
