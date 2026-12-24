@@ -33,7 +33,7 @@ async def precios(skus: list[str]) -> dict[tuple[str, str], list[asyncpg.Record]
     """{(sku, variante): [rangos ordenados por cantidad]}"""
     grupos: dict = {}
     for r in await _pool.fetch(
-            "SELECT sku, variante, cantidad_min, cantidad_max, precio, precio_desde, nota "
+            "SELECT sku, variante, cantidad_min, cantidad_max, precio, precio_desde, nota, sin_pedido_minimo "
             "FROM publico.catalogo WHERE sku = ANY($1) ORDER BY sku, variante, cantidad_min", skus):
         grupos.setdefault((r["sku"], r["variante"]), []).append(r)
     return grupos
@@ -110,7 +110,7 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
         else:
             importe = r["precio"] * n
             subtotal += importe
-            personalizado = personalizado or p["personalizado"]
+            personalizado = personalizado or (p["personalizado"] and not r["sin_pedido_minimo"])
             fila |= {"unitario": dinero(r["precio"]), "importe": dinero(importe), "desde": r["precio_desde"]}
             # ¿Llevar más cuesta igual o menos? (11 llaveros = $330, 12 = $300)
             mejor = next((x for x in rangos if x["cantidad_min"] > n and x["precio"] * x["cantidad_min"] <= importe), None)
