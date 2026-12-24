@@ -47,15 +47,8 @@ El agente de webpage lo borra en el mismo PR que lo resuelve.
 
 ## PRs abiertos (24 dic 2026)
 
-Ya se unieron #10, #12, #15, #16, #18, #20 y #21.
+Ese día se unieron #10 a #13 y #15 a #24.
 
 | PR | Qué hace | Antes de unir |
 |---|---|---|
-| [#23](https://github.com/biaani-oax/webpage/pull/23) | Lo publicado se ve al momento, sin esperar la caché | Nada |
-| [#13](https://github.com/biaani-oax/webpage/pull/13) | Etiqueta de rol junto a Mi perfil | Un blanco fijo en `plataforma.css` |
-| [#14](https://github.com/biaani-oax/webpage/pull/14) | Panel de estaciones | Trae escrito el nombre real de la red de Tailscale (debe quedar solo en `.env`) y un blanco fijo |
-| [#11](https://github.com/biaani-oax/webpage/pull/11) | Guía: Moodle en `aula.biaanioax.com` | Nada |
-| [#17](https://github.com/biaani-oax/webpage/pull/17) | Inicio por temas | Revisión final de Biaani |
-| [#22](https://github.com/biaani-oax/webpage/pull/22) | Selector de colores | Va después del #17 |
-
-Al #13 y al #14 hay que cambiarles la base a la rama principal. Los valores fijos los corrige el agente de webpage al integrar.
+| [#14](https://github.com/biaani-oax/webpage/pull/14) | Panel de estaciones | Trae escrito el nombre real de la red de Tailscale (debe quedar solo en `.env`) y un blanco fijo. Cambiarle la base a la rama principal |

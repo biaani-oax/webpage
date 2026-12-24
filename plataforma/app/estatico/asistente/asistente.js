@@ -14,13 +14,15 @@
   const API = PLATAFORMA + "asistente";
   const PRUEBA = yo.dataset.config ? JSON.parse(yo.dataset.config) : null;    // banco de pruebas del panel
 
-  const ESTADOS = ["reposo", "saludo", "atento", "pensando", "hablando", "feliz", "dormido", "error", "molesto", "furioso", "apenado"];
-  const PASAJEROS = { saludo: 2600, hablando: 3500, feliz: 1800, error: 3000, molesto: 2200, apenado: 3200 };   // ms; luego vuelve solo
+  const ESTADOS = ["reposo", "saludo", "atento", "pensando", "hablando", "feliz", "dormido", "error", "molesto", "furioso", "explotado", "apenado"];
+  const PASAJEROS = { saludo: 2600, hablando: 3500, feliz: 1800, error: 3000, molesto: 2200, explotado: 1600, apenado: 3200 };   // ms; luego vuelve solo
   const SIESTA = 60000;                                         // sin actividad → dormido
   const FRASE_VISIBLE = 7000;                                   // la frase que sale sola al cambiar de sección
-  // Carácter (se apaga en el panel): si le pican mucho avisa, luego se enoja y persigue el puntero.
+  // Carácter (se apaga en el panel): si le pican mucho avisa y luego se enoja. Cada enojo de la visita es
+  // peor: 1 persigue el puntero, 2 borra la pantalla, 3 se pone rojo y explota. Después vuelve a empezar.
   const PIQUETES = { pausa: 900, avisa: 4, estalla: 7 };        // ms máximos entre clics, y cuántos seguidos
-  const FURIA = { carga: 900, persigue: 6000, velocidad: 750 }; // ms, ms y px por segundo
+  const FURIA = { carga: 900, persigue: 6000, velocidad: 750, // ms, ms y px por segundo
+    borra: 3600, hincha: 3200, explota: 1600 };                 // ms: borrar todo, inflarse antes de explotar, y en pedazos
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -28,7 +30,7 @@
 
   let cfg = null, vestido = null, seccion = "general", estado = "", abierto = false;
   let chatAbierto = false, pensando = false, tEstado = 0, tSiesta = 0, tFrase = 0;
-  let furia = false, racha = 0, ultimoClic = 0, tFuria = 0, cuadro = 0;
+  let furia = false, racha = 0, ultimoClic = 0, tFuria = 0, cuadro = 0, enojos = 0, hoja = null;
   const puntero = { x: 0, y: 0 };
 
   // ---------- Piezas en pantalla ----------
@@ -56,7 +58,7 @@
   const base = () => pensando ? "pensando" : (abierto || chatAbierto) ? "atento" : "reposo";
 
   function ponerEstado(nuevo) {
-    if (ESTADOS.indexOf(nuevo) < 0 || (furia && nuevo !== "furioso")) return;
+    if (ESTADOS.indexOf(nuevo) < 0 || (furia && nuevo !== "furioso" && nuevo !== "explotado")) return;
     clearTimeout(tEstado);
     if (PASAJEROS[nuevo]) tEstado = setTimeout(() => ponerEstado(base()), PASAJEROS[nuevo]);
     if (nuevo === estado) return;
@@ -194,7 +196,7 @@
   // Cuenta clics seguidos de ratón o dedo. Devuelve true si el clic fue un piquete y no debe abrir el menú.
   function piquete(e) {
     if (furia) { if (!e.detail) calmar(); return true; }         // Enter o espacio lo calman
-    if (!cfg.caracter || !e.detail) return false;                // con teclado nunca se enoja
+    if (!cfg.caracter || !e.detail || hoja) return false;        // con teclado nunca se enoja
     racha = e.timeStamp - ultimoClic < PIQUETES.pausa ? racha + 1 : 1;
     ultimoClic = e.timeStamp;
     if (racha < PIQUETES.avisa) return false;
@@ -205,26 +207,79 @@
 
   const seguir = (e) => { puntero.x = e.clientX; puntero.y = e.clientY; };
 
-  function enfurecer() {
-    if (furia || !cfg.caracter || chatAbierto) return;
+  function enfurecer(cual) {
+    if (furia || hoja || !cfg.caracter || chatAbierto) return;
+    const nivel = cual || enojos % 3 + 1;
+    enojos = nivel;
+    if (!sinMovimiento) traerTravesuras();
     alternar(false);
+    raiz.dataset.enojo = nivel;                                 // el vestido cambia de color con esto
     ponerEstado("furioso");
     furia = true;
-    exclamar("furioso");
+    exclamar(["furioso", "borra", "explota"][nivel - 1]);
     document.addEventListener("pointermove", seguir, { passive: true });
     document.addEventListener("pointerdown", seguir, { passive: true });
-    tFuria = setTimeout(sinMovimiento ? calmar : perseguir, sinMovimiento ? 3000 : FURIA.carga);
+    if (sinMovimiento) { tFuria = setTimeout(calmar, 3000); return; }
+    tFuria = setTimeout(() => {
+      const listas = window.BiaaniAsistente.travesuras;          // si no cargaron, solo persigue
+      if (nivel === 2 && listas) borrarPantalla();
+      else if (nivel === 3 && listas) perseguir(FURIA.hincha, explotar);
+      else perseguir(FURIA.persigue, calmar);
+    }, FURIA.carga);
   }
+
+  let travesuras = null;
+  const traerTravesuras = () => travesuras = travesuras ||
+    cargar("script", { src: ESTATICO + "asistente/travesuras.js" }).catch(() => { travesuras = null; });
+
+  // Corre de lado a lado, de abajo hacia arriba, borrando lo que pisa. Al volver a su lugar pide que lo redibujen.
+  function borrarPantalla() {
+    globo.hidden = true;
+    raiz.classList.add("basist--suelto");
+    const r = cuerpo.getBoundingClientRect(), casaX = r.left + r.width / 2, casaY = r.top + r.height / 2;
+    const vueltas = Math.max(3, Math.ceil(innerHeight / (r.height * 1.4))), alto = innerHeight / vueltas;
+    const inicio = performance.now();
+    hoja = window.BiaaniAsistente.travesuras.borrar(() => {      // la página ya está completa
+      hoja = null;
+      if (furia) return calmar();
+      ponerEstado("feliz");
+      if (!abierto && !chatAbierto) exclamar("calmado");
+    });
+    const paso = (ahora) => {
+      const t = Math.min(1, Math.max(0, ahora - inicio) / FURIA.borra) * vueltas, v = Math.min(vueltas - 1, Math.floor(t));
+      const avance = t - v, haciaIzquierda = v % 2 === 0;
+      const x = innerWidth * (haciaIzquierda ? 1 - avance : avance), y = innerHeight - alto * (v + .5);
+      hoja.pasar(x, y, alto * 1.35);
+      mover(x - casaX, y - casaY, haciaIzquierda ? -14 : 14);
+      if (t < vueltas) { cuadro = requestAnimationFrame(paso); return; }
+      hoja.completar();
+      calmar("dibuja");
+    };
+    cuadro = requestAnimationFrame(paso);
+  }
+
+  function explotar() {
+    const r = cuerpo.getBoundingClientRect(), color = getComputedStyle(raiz);
+    ponerEstado("explotado");
+    window.BiaaniAsistente.travesuras.explotar(r.left + r.width / 2, r.top + r.height / 2,
+      ["--rb-furia", "--naranja", "--verde", "--azul"].map((v) => color.getPropertyValue(v)).filter(Boolean), color.color);
+    tFuria = setTimeout(calmar, FURIA.explota);                 // y regresa juntando sus piezas
+  }
+
+  const mover = (x, y, grados) => {
+    raiz.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    raiz.style.setProperty("--inclina", grados.toFixed(1) + "deg");
+  };
 
   // Va hacia el puntero con impulso (se pasa un poco y corrige). Mientras tanto los clics lo atraviesan:
   // estorba a la vista, pero nunca impide usar la página.
-  function perseguir() {
+  function perseguir(cuanto, alFinal) {
     globo.hidden = true;
     raiz.classList.add("basist--suelto");
     const inicio = performance.now();
     let antes = inicio, x = 0, y = 0, vx = 0, vy = 0;
     const paso = (ahora) => {
-      if (ahora - inicio > FURIA.persigue) return calmar();
+      if (ahora - inicio > cuanto) return alFinal();
       const dt = Math.min(.04, Math.max(0, ahora - antes) / 1000);
       antes = ahora;
       const r = cuerpo.getBoundingClientRect(), mx = r.width / 2, my = r.height / 2;
@@ -236,27 +291,29 @@
       const v = Math.hypot(vx, vy), freno = v > FURIA.velocidad ? FURIA.velocidad / v : 1;
       vx *= freno; vy *= freno;
       x += vx * dt; y += vy * dt;
-      raiz.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      raiz.style.setProperty("--inclina", Math.max(-14, Math.min(14, vx / 40)).toFixed(1) + "deg");
+      mover(x, y, Math.max(-14, Math.min(14, vx / 40)));
       cuadro = requestAnimationFrame(paso);
     };
     cuadro = requestAnimationFrame(paso);
   }
 
-  function calmar() {
+  // Regresa a su lugar. Si lo calman a medio borrar, la página también vuelve.
+  function calmar(alVolver) {
     if (!furia) return;
     furia = false; racha = 0;
     clearTimeout(tFuria); cancelAnimationFrame(cuadro);
     document.removeEventListener("pointermove", seguir);
     document.removeEventListener("pointerdown", seguir);
     raiz.classList.remove("basist--suelto");                    // regresa caminando: transición en asistente.css
-    raiz.style.translate = "0px 0px";
-    raiz.style.setProperty("--inclina", "0deg");
+    mover(0, 0, 0);
+    if (hoja && alVolver !== "dibuja") hoja.terminar();
     globo.hidden = true;
     ponerEstado(chatAbierto ? base() : "apenado");
-    tFuria = setTimeout(() => { if (!abierto && !chatAbierto && !furia) exclamar("calmado"); }, 700);
+    tFuria = setTimeout(() => { if (!abierto && !chatAbierto && !furia) exclamar(hoja ? "dibuja" : "calmado"); }, 700);
     despertar();
   }
+
+  const recoger = () => { calmar(); if (hoja) hoja.terminar(); };
 
   // ---------- Chat ----------
   function alCambiarChat(e) {
@@ -264,7 +321,7 @@
     if (c === "listo") { if (abierto) pintar(); return; }
     if (c === "abierto" || c === "cerrado") {
       chatAbierto = c === "abierto";
-      if (chatAbierto) calmar();
+      if (chatAbierto) recoger();
       raiz.classList.toggle("basist--con-chat", chatAbierto);
       if (chatAbierto && (abierto || !globo.hidden)) alternar(false);
       if (!PASAJEROS[estado]) ponerEstado(base());
@@ -292,7 +349,7 @@
       if (e.key !== "Escape") return;
       if (furia) calmar(); else if (abierto) { alternar(false); cuerpo.focus(); }
     });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) calmar(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) recoger(); });
     document.addEventListener("biaani:chat", alCambiarChat);
 
     // Seguir el puntero con la mirada: solo si el vestido lo usa, y como mucho una vez por cuadro.
@@ -325,7 +382,7 @@
     estado: ponerEstado,
     decir: (texto) => { if (cfg) decir(String(texto)); },
     seccion: (s) => { if (cfg) cambiarSeccion(s); },
-    enojar: () => { if (cfg) enfurecer(); },
+    enojar: (nivel) => { if (cfg) enfurecer(nivel); },
   };
 
   // La página puede anunciar su sección antes de que esto cargue: sitio.js la deja en <html data-seccion>.

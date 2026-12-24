@@ -3,6 +3,9 @@
 .basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: var(--naranja); --rb-furia: var(--verde); }
 /* El verde de la marca, encendido. Sale del token: si cambia la paleta, cambia su enojo */
 @supports (color: oklch(from red l c h)) { .basist { --rb-furia: oklch(from var(--verde) 74% .21 clamp(125, h, 142)); } }
+/* Tercer enojo: rojo, sacado del naranja */
+.basist[data-enojo="3"] { --rb-furia: var(--naranja); }
+@supports (color: oklch(from red l c h)) { .basist[data-enojo="3"] { --rb-furia: oklch(from var(--naranja) 60% .23 27); } }
 @media (max-width: 560px) { .basist { --ancho: 104px; --alto: 95px; } }
 .basist[data-seccion="academia"], .basist[data-seccion="moodle"] { --rb-cuerpo: var(--azul); }
 .basist[data-seccion="tienda"] { --rb-cuerpo: var(--naranja-tinte); }
@@ -95,11 +98,35 @@
 [data-estado="furioso"] .rb__piernas rect { animation: rb-corre .22s ease-in-out infinite alternate; }
 [data-estado="furioso"] .rb__piernas rect + rect { animation-direction: alternate-reverse; }
 
+[data-enojo="3"] [data-estado="furioso"] .rb__todo { animation: rb-hincha 4.1s ease-in forwards; }
+
+/* explotado: en pedazos. Al calmarse, cada pieza regresa sola a su lugar */
+.rb__torso, .rb__brazo, .rb__piernas rect, .rb__oreja, .rb__pecho { transition: fill .35s, transform .8s ease-in-out; }
+.rb__torso { transform-origin: 60px 90px; }
+.rb__piernas rect { transform-origin: 60px 109px; }
+[data-enojo="3"] [data-estado="apenado"] .rb__cabeza { transition-duration: .8s; }
+[data-estado="explotado"] :is(.rb__cabeza, .rb__torso, .rb__brazo, .rb__piernas rect, .rb__oreja, .rb__pecho) { transition: transform .45s cubic-bezier(.1, .9, .3, 1); }
+[data-estado="explotado"] :is(.rb__casco, .rb__torso, .rb__oreja, .rb__luz, .rb__brazo circle) { fill: var(--rb-furia); }
+[data-estado="explotado"] .rb__cabeza { transform: translate(-6px, -48px) rotate(-24deg); }
+[data-estado="explotado"] .rb__oreja { transform: translate(-26px, 14px); }
+[data-estado="explotado"] .rb__oreja + .rb__oreja { transform: translate(28px, -10px); }
+[data-estado="explotado"] .rb__torso { transform: translate(10px, 14px) rotate(28deg); }
+[data-estado="explotado"] .rb__pecho { transform: translate(-34px, 26px); }
+[data-estado="explotado"] .rb__brazo { transform: translate(-46px, -14px); }
+[data-estado="explotado"] .rb__brazo--cadera { transform: translate(52px, -8px); }
+[data-estado="explotado"] .rb__piernas rect { transform: translate(-34px, 22px) rotate(-30deg); }
+[data-estado="explotado"] .rb__piernas rect + rect { transform: translate(40px, 24px) rotate(35deg); }
+[data-estado="explotado"] .rb__parpado { transform: translateY(-8px); }
+[data-estado="explotado"] .rb__boca { opacity: 0; }
+[data-estado="explotado"] .rb__habla { opacity: 1; }
+[data-estado="explotado"] .rb__sombra { opacity: 0; }
+
 /* apenado: ya se calmó y le da pena */
 [data-estado="apenado"] .rb__parpado--i { transform: scaleX(-1); transform-origin: 46px 40px; }
 [data-estado="apenado"] .rb__parpado--d { transform: scaleX(-1); transform-origin: 74px 40px; }
 [data-estado="apenado"] .rb__cabeza { transform: translateY(3px) rotate(5deg); }
 
+@keyframes rb-hincha { from { transform: rotate(var(--inclina, 0deg)) scale(1.22); } to { transform: rotate(var(--inclina, 0deg)) scale(1.75); } }
 @keyframes rb-corre { from { transform: translateY(1px); } to { transform: translateY(-5px); } }
 @keyframes rb-respira { 50% { transform: translateY(1.8px); } }
 @keyframes rb-parpadea { 0%, 94%, 100% { transform: none; } 97% { transform: translateY(19px); } }

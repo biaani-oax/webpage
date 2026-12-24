@@ -22,7 +22,8 @@
     <p>Ahora: <strong id="estado-actual">cargando</strong></p>
     <div class="botones-fila">{% for e in ['reposo', 'saludo', 'atento', 'pensando', 'hablando', 'feliz', 'dormido', 'error', 'molesto', 'apenado'] %}
       <button class="boton boton--chico" type="button" data-prueba-estado="{{ e }}">{{ e }}</button>{% endfor %}
-      <button class="boton boton--chico" type="button" id="enojar">hacerlo enojar</button></div>
+      {% for texto in ['enojo 1: persigue', 'enojo 2: borra', 'enojo 3: explota'] %}<button class="boton boton--chico" type="button" data-prueba-enojo="{{ loop.index }}">{{ texto }}</button>
+      {% endfor %}</div>
     <p class="letra-chica">También se enoja si le picas siete veces seguidas. Con Esc se calma. Si no pasa nada, su carácter está apagado en Asistente.</p>
   </section>
   <section class="tarjeta-panel">

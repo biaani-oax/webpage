@@ -51,7 +51,10 @@ TIPOS = {
 # Carácter: lo que dice si le pican muchas veces seguidas. clave: etiqueta del panel. Una frase por renglón.
 MOMENTOS = {
     "molesto": "Cuando le pican varias veces (aviso)",
-    "furioso": "Cuando se enoja, justo antes de perseguir el ratón",
+    "furioso": "Primer enojo, justo antes de perseguir el ratón",
+    "borra": "Segundo enojo, justo antes de borrar la pantalla",
+    "dibuja": "Con la pantalla borrada: explica cómo recuperarla",
+    "explota": "Tercer enojo, justo antes de explotar",
     "calmado": "Cuando se calma y regresa a su lugar",
 }
 MAX_FRASES, MAX_EXCLAMACION = 10, 120
@@ -70,6 +73,9 @@ POR_DEFECTO = {
         "activo": True,
         "molesto": ["Oye, me haces cosquillas…", "¡Ey! Con uno basta, sí te oí.", "Cuidado, que tengo carácter…"],
         "furioso": ["¡YA ESTUVO! ¡Ahora voy por tu ratón!", "¡Robotsito FURIOSO!", "¡Grrr! ¡Dame ese ratón!"],
+        "borra": ["¿Otra vez? ¡Pues ahora te BORRO todo!", "¡Se acabó! ¡Adiós, página!"],
+        "dibuja": ["Ups… Pasa el ratón o el dedo para dibujarla otra vez.", "Me pasé. Píntala tú: pasa el ratón o el dedo por la pantalla."],
+        "explota": ["¡TRES VECES! ¡Voy a… voy a EXPLOTAR!", "¡Peligro! ¡Sobrecalentamiento!"],
         "calmado": ["Uf… perdón, ya me calmé. ¿En qué te ayudo?", "Conté hasta diez. ¿Amigos otra vez?",
                     "Ya pasó. Fue un cortocircuito."],
     },
