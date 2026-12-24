@@ -1,0 +1,54 @@
+{% extends "panel.html" %}
+{% block titulo %}Conoce la academia{% endblock %}
+{% block clase_contenido %} panel__contenido--ancho{% endblock %}
+{% block cabeza %}
+  <link rel="stylesheet" href="{{ P }}/estatico/tour/tour.css">
+  <script src="{{ P }}/estatico/academia/editor.js" defer></script>
+{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Conoce la academia</h1>
+  <p class="bajada">Acomoda los bloques en el rectángulo (arrastra y jala su esquina) y llena lo que muestra cada uno al abrirse.
+    Lo que guardas se ve al momento en la <a href="{{ P }}/academia" target="_blank" rel="noopener">página pública</a>,
+    la que abre «Conoce la academia» en la página de inicio.</p>
+  {% if not guardado %}
+    <p class="nota nota--azul">Todavía no has guardado esta página: el público ve la de ejemplo. Al presionar Guardar se queda la tuya.</p>
+  {% endif %}
+
+  <div id="te" class="te" data-url="{{ P }}/admin/academia" data-csrf="{{ csrf }}" data-opciones='{{ opciones|tojson }}'>
+    <div class="te-barra">
+      <button type="button" class="boton boton--cta" data-accion="guardar">Guardar</button>
+      <button type="button" class="boton boton--chico" data-accion="deshacer"{% if not hay_previo %} disabled{% endif %}>Deshacer último guardado</button>
+      <button type="button" class="boton boton--chico" data-accion="agregar">+ Agregar bloque</button>
+      <details class="te-mas-menu">
+        <summary class="boton boton--chico">Más</summary>
+        <div class="te-menu">
+          <button type="button" data-accion="exportar">Descargar copia (JSON)</button>
+          <button type="button" data-accion="importar">Cargar copia (JSON)</button>
+          <button type="button" data-accion="ejemplo">Volver a la página de ejemplo</button>
+          <a href="{{ P }}/academia" target="_blank" rel="noopener">Ver la página pública ↗</a>
+        </div>
+      </details>
+      <input type="file" id="te-importar" accept=".json,application/json" hidden>
+      <p class="te-estado" id="te-estado" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="te-cuerpo">
+      <div class="te-izq">
+        <div class="te-lienzo" id="te-lienzo" aria-label="Rectángulo: arrastra para mover, esquina para cambiar el tamaño"></div>
+        <nav class="te-lista" id="te-lista" aria-label="Bloques, en orden"></nav>
+        <details class="te-pend"{% if not pendientes %} hidden{% endif %}>
+          <summary>Por completar (<span>{{ pendientes|length }}</span>): campos que dicen -definir-</summary>
+          <ul id="te-pendientes">{% for p in pendientes %}<li>{{ p }}</li>{% endfor %}</ul>
+        </details>
+      </div>
+      <div class="te-der">
+        <div class="te-pestanas" role="tablist">
+          <button type="button" role="tab" data-pestana="bloque" aria-selected="true">Bloque</button>
+          <button type="button" role="tab" data-pestana="sitio" aria-selected="false">Datos de la página</button>
+        </div>
+        <div class="te-forma" id="te-forma"></div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="academia-datos">{{ datos|tojson }}</script>
+{% endblock %}

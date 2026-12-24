@@ -1,7 +1,7 @@
 """Datos del tour del maker space: revisar, limpiar y cargar.
 
 No depende de la configuración ni de la base, así que lo usan igual la plataforma
-(app/tour_maker.py) y el script de la terminal (plataforma/tour.py).
+(app/tours.py) y el script de la terminal (plataforma/tour.py).
 
 El tour es un JSON con esta forma (el de ejemplo está en app/tour/maker.json):
 

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Tour del maker space desde la terminal (no necesita la base ni el .env).
+"""Tour del maker space y «Conoce la academia» desde la terminal (no necesita la base ni el .env).
 
-  python3 tour.py revisar [archivo.json]    revisa un tour (por defecto el de ejemplo) y lista lo que dice -definir-
-  python3 tour.py vista-previa [carpeta]    arma index.html (tour) y editor.html (editor de prueba) en un solo
-                                            archivo cada uno; por defecto en datos/tour-vista-previa/
+  python3 tour.py revisar [archivo.json]    revisa un tour o una página de la academia (por defecto los de ejemplo)
+                                            y lista lo que dice -definir-
+  python3 tour.py vista-previa [carpeta]    arma cuatro archivos que se abren solos: index.html (tour),
+                                            editor.html, academia.html y editor-academia.html (editores de prueba);
+                                            por defecto en datos/tour-vista-previa/
   python3 tour.py abrir                     arma la vista previa y la sirve en http://localhost:8765
 
-El tour de verdad se edita en la plataforma: /plataforma/admin/tour (solo administración).
-El editor de la vista previa guarda solo en tu navegador: sirve para probar sin servidor.
+Lo de verdad se edita en la plataforma: /plataforma/admin/tour y /plataforma/admin/academia (solo administración).
+Los editores de la vista previa guardan solo en tu navegador: sirven para probar sin servidor.
 Necesita jinja2 (viene en requirements.txt).
 """
 import base64
@@ -20,30 +22,38 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ))
-from app.tour_datos import TIPOS, ErrorTour, ejemplo, pendientes, revisar  # noqa: E402
+from app import academia_datos, tour_datos  # noqa: E402
+from app.tour_datos import ErrorTour  # noqa: E402
 
 ESTATICO = RAIZ / "app" / "estatico"
 PREFIJO = "/plataforma"
 
 
-def cmd_revisar(archivo: str | None = None) -> int:
+def _revisar_uno(nombre: str, modulo, datos: dict, lista: str) -> int:
     try:
-        datos = json.loads(Path(archivo).read_text(encoding="utf-8")) if archivo else ejemplo()
+        limpio = modulo.revisar(datos)
+    except ErrorTour as err:
+        print(f"✗ {nombre}: {err}")
+        return 1
+    print(f"✓ {nombre} en orden: {len(limpio[lista])} {lista}.")
+    falta = list(modulo.pendientes(limpio))
+    for f in falta:
+        print(f"    por completar · {f}")
+    return 0
+
+
+def cmd_revisar(archivo: str | None = None) -> int:
+    if not archivo:
+        return (_revisar_uno("Tour del maker", tour_datos, tour_datos.ejemplo(), "maquinas")
+                | _revisar_uno("Conoce la academia", academia_datos, academia_datos.ejemplo(), "bloques"))
+    try:
+        datos = json.loads(Path(archivo).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as err:
         print(f"No pude leer {archivo}: {err}")
         return 1
-    try:
-        limpio = revisar(datos)
-    except ErrorTour as err:
-        print(f"✗ {err}")
-        return 1
-    print(f"✓ Tour en orden: {len(limpio['maquinas'])} máquinas.")
-    falta = list(pendientes(limpio))
-    if falta:
-        print(f"\nPor completar ({len(falta)}):")
-        for f in falta:
-            print(f"  · {f}")
-    return 0
+    if "bloques" in datos:
+        return _revisar_uno(archivo, academia_datos, datos, "bloques")
+    return _revisar_uno(archivo, tour_datos, datos, "maquinas")
 
 
 def _incrustar(html: str) -> str:
@@ -80,29 +90,37 @@ def cmd_vista_previa(carpeta: str | None = None) -> Path:
         sys.exit("Falta jinja2:  python3 -m pip install jinja2   (o usa el .venv de la plataforma)")
     salida = Path(carpeta) if carpeta else RAIZ / "datos" / "tour-vista-previa"
     salida.mkdir(parents=True, exist_ok=True)
-    datos = revisar(ejemplo())
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(RAIZ / "app" / "plantillas"), autoescape=True)
 
     class Config:
         energia_url = ""
         energia_terminal_url = ""
 
-    ctx = dict(P=PREFIJO, CONFIG=Config(), ICONOS=[], datos=datos, csrf="", aviso=None, pestana="tour",
-               usuario={"rol": "admin", "mostrar": "Vista previa", "correo": "", "foto": None, "id": 0},
-               guardado=False, hay_previo=False, tipos=TIPOS, pendientes=list(pendientes(datos)))
-    tour = env.get_template("tour_maker.html").render(**ctx)
-    editor = env.get_template("admin/tour.html").render(**ctx)
-    # En la vista previa el editor no tiene servidor: guarda en el navegador y su tour lo lee de ahí.
-    editor = editor.replace("</head>", "<script>window.TOUR_DEMO = true;</script>\n</head>", 1)
-    editor = editor.replace(f'href="{PREFIJO}/tour/maker"', 'href="index.html"')
-    tour = tour.replace("</head>", "<script>try{const g=JSON.parse(localStorage.getItem('biaani-tour-maker'));"
-                        "if(g&&g.maquinas)window.TOUR_DATOS=g}catch(e){}</script>\n</head>", 1)
-    for nombre, html in (("index.html", tour), ("editor.html", editor)):
-        html = _incrustar(html)
-        html = re.sub(rf'src="{PREFIJO}/estatico/img/([^"]+)"', lambda m: _img(m[1]), html)
-        html = re.sub(rf'<link rel="icon"[^>]*>', "", html)
-        (salida / nombre).write_text(html, encoding="utf-8")
-    print(f"Listo: {salida / 'index.html'} (tour) y {salida / 'editor.html'} (editor de prueba)")
+    # (módulo, plantilla pública, editor, archivo público, archivo editor, clave del navegador, variable global)
+    paginas = ((tour_datos, "tour_maker.html", "admin/tour.html", "index.html", "editor.html",
+                "biaani-tour-maker", "TOUR_DATOS", f"{PREFIJO}/tour/maker"),
+               (academia_datos, "academia.html", "admin/academia.html", "academia.html", "editor-academia.html",
+                "biaani-academia", "ACADEMIA_DATOS", f"{PREFIJO}/academia"))
+    for mod, publica, admin, f_pub, f_ed, clave, variable, ruta in paginas:
+        datos = mod.revisar(mod.ejemplo())
+        ctx = dict(P=PREFIJO, CONFIG=Config(), ICONOS=[], datos=datos, csrf="", aviso=None, pestana="",
+                   usuario={"rol": "admin", "mostrar": "Vista previa", "correo": "", "foto": None, "id": 0},
+                   guardado=False, hay_previo=False, pendientes=list(mod.pendientes(datos)),
+                   opciones={k: getattr(mod, k) for k in ("TIPOS", "DIBUJOS", "COLORES", "ICONOS") if hasattr(mod, k)})
+        html_pub = env.get_template(publica).render(**ctx)
+        html_ed = env.get_template(admin).render(**ctx)
+        # Sin servidor: el editor guarda en el navegador y la página lo lee de ahí.
+        html_ed = html_ed.replace("</head>", "<script>window.TOUR_DEMO = true;</script>\n</head>", 1)
+        html_pub = html_pub.replace("</head>", f"<script>try{{const g=JSON.parse(localStorage.getItem('{clave}'));"
+                                    f"if(g)window.{variable}=g}}catch(e){{}}</script>\n</head>", 1)
+        for nombre, html in ((f_pub, html_pub), (f_ed, html_ed)):
+            html = html.replace(f'href="{ruta}"', f'href="{f_pub}"')
+            html = html.replace(f'"{PREFIJO}/tour/maker"', '"index.html"')     # «Tour al maker» de la academia
+            html = _incrustar(html)
+            html = re.sub(rf'src="{PREFIJO}/estatico/img/([^"]+)"', lambda m: _img(m[1]), html)
+            html = re.sub(r'\s*<link rel="icon"[^>]*>', "", html)
+            (salida / nombre).write_text(html, encoding="utf-8")
+    print(f"Listo en {salida}: index.html (tour), editor.html, academia.html y editor-academia.html")
     return salida
 
 
@@ -117,7 +135,7 @@ def cmd_abrir() -> int:
     salida = cmd_vista_previa()
     manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(salida))
     with http.server.ThreadingHTTPServer(("127.0.0.1", 8765), manejador) as srv:
-        print("Abre http://localhost:8765/ (tour) o http://localhost:8765/editor.html  ·  Ctrl+C para salir")
+        print("Abre http://localhost:8765/ (tour), /editor.html, /academia.html o /editor-academia.html  ·  Ctrl+C para salir")
         try:
             srv.serve_forever()
         except KeyboardInterrupt:

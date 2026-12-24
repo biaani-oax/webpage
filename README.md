@@ -5,10 +5,10 @@ Página de Biaani (Academia STEAM y Maker Space en Oaxaca), servida desde el ser
 | Carpeta | Qué es |
 |---|---|
 | `sitio/` | Página de inicio pública, HTML y CSS sin build |
-| `plataforma/` | Parte con cuenta: entrar con Google, panel de admin (usuarios, herramientas, chats, ajustes del bot, tour del maker), perfil de alumno y chat flotante (Python) |
+| `plataforma/` | Parte con cuenta: entrar con Google, panel de admin (usuarios, herramientas, chats, ajustes del bot, tour del maker, Conoce la academia), perfil de alumno y chat flotante (Python) |
 | `agenda/` | Agenda de clases muestra: [Easy!Appointments](agenda/README.md) en Docker (libre, horarios con cupo que se llenan solos) |
 | `sync/` | Coordinación: dueños, estilos compartidos, fase 2 (bot + WhatsApp Business) y unión con Moodle |
-| `docs/` | Guías: [accesos y puertos](docs/accesos.md), Moodle con Google, desarrollo en el servidor, [tour del maker space](docs/tour-maker.md) |
+| `docs/` | Guías: [accesos y puertos](docs/accesos.md), Moodle con Google, desarrollo en el servidor, [tour del maker y Conoce la academia](docs/tour-maker.md) |
 
 ## 👀 Cómo ver la página
 

@@ -15,7 +15,7 @@
     <p class="nota nota--azul">Todavía no has guardado el tour: el público ve el de ejemplo. Al presionar Guardar se queda el tuyo.</p>
   {% endif %}
 
-  <div id="te" class="te" data-url="{{ P }}/admin/tour" data-csrf="{{ csrf }}" data-tipos='{{ tipos|tojson }}'>
+  <div id="te" class="te" data-url="{{ P }}/admin/tour" data-csrf="{{ csrf }}" data-tipos='{{ opciones.TIPOS|tojson }}'>
     <div class="te-barra">
       <button type="button" class="boton boton--cta" data-accion="guardar">Guardar</button>
       <button type="button" class="boton boton--chico" data-accion="deshacer"{% if not hay_previo %} disabled{% endif %}>Deshacer último guardado</button>

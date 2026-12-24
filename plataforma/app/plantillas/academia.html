@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ datos.sitio.titulo }} · Biaani</title>
+  <meta name="description" content="Qué es STEAM, el maker space, el aula inteligente, los talleres y los eventos de Biaani, academia STEAM en Oaxaca.">
+  <meta name="theme-color" content="#F4EBDC">
+  <link rel="icon" href="{{ P }}/estatico/img/biaani-isotipo.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ P }}/estatico/fuentes/nunito-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ P }}/estatico/tokens.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/plataforma.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/academia/academia.css">
+  <script src="{{ P }}/estatico/academia/academia.js" defer></script>
+  <script src="{{ P }}/estatico/academia/volver.js" defer></script>
+</head>
+<body>
+<main id="conoce-academia" class="ca" data-datos="{{ P }}/academia/datos">
+  <header class="ca-cab band">
+    <div class="ca-in">
+      <div class="ca-arriba">
+        <img src="{{ P }}/estatico/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
+        <a class="ca-volver" href="/" data-volver>← Volver a la página</a>
+      </div>
+      <p class="ca-etiqueta">Academia STEAM · Maker Space</p>
+      <h1 id="ca-titulo">{{ datos.sitio.titulo }}</h1>
+      <p id="ca-sub">{{ datos.sitio.subtitulo }}</p>
+      <p id="ca-pista" class="ca-pista">{{ datos.sitio.pista }}</p>
+    </div>
+  </header>
+
+  <section class="ca-cuerpo band">
+    <div class="ca-plano" id="ca-plano">
+      <div class="ca-bloques" id="ca-bloques"><p class="ca-cargando">Cargando…</p></div>
+      <section class="ca-panel" id="ca-panel" role="region" aria-labelledby="ca-panel-titulo" hidden></section>
+    </div>
+  </section>
+</main>
+<script type="application/json" id="academia-datos">{{ datos|tojson }}</script>
+</body>
+</html>
