@@ -7,6 +7,10 @@
   const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const icono = (sku) => el("img", { src: `${BASE}/icono/${encodeURIComponent(sku)}.svg`, alt: "" });
   const entera = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 9999 ? n : null; };
+  const uuid = () => {                     // crypto.randomUUID no existe en http por Tailscale
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("");
+  };
   const nuevoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
   let puntero = "";                        // último en usarse: mouse, touch, pen o teclado
@@ -317,14 +321,23 @@
 
   // ---------- carrito ----------
   const cajaCarrito = $("[data-carrito]");
-  let vuelta = 0, urls = [];
+  const pedir = $("[data-pedir]"), hecho = $("[data-hecho]"), bajoMinimo = $("[data-bajo-minimo]");
+  let vuelta = 0, urls = [], totalVisto = "";
   const pintar = async () => {
     const yo = ++vuelta, c = leer();
-    if (!c.length) { cajaCarrito.replaceChildren(el("p", { textContent: "Tu carrito está vacío." })); return; }
+    if (c.length && hecho) hecho.hidden = true;
+    if (!c.length) {
+      cajaCarrito.replaceChildren(...(hecho && !hecho.hidden ? [] : [el("p", { textContent: "Tu carrito está vacío." })]));
+      if (pedir) pedir.hidden = true;
+      bajoMinimo.hidden = true;
+      return;
+    }
     let r;
     try { r = await calcular(c); }
     catch { if (yo === vuelta) cajaCarrito.replaceChildren(el("p", { className: "aviso aviso--error", textContent: "No pudimos cargar el carrito. Intenta de nuevo." })); return; }
     if (yo !== vuelta) return;
+    bajoMinimo.hidden = !r.bajo_minimo;
+    if (pedir) { pedir.hidden = !r.completo; totalVisto = r.total; }
     urls.forEach(URL.revokeObjectURL); urls = [];
     const filas = r.lineas.map((f, i) => {
       const x = c[i], nombre = f.nombre || f.sku, img = icono(f.sku);
@@ -364,9 +377,64 @@
     const resumen = el("div", { className: "resumen" }, el("p", { className: "suma", textContent: `Subtotal: ${r.subtotal}` }));
     if (r.aviso) resumen.append(el("p", { className: "mal", textContent: r.aviso }));
     resumen.append(el("p", { className: "nota-wa", textContent: "El seguimiento es por WhatsApp: ahí completas lo que falte y puedes cambiar tu imagen hasta que la confirmes." }));
-    resumen.append(el("button", { className: "boton boton--cta", type: "button", disabled: true, textContent: "Hacer pedido (próximamente)" }));
+    if (!pedir) resumen.append(el("button", { className: "boton boton--cta", type: "button", disabled: true, textContent: "Hacer pedido (próximamente)" }));
     cajaCarrito.replaceChildren(...filas, resumen);
   };
+
+  // ---------- hacer pedido ----------
+  const MIOS = "biaani-pedidos", misPedidos = $("[data-mis-pedidos]");
+  const leerMios = () => { try { const x = JSON.parse(localStorage.getItem(MIOS)); return Array.isArray(x) ? x : []; } catch { return []; } };
+  const listarMios = () => {
+    const x = leerMios();
+    misPedidos.hidden = !x.length;
+    $("ul", misPedidos).replaceChildren(...x.map((p) => el("li", {}, el("a", { href: p.seguimiento, textContent: p.folio }))));
+  };
+  if (pedir) {
+    listarMios();
+    let clave = null, firma = "", enviando = false;
+    pedir.addEventListener("input", () => { $("[data-pedir-error]", pedir).textContent = ""; });
+    pedir.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (enviando) return;
+      const error = $("[data-pedir-error]", pedir), boton = $("[type=submit]", pedir), f = pedir.elements;
+      const falla = (texto, campo) => { error.textContent = texto; campo?.focus(); };
+      error.textContent = "";
+      if (f.nombre.value.trim().length < 2) return falla("Escribe tu nombre.", f.nombre);
+      if (!/^(52|521)?[1-9]\d{9}$/.test(f.telefono.value.replace(/\D/g, ""))) return falla("Escribe tu WhatsApp a 10 dígitos.", f.telefono);
+      enviando = boton.disabled = true; boton.textContent = "Enviando…";
+      try {
+        const c = leer(), envio = new FormData(), adjuntos = [], perdidos = [];
+        for (const x of c) {
+          const a = x.archivo ? await archivos.sacar(x.id).catch(() => null) : null;
+          if (a) adjuntos.push([x.id, a]); else if (x.archivo) perdidos.push(x.archivo);
+        }
+        const datos = {
+          nombre: f.nombre.value, telefono: f.telefono.value, entrega: f.entrega.value, total: totalVisto,
+          notas: [f.notas.value.trim(), perdidos.length && `Archivos que faltaron: ${perdidos.join(", ")}`].filter(Boolean).join(" · ").slice(0, 500),
+          lineas: c.map((x) => ({ sku: x.sku, variante: x.variante, cantidad: x.cantidad, sueltas: x.sueltas ?? 0, texto: x.texto,
+            archivo: adjuntos.some(([id]) => id === x.id) ? adjuntos.findIndex(([id]) => id === x.id) : null })) };
+        // Misma clave si reintenta lo mismo: el servidor no lo duplica
+        const nueva = JSON.stringify([datos, c.map((x) => x.id)]);
+        if (nueva !== firma) { firma = nueva; clave = uuid(); }
+        envio.append("datos", JSON.stringify({ clave, ...datos }));
+        envio.append("sitio", f.sitio.value);
+        for (const [, a] of adjuntos) envio.append("archivos", a, a.name || "archivo");
+        const r = await fetch(`${BASE}/api/pedido`, { method: "POST", body: envio });
+        const p = await r.json().catch(() => ({}));
+        if (!r.ok) { falla(p.error || "No pudimos enviar tu pedido. Intenta de nuevo."); if (r.status === 409) pintar(); return; }
+        for (const x of c) if (x.archivo) archivos.borrar(x.id);
+        guardar([]);
+        try { localStorage.setItem(MIOS, JSON.stringify([{ folio: p.folio, seguimiento: p.seguimiento }, ...leerMios()].slice(0, 10))); } catch { /* sin espacio: queda en pantalla */ }
+        $("[data-folio]", hecho).textContent = p.folio;
+        $("[data-wa]", hecho).href = p.whatsapp;
+        $("[data-ver-pedido]", hecho).href = p.seguimiento;
+        hecho.hidden = false; f.notas.value = "";
+        listarMios(); await pintar();
+        $("h3", hecho).focus();
+      } catch { falla("No hay conexión con la tienda. Tu carrito sigue aquí; intenta de nuevo."); }
+      finally { enviando = boton.disabled = false; boton.textContent = "Hacer pedido"; }
+    });
+  }
 
   activar($("main [data-comprar]"));       // página directa de un producto
   if (location.hash === "#carrito") { history.replaceState(null, "", location.pathname); abrirCarrito(); }

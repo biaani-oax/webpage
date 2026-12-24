@@ -1,25 +1,28 @@
 """Tienda demo de Biaani: una sola página con catálogo, ventana de producto y carrito. Solo lee la base; todavía no crea pedidos."""
 import os
 import sys
+from urllib.parse import quote
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError
 from starlette.exceptions import HTTPException as ErrorHTTP
 
 from . import catalogo as cat
-from . import menu
+from . import contenido, menu, pedidos
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 load_dotenv(RAIZ / ".env")
 P = "/tienda"
 DSN = (os.getenv("TIENDA_DATABASE_URL") or "").strip()
+INTERNO = os.getenv("TIENDA_INTERNO", "0") == "1"      # muestra el marcador de alta; nunca en público
+PEDIDOS = os.getenv("TIENDA_PEDIDOS", "0") == "1"
 DEMO = os.getenv("TIENDA_DEMO", "0") == "1"
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; "
        "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
@@ -49,7 +52,7 @@ def archivo(ruta: str) -> str:
 
 
 tpl = Jinja2Templates(directory=AQUI / "plantillas")
-tpl.env.globals.update(P=P, DEMO=DEMO, archivo=archivo)
+tpl.env.globals.update(P=P, DEMO=DEMO, archivo=archivo, INTERNO=INTERNO, PEDIDOS=PEDIDOS, contenido=contenido.html, ENTREGAS=pedidos.ENTREGAS)
 tpl.env.filters.update(dinero=cat.dinero, precio=cat.precio_texto)
 tpl.env.globals.update(rango=cat.rango_texto, plural=cat.plural)
 
@@ -115,28 +118,54 @@ async def carrito():
 @app.get(f"{P}/alta", response_class=HTMLResponse)
 async def alta(request: Request):
     """Marcador: aquí irá el alta de productos. En público no existe."""
-    if not DEMO:
+    if not INTERNO:
         raise HTTPException(404)
     return tpl.TemplateResponse(request, "alta.html", {})
 
 
-class Linea(BaseModel):
-    sku: str = Field(max_length=20)
-    variante: str = Field("", max_length=120)
-    cantidad: int = Field(ge=0, le=9999)
-    sueltas: int = Field(0, ge=0, lt=cat.DOCENA)      # solo en lo que se vende por docena
-
-    @model_validator(mode="after")
-    def algo(self):
-        if not self.cantidad and not self.sueltas:
-            raise ValueError("cantidad vacía")
-        return self
-
-
 class Carrito(BaseModel):
-    lineas: list[Linea] = Field(max_length=50)
+    lineas: list[cat.Linea] = Field(max_length=50)
 
 
 @app.post(f"{P}/api/carrito")
 async def api_carrito(c: Carrito):
     return await cat.calcular([(x.sku, x.variante, x.cantidad, x.sueltas) for x in c.lineas])
+
+
+def whatsapp(mensaje: str) -> str:
+    return f"https://wa.me/{contenido.texto('whatsapp')}?text={quote(mensaje)}"
+
+
+@app.post(f"{P}/api/pedido")
+async def api_pedido(request: Request):
+    """Formulario con «datos» (JSON) y los archivos de cada renglón."""
+    if not PEDIDOS:
+        raise HTTPException(404)
+    try:
+        if int(request.headers.get("content-length") or pedidos.MAX_ENVIO + 1) > pedidos.MAX_ENVIO:
+            raise pedidos.NoSePudo("Tus archivos pesan demasiado juntos. Quita alguno y mándalo después por WhatsApp.", 413)
+        pedidos.frenar(request.client.host if request.client else "?")
+        async with request.form(max_files=50, max_fields=5, max_part_size=256 * 1024) as f:
+            if f.get("sitio"):                      # campo oculto: solo lo llenan los robots
+                raise pedidos.NoSePudo("No se pudo enviar.")
+            datos = f.get("datos")
+            p = pedidos.Pedido.model_validate_json(datos if isinstance(datos, str) else "")
+            folio, token = await pedidos.crear(p, [a for a in f.getlist("archivos") if not isinstance(a, str)])
+    except pedidos.NoSePudo as e:
+        return JSONResponse({"error": str(e)}, e.codigo)
+    except ValidationError as e:
+        campo = str(e.errors()[0]["loc"][0]) if e.errors()[0]["loc"] else ""
+        return JSONResponse({"error": {"nombre": "Escribe tu nombre.", "telefono": "Escribe tu WhatsApp a 10 dígitos."}.get(
+            campo, "Revisa los datos del pedido.")}, 422)
+    return {"folio": folio, "seguimiento": f"{P}/pedido/{token}",
+            "whatsapp": whatsapp(f"Hola, hice el pedido {folio} en la tienda.")}
+
+
+@app.get(P + "/pedido/{token}", response_class=HTMLResponse)
+async def seguimiento(request: Request, token: str):
+    s = await pedidos.seguir(token)
+    if not s:
+        raise HTTPException(404)
+    return tpl.TemplateResponse(request, "pedido.html", {
+        "s": s, "whatsapp": whatsapp(f"Hola, tengo una duda de mi pedido {s['folio']}.")},
+        headers={"Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store"})

@@ -2,10 +2,12 @@
 
 Los precios salen siempre de la base; el navegador solo manda sku, variante y cantidad.
 """
+import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
 import asyncpg
+from pydantic import BaseModel, Field, model_validator
 
 _pool: asyncpg.Pool | None = None
 DOCENA = 12
@@ -45,6 +47,18 @@ async def promociones() -> list[asyncpg.Record]:
     return await _pool.fetch(
         "SELECT * FROM publico.promociones WHERE vigente_desde <= current_date "
         "AND (vigente_hasta IS NULL OR vigente_hasta >= current_date) ORDER BY vigente_hasta")
+
+
+async def crear_pedido(datos: str) -> tuple[str, str]:
+    async with _pool.acquire() as con, con.transaction():
+        await con.execute("SET TRANSACTION READ WRITE")        # lo demás de la tienda es de solo lectura
+        r = await con.fetchrow("SELECT folio, token FROM publico.crear_pedido($1::jsonb)", datos)
+    return r["folio"], r["token"]
+
+
+async def seguir_pedido(token: str) -> dict | None:
+    r = await _pool.fetchval("SELECT publico.seguir_pedido($1)", token)
+    return json.loads(r) if r else None
 
 
 async def icono(sku: str) -> asyncpg.Record | None:
@@ -87,6 +101,19 @@ def precio_texto(r) -> str:
 def _piezas(variante: str, cantidad: int) -> int:
     m = re.match(r"Paquete de (\d+)", variante)
     return cantidad * int(m[1]) if m else cantidad
+
+
+class Linea(BaseModel):
+    sku: str = Field(max_length=20)
+    variante: str = Field("", max_length=120)
+    cantidad: int = Field(ge=0, le=9999)
+    sueltas: int = Field(0, ge=0, lt=DOCENA)      # solo en lo que se vende por docena
+
+    @model_validator(mode="after")
+    def algo(self):
+        if not self.cantidad and not self.sueltas:
+            raise ValueError("cantidad vacía")
+        return self
 
 
 def docenas_texto(piezas: int) -> str:
@@ -166,4 +193,4 @@ async def calcular(lineas: list[tuple[str, str, int, int]]) -> dict:
     aviso = None
     if salida and personalizado and subtotal < minimo:
         aviso = f"El pedido mínimo con personalización es de {dinero(minimo)}."
-    return {"lineas": salida, "subtotal": dinero(subtotal), "aviso": aviso, "completo": completo and not aviso}
+    return {"lineas": salida, "subtotal": dinero(subtotal), "total": f"{subtotal:.2f}", "bajo_minimo": subtotal < minimo, "aviso": aviso, "completo": completo and not aviso}

@@ -1,6 +1,6 @@
 # Tienda demo (Gueelavi)
 
-> Estado: **etapa 1 lista en local** (una sola página: menú por máquina, ventana de producto y carrito lateral). Todavía no crea pedidos. Nada está publicado.
+> Estado: **etapa 1 lista en local** (una sola página: menú por máquina, ventana de producto y carrito lateral). Etapa 2 lista en local: pedidos con folio, archivos y seguimiento. Nada está publicado.
 
 ## Abrirla
 
@@ -22,20 +22,38 @@ python3 tienda/pruebas.py      # con la tienda abierta
 
 - Pestañas por máquina con submenú (`app/menu.py` dice qué producto va en cada una). Lo que no esté ahí sale en «Más productos».
 - El producto se abre en una ventana. Después de agregar, se minimiza al sacar el ratón; con el dedo, sola a los 2.5 s. Antes de agregar no se cierra, para no perder lo escrito.
-- Texto y archivo son opcionales; lo que falte se pide por WhatsApp. El archivo se queda en el navegador (IndexedDB, máximo 15 MB): **todavía no llega a Biaani**.
+- Texto y archivo son opcionales; lo que falte se pide por WhatsApp. El archivo se queda en el navegador (IndexedDB, máximo 15 MB): llega a Biaani al hacer el pedido.
 - Renglones del mismo producto con distinto nombre van separados, pero suman piezas para el precio por cantidad.
 - Papel picado (se vende por docena): el selector arranca en el mínimo de la base y suma de pliego en pliego o de docena en docena. La API recibe `cantidad` (docenas) y `sueltas` (0 a 11). Mínimo: 1 docena. Los pliegos sueltos se cobran en proporción a la docena, redondeado al peso (13 = $27).
 
+## Textos editables
+
+`contenido/tienda.md`: WhatsApp, entrega de pedidos de menos de $120, dirección y avisos. Se guarda y se recarga la página. Pendiente: un script que llene la página desde un `.md` central en git.
+
+## Pedidos
+
+- `publico.crear_pedido` pone precios y folio; si el total no coincide con el que vio el cliente, no se crea. Reintentar no duplica.
+- El seguimiento usa un enlace secreto, no el folio, y no muestra nombre ni teléfono.
+- Los archivos (imagen, PDF o SVG, 15 MB) quedan en `tienda/datos/archivos/`, fuera de git, y no se sirven por la web. `negocio.pedido_archivos` dice de quién es cada uno.
+- Pruebas: `python3 tienda/pruebas_pedidos.py` (borra lo que crea).
+- Papel picado: sin pedido mínimo, como los llaveros.
+
+## Lanzar la demo en biaanioax.com/tienda
+
+`playbooks/tienda.yml` de biaani-infra (rama local `tienda-demo`). Usa un Postgres aparte en Docker: no toca la base del chatbot ni la de la plataforma.
+
 ### -definir-
 
-- Papel picado: sigue contando para el pedido mínimo de $120, así que 1 docena sola ($25) avisa que falta. ¿Quitárselo, como a los llaveros?
 - Llaveros en láser: no hay ninguno en la base; los dos que existen son 3D.
 - Placas de aluminio: se pusieron en Láser. Credenciales, sublimación, restauración y encuadernado: en Print & Cut.
 - Termo: está en Láser, aunque también se hace con vinil.
 - Paquetes: solo existe el de 6 adornos (`publico.paquetes` está vacía y el carrito aún no la lee).
 - Promoción de fotos restauradas (50 %): se anuncia, pero el carrito no la descuenta.
 - Adornos navideños: su texto dice «hasta el 15 de diciembre» y siguen a la venta.
-- A dónde llegan los archivos y cómo los retoma el asistente de WhatsApp (etapa 2).
+- El asistente de WhatsApp todavía no lee estos pedidos ni sus archivos.
+- Entrega de pedidos de $120 o más: se ofrecen las mismas tres opciones.
+- Pedidos nuevos: todavía no te llega un aviso; se ven con `tienda-demo-bd.sh ver`.
+- Aviso de privacidad formal; hoy solo hay una línea junto al formulario.
 
 Catálogo de productos y servicios, y el recorrido de un pedido: **entra → se atiende → queda listo**.
 
@@ -89,7 +107,7 @@ La correspondencia es una interpretación: los archivos originales de pedidos-ta
 ## Etapas
 
 1. **Catálogo:** lista por categoría, ficha con variantes, precio por cantidad y carrito. ✔
-2. **Entra:** formulario de pedido → folio y página de seguimiento.
+2. **Entra:** formulario de pedido → folio y página de seguimiento. ✔
 3. **Se atiende:** tablero interno por estado, anticipo y alertas.
 4. **Queda listo:** `trabajos` + worker con llavero, termo y sublimación.
 5. **Revisión** y, solo con visto bueno, despliegue.

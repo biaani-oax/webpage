@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido {{ s.folio }}{% endblock %}
+{% block cuerpo %}
+<p><a href="{{ P }}/">← Tienda</a></p>
+<h1 class="titulo-pagina">Pedido {{ s.folio }}</h1>
+{% if s.estado == "cancelado" %}<p class="aviso aviso--error">{{ s.texto }}</p>{% else %}
+<ol class="pasos">{% for x in s.pasos %}<li class="{{ 'es-hecho' if x.hecho }}{{ 'es-aqui' if x.aqui }}"{% if x.aqui %} aria-current="step"{% endif %}>{{ x.nombre }}</li>{% endfor %}</ol>
+{% if s.estado == "cotizacion" %}<div class="aviso">{{ contenido('al-recibir') }}</div>{% else %}<p class="aviso">{{ s.texto }}</p>{% endif %}
+{% endif %}
+{% for l in s.lineas %}
+<div class="renglon">
+  {% if l.sku %}<img src="{{ P }}/icono/{{ l.sku }}.svg" alt="">{% else %}<span></span>{% endif %}
+  <div><strong>{{ l.cantidad }} × {{ l.descripcion }}</strong>
+    {% if l.variante %}<p>{{ l.variante }}</p>{% endif %}
+    {% if l.texto %}<p class="pedido-texto">«{{ l.texto }}»</p>{% endif %}
+    {% if l.archivo %}<p class="dato">Archivo recibido: {{ l.archivo }}</p>{% endif %}</div>
+  <p class="renglon__importe">{{ l.importe|string|dinero }}</p>
+</div>
+{% endfor %}
+<div class="resumen">
+  <p class="suma">Total: {{ s.total|string|dinero }}</p>
+  {% if s.pagado %}<p>Pagado: {{ s.pagado|string|dinero }} · Falta: {{ s.saldo|string|dinero }}</p>
+  {% else %}<p>Para empezar: {{ s.anticipo|string|dinero }}{{ " (pago completo)" if s.anticipo == s.total else " de anticipo" }}</p>{% endif %}
+  <p>Entrega: {{ s.entrega }}</p>
+</div>
+{% if s.entrega.startswith("Recoger") %}<div>{{ contenido('local') }}</div>{% endif %}
+<p><a class="boton boton--cta" href="{{ whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p>
+<p class="letra-chica">Guarda esta dirección: es la única forma de volver a ver tu pedido aquí.</p>
+{% endblock %}

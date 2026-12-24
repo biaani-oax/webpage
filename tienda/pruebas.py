@@ -64,6 +64,8 @@ revisar("papel picado: 1 docena = $25, 13 pliegos = $27, 25 = $52, 3 docenas = $
 revisar("papel picado: menos del mínimo avisa", "Mínimo 1 docena (12 pliegos)" in pap(0, 11).get("error", ""), pap(0, 11))
 revisar("papel picado: el mínimo se junta entre medidas",
         not any("error" in f for f in carrito(("PAP-01", "17×24 cm", 0, 6), ("PAP-01", "24×24 cm", 0, 6))["lineas"]))
+revisar("papel picado sin pedido mínimo", carrito(("PAP-01", "17×24 cm", 1))["completo"])
+revisar("aviso de entrega para pedidos chicos, desde el md", "OXXO de 5 Señores" in inicio and "<strong>DiDi moto:</strong>" in inicio)
 revisar("un llavero no admite sueltas", "error" in carrito(("3D-01", "", 1, 3))["lineas"][0])
 revisar("papel picado arranca en el mínimo", 'value="12"' in pedir("/producto/papel-picado-con-diseno-de-plantilla?parte=1")[1]
         and 'value="12"' in pedir("/producto/papel-picado-con-diseno-personalizado?parte=1")[1])
