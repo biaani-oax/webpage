@@ -51,4 +51,4 @@ Ese día se unieron #10 a #13 y #15 a #24.
 
 | PR | Qué hace | Antes de unir |
 |---|---|---|
-| [#14](https://github.com/biaani-oax/webpage/pull/14) | Panel de estaciones | Trae escrito el nombre real de la red de Tailscale (debe quedar solo en `.env`) y un blanco fijo. Cambiarle la base a la rama principal |
+| [#26](https://github.com/biaani-oax/webpage/pull/26) | Panel de estaciones (reemplaza al #14) | Biaani decide. Al publicar, poner `ENERGIA_URL` en el `.env` del servidor. Cerrar el #14 |

@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import admin, alumno, chat_web, chats, db
+from . import admin, alumno, chat_web, chats, db, estaciones
 from .config import CONFIG, PREFIJO, RAIZ
 from .seguridad import (DURACION_SESION, Encabezados, FaltaSesion, LimitePeticiones,
                         es_admin, revisar_csrf, usuario_actual)
@@ -190,6 +190,7 @@ async def salir(request: Request, csrf: str = Form("")):
 
 
 app.include_router(admin.router)
+app.include_router(estaciones.router)
 app.include_router(alumno.router)
 app.include_router(chat_web.router)
 app.mount(f"{PREFIJO}/estatico", StaticFiles(directory=AQUI / "estatico"), name="estatico")
