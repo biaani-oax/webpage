@@ -14,6 +14,7 @@ Pedidos: si la persona quiere pedir algo, el bot contesta con "continuar" (boton
 Telegram con una referencia WEB-XXXXXX). Al llegar esa referencia por WhatsApp/Telegram, el bot
 copia la conversación web a ese número (ver app/continuar.py en biaani-oax/chatbot).
 """
+import asyncio
 import logging
 import re
 import secrets
@@ -89,7 +90,7 @@ async def estado(request: Request):
         return JSONResponse({"activo": False, "motivo": "falta BOT_WEB_TOKEN en plataforma/.env"})
     visitante, nuevo = _visitante(request)
     try:
-        historial = [] if nuevo else await chats.historial_web(visitante)
+        historial = [] if nuevo else await asyncio.wait_for(chats.historial_web(visitante), 3)
     except Exception as e:                    # sin historial la burbuja sigue sirviendo: que no desaparezca
         log.warning("no pude leer la conversación anterior: %s", e.__class__.__name__)
         historial = []
