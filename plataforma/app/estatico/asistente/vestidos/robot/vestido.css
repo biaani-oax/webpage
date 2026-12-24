@@ -1,0 +1,86 @@
+/* Robotsito: una pose por estado. Solo se animan transform y opacity, para que no trabe la página.
+   Colores del kit de marca; la pantalla de la cara usa los del modo oscuro. */
+.basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: var(--naranja); }
+@media (max-width: 560px) { .basist { --ancho: 104px; --alto: 95px; } }
+.basist[data-seccion="academia"], .basist[data-seccion="moodle"] { --rb-cuerpo: var(--azul); }
+.basist[data-seccion="tienda"] { --rb-cuerpo: var(--naranja-tinte); }
+
+.rb { display: block; width: 100%; height: 100%; overflow: visible; stroke-linejoin: round; stroke-linecap: round; }
+.rb__sombra { fill: var(--carbon); opacity: .16; transform-origin: 60px 116px; }
+.rb__casco, .rb__torso, .rb__oreja, .rb__luz { stroke: var(--carbon); stroke-width: 3.5; }
+.rb__casco { fill: var(--verde); }
+.rb__torso { fill: var(--rb-cuerpo); }
+.rb__oreja { fill: var(--azul); }
+.rb__luz { fill: var(--naranja); stroke-width: 3; }
+.rb__halo { fill: var(--naranja); opacity: 0; transform-origin: 68px 10px; }
+.rb__piernas, .rb__visor, .rb__parpado { fill: var(--carbon); }
+.rb__antena { fill: none; stroke: var(--carbon); stroke-width: 4; }
+.rb__brazo path { fill: none; stroke: var(--carbon); stroke-width: 6; }
+.rb__brazo circle { fill: var(--verde); stroke: var(--carbon); stroke-width: 3; }
+.rb__brazo--arriba { opacity: 0; transform-origin: 80px 89px; }
+.rb__p { fill: var(--hueso); stroke: var(--carbon); stroke-width: 2.5; opacity: 0; }
+.basist[data-seccion="general"] .rb__p--general, .basist[data-seccion="academia"] .rb__p--academia,
+.basist[data-seccion="maker"] .rb__p--maker, .basist[data-seccion="tienda"] .rb__p--tienda,
+.basist[data-seccion="moodle"] .rb__p--moodle { opacity: 1; }
+.rb__ojos { fill: var(--hueso); transition: transform .12s linear; }
+.rb__parpado { transition: transform .2s; }
+.rb__chapas { fill: var(--naranja); }
+.rb__boca, .rb__triste, .rb__contentos, .rb__cerrados { fill: none; stroke: var(--hueso); stroke-width: 3.2; }
+.rb__contentos, .rb__cerrados { stroke-width: 4.2; }
+.rb__habla { fill: var(--hueso); transform-origin: 60px 63.5px; }
+.rb__triste, .rb__contentos, .rb__cerrados, .rb__habla { opacity: 0; }
+.rb__todo { transform-origin: 60px 115px; }
+.rb__cabeza { transform-origin: 60px 78px; transition: transform .25s; }
+
+/* reposo: manos en la cintura, respira y parpadea */
+[data-estado="reposo"] .rb__cabeza { animation: rb-respira 3.6s ease-in-out infinite; }
+[data-estado="reposo"] .rb__parpado { animation: rb-parpadea 4.8s infinite; }
+
+/* saludo: levanta la mano */
+:is([data-estado="saludo"], [data-estado="feliz"]) .rb__brazo--cadera { opacity: 0; }
+:is([data-estado="saludo"], [data-estado="feliz"]) .rb__brazo--arriba { opacity: 1; }
+[data-estado="saludo"] .rb__brazo--arriba { animation: rb-saluda .5s ease-in-out infinite alternate; }
+/* al saludar y platicar relaja la mirada */
+:is([data-estado="saludo"], [data-estado="hablando"]) .rb__parpado { transform: translateY(-3.5px); }
+[data-estado="saludo"] .rb__cabeza { transform: rotate(-4deg); }
+
+/* atento: ojos bien abiertos, listo para ayudar */
+[data-estado="atento"] .rb__parpado { transform: translateY(-8px); }
+[data-estado="atento"] .rb__cabeza { transform: translateY(-2px) rotate(3deg); }
+[data-estado="atento"] .rb__halo { opacity: .35; }
+
+/* pensando: ladea la cabeza y la luz de la antena late */
+[data-estado="pensando"] .rb__cabeza { transform: rotate(-6deg); }
+[data-estado="pensando"] .rb__cara { transform: translate(3px, -2px); }
+[data-estado="pensando"] .rb__halo { animation: rb-late .8s ease-in-out infinite; }
+
+[data-estado="hablando"] .rb__boca { opacity: 0; }
+[data-estado="hablando"] .rb__habla { opacity: 1; animation: rb-habla .22s ease-in-out infinite alternate; }
+
+/* feliz: salta con el puño arriba */
+[data-estado="feliz"] .rb__todo { animation: rb-salta .45s ease-out 3; }
+[data-estado="feliz"] .rb__sombra { animation: rb-sombra .45s ease-out 3; }
+[data-estado="feliz"] .rb__ojos { opacity: 0; }
+[data-estado="feliz"] .rb__contentos { opacity: 1; }
+
+[data-estado="dormido"] .rb__ojos { opacity: 0; }
+[data-estado="dormido"] .rb__cerrados { opacity: 1; }
+[data-estado="dormido"] .rb__cabeza { animation: rb-duerme 4s ease-in-out infinite; }
+
+/* error: se preocupa, pero sigue de pie */
+[data-estado="error"] .rb__parpado--i { transform: translate(0, 1px) scaleX(-1); transform-origin: 46px 40px; }
+[data-estado="error"] .rb__parpado--d { transform: translate(0, 1px) scaleX(-1); transform-origin: 74px 40px; }
+[data-estado="error"] .rb__boca { opacity: 0; }
+[data-estado="error"] .rb__triste { opacity: 1; }
+[data-estado="error"] .rb__cabeza { animation: rb-niega .3s ease-in-out 3; }
+
+@keyframes rb-respira { 50% { transform: translateY(1.8px); } }
+@keyframes rb-parpadea { 0%, 94%, 100% { transform: none; } 97% { transform: translateY(19px); } }
+@keyframes rb-saluda { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes rb-late { 50% { opacity: .75; transform: scale(1.25); } }
+@keyframes rb-habla { to { transform: scale(1.1, .35); } }
+@keyframes rb-salta { 50% { transform: translateY(-13px); } }
+@keyframes rb-sombra { 50% { transform: scaleX(.65); } }
+@keyframes rb-duerme { 0%, 100% { transform: translateY(2px) rotate(3deg); } 50% { transform: translateY(4px) rotate(5deg); } }
+@keyframes rb-niega { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .rb * { animation: none !important; transition: none !important; } }

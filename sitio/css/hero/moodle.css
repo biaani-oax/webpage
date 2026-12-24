@@ -1,18 +1,21 @@
-/* Plantilla 4 · Aula en línea (Moodle): azul pleno con la pantalla de cursos (sobre azul, texto hueso) */
-.s-moodle .portada { background-color: var(--azul); color: var(--hueso); }
+/* Plantilla 4 · Aula en línea (Moodle): azul pleno con la pantalla de cursos (sobre azul, texto blanco) */
+.s-moodle .portada { background-color: var(--azul); color: var(--blanco); }
+[data-tema] .s-moodle .portada .boton:not(.boton--cta) { color: var(--blanco); }
+[data-tema] .s-moodle .portada .boton:not(.boton--cta):hover { background: var(--blanco); color: var(--azul); }
+[data-tema] .s-moodle .portada .boton--cta { background: var(--blanco); border-color: var(--blanco); color: var(--azul); }   /* el cobre no se separa del azul */
 .s-moodle__fila { display: grid; gap: 1.5rem; width: 100%; max-width: 76rem; margin-inline: auto; }
 .s-moodle .portada p { max-width: 32rem; margin-bottom: 0; }
 .s-moodle .portada .botones { margin-top: 1.1rem; }
 .s-moodle__pantalla {
   background: var(--hueso); color: var(--carbon); overflow: hidden;
-  border: var(--trazo) solid var(--carbon); border-radius: 20px; box-shadow: 6px 7px 0 var(--carbon);
+  border-radius: var(--radio);
 }
 .s-moodle__barra { display: flex; gap: .4rem; padding: .5rem .8rem; background: var(--carbon); }
 .s-moodle__barra i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--naranja); }
 .s-moodle__barra i:nth-child(2) { background: var(--hueso); }
 .s-moodle__barra i:nth-child(3) { background: var(--verde); }
 .s-moodle__cursos { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .7rem; }
-.s-moodle__cursos div { display: grid; justify-items: center; gap: .3rem; padding: .5rem; border: 2px solid var(--carbon); border-radius: 14px; background: var(--azul-tinte); text-align: center; line-height: 1.15; font-size: .95rem; }
+.s-moodle__cursos div { display: grid; justify-items: center; gap: .3rem; padding: .5rem; border-radius: 8px; background: var(--azul-tinte); text-align: center; line-height: 1.15; font-size: .95rem; }
 .s-moodle__cursos div:nth-child(2), .s-moodle__cursos div:nth-child(3) { background: var(--verde-tinte); }
 .s-moodle__cursos img { height: clamp(2.2rem, 8vh, 6.5rem); width: auto; max-width: 100%; object-fit: contain; }
 .s-moodle__cursos div { min-width: 0; }
@@ -21,7 +24,7 @@
 @media (min-width: 48rem) {
   .s-moodle__fila { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 3.5rem; }
   .s-moodle .portada p { font-size: 1.25rem; }
-  .s-moodle__pantalla { rotate: 1.5deg; }
   .s-moodle__cursos { gap: 1rem; padding: 1.25rem; }
   .s-moodle__cursos div { padding: 1.1rem .75rem; font-size: 1.1rem; gap: .6rem; }
 }
+.s-moodle__cursos b { font-weight: 400; }

@@ -15,7 +15,7 @@
   padding: 4.5rem 1.25rem var(--espacio-controles);
   color: var(--texto); background-color: var(--fondo);
 }
-.portada h2 { font-size: clamp(2rem, 7.4vw, 3.9rem); letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
+.portada h2 { font-size: clamp(2rem, 7.4vw, 3.9rem); line-height: 1.12; text-wrap: balance; }
 .portada p { text-wrap: pretty; }
 
 /* Con JavaScript: todas en la misma celda, solo se ve la activa. Quien se desplaza es cada tema, no el documento. */
@@ -27,15 +27,14 @@
 
 .hero__entrar {
   position: absolute; top: 1rem; right: 1rem; z-index: 6;
-  font-weight: 800; text-decoration: none; color: var(--carbon);
-  padding: .4rem .9rem; border: var(--trazo) solid var(--carbon); border-radius: 999px;
-  background: var(--hueso); box-shadow: 3px 3px 0 var(--carbon);
+  text-decoration: none; color: var(--azul);
+  padding: .4rem 1rem; border: var(--trazo) solid var(--azul); border-radius: 999px; background: var(--hueso);
 }
 .hero__entrar:hover { text-decoration: underline; }
 
 .hero__logo {   /* aparece al salir de la bienvenida, que ya trae el logo grande */
   position: absolute; top: 1rem; left: 1rem; z-index: 6; padding: .45rem .9rem;
-  background: var(--hueso); border: var(--trazo) solid var(--carbon); border-radius: 999px; box-shadow: 3px 3px 0 var(--carbon);
+  background: var(--hueso); border: var(--trazo) solid var(--linea); border-radius: 999px;
   transition: opacity .25s, transform .25s, visibility .25s;
 }
 .hero__logo img { height: 1.45rem; width: auto; }
@@ -44,8 +43,8 @@
 /* Páginas del tema: puntos a la derecha */
 .hero__niveles { position: absolute; z-index: 6; right: 0; top: 45%; translate: 0 -50%; display: grid; }
 .hero__niveles button { appearance: none; border: 0; background: none; cursor: pointer; width: 1.25rem; height: 1.75rem; padding: 0; display: grid; place-items: center; }
-.hero__niveles button::before { content: ""; width: .6rem; height: .6rem; border-radius: 999px; background: var(--hueso); border: 2px solid var(--carbon); transition: height .25s; }
-.hero__niveles button[aria-current]::before { height: 1.4rem; background: var(--naranja); }
+.hero__niveles button::before { content: ""; width: .6rem; height: .6rem; border-radius: 999px; background: var(--hueso); border: 1px solid var(--carbon); transition: height .25s; }
+.hero__niveles button[aria-current]::before { height: 1.4rem; background: var(--azul); box-shadow: 0 0 0 2px var(--hueso); }
 .hero__niveles button:focus-visible { outline: 3px solid var(--azul); }
 
 /* Controles: abajo a la izquierda en teléfono (la esquina derecha es del asistente), al centro en PC */
@@ -53,17 +52,17 @@
   position: absolute; z-index: 6; left: .75rem; bottom: .9rem;
   display: flex; align-items: center; width: max-content;
   background: var(--hueso); color: var(--carbon);
-  border: var(--trazo) solid var(--carbon); border-radius: 999px;
+  border: var(--trazo) solid var(--linea); border-radius: 999px;
 }
 .hero__controles button {
   appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
   height: 2.75rem; min-width: 1.6rem; padding: 0; display: grid; place-items: center;
-  font: 800 .95rem var(--fuente-titulos); border-radius: 999px;
+  font: 400 1.05rem var(--fuente-titulos); border-radius: 999px;
 }
 .hero__controles button:focus-visible { outline: 3px solid var(--azul); outline-offset: -3px; }
 .hero__controles .hero__flecha { width: 2.75rem; }
-.hero__flecha svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.hero__punto::before { content: ""; width: .8rem; height: .8rem; border: 2px solid var(--carbon); border-radius: 50%; }
+.hero__flecha svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.hero__punto::before { content: ""; width: .8rem; height: .8rem; border: 1px solid var(--carbon); border-radius: 50%; }
 .hero__punto[aria-current]::before { background: var(--azul); }
 .hero__punto span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hero__aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -78,7 +77,7 @@
   .hero__punto::before { display: none; }
   .hero__punto span { position: static; width: auto; height: auto; clip-path: none; }
   .hero__punto:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .hero__punto[aria-current] { background: var(--azul); color: var(--hueso); }
+  .hero__punto[aria-current] { background: var(--azul); color: var(--blanco); }
 }
 
 /* Capa donde las transiciones dibujan sus efectos; solo existe mientras dura el cambio */

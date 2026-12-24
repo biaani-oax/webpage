@@ -193,5 +193,22 @@ async def bitacora(limite: int = 100):
     return await _pool.fetch("SELECT * FROM bitacora ORDER BY cuando DESC LIMIT $1", limite)
 
 
+# ---------- asistente flotante ----------
+
+async def contar_asistente(tipo: str, seccion: str, accion: str) -> None:
+    await _pool.execute("""
+        INSERT INTO asistente_conteo (tipo, seccion, accion) VALUES ($1, $2, $3)
+        ON CONFLICT (dia, tipo, seccion, accion) DO UPDATE SET n = asistente_conteo.n + 1
+    """, tipo, seccion, accion)
+
+
+async def conteo_asistente(dias: int = 30):
+    return await _pool.fetch("""
+        SELECT tipo, seccion, accion, sum(n)::bigint AS n FROM asistente_conteo
+        WHERE dia > CURRENT_DATE - $1::int
+        GROUP BY tipo, seccion, accion ORDER BY n DESC
+    """, dias)
+
+
 def _escapar_like(t: str) -> str:
     return t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

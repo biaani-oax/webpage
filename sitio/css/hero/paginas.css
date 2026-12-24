@@ -22,7 +22,7 @@
 }
 .hero--js .slide__lienzo::-webkit-scrollbar { display: none; }
 .hero--js .pagina { scroll-snap-align: start; scroll-snap-stop: always; }
-.hero--js .pagina + .pagina > .pagina__hoja { border-top: var(--trazo) solid var(--carbon); }
+.hero--js .pagina + .pagina > .pagina__hoja { border-top: var(--trazo) solid var(--linea); }
 .hero--js .cierre .pie { padding-bottom: var(--espacio-controles); }
 
 @supports (animation-timeline: view()) {

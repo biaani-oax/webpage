@@ -70,6 +70,16 @@ CREATE TABLE IF NOT EXISTS bitacora (
 );
 CREATE INDEX IF NOT EXISTS idx_bitacora_cuando ON bitacora (cuando DESC);
 
+-- Asistente flotante: cuántas veces apareció o lo tocaron, por día. Son sumas: no guarda quién fue.
+CREATE TABLE IF NOT EXISTS asistente_conteo (
+    dia     DATE NOT NULL DEFAULT CURRENT_DATE,
+    tipo    TEXT NOT NULL,              -- aparece, clic, accion
+    seccion TEXT NOT NULL,
+    accion  TEXT NOT NULL DEFAULT '',   -- texto del botón (solo si tipo = accion)
+    n       BIGINT NOT NULL DEFAULT 1,
+    PRIMARY KEY (dia, tipo, seccion, accion)
+);
+
 -- Herramientas iniciales (solo si no existen; después se editan en el panel)
 INSERT INTO herramientas (clave, nombre, descripcion, icono, para, orden) VALUES
   ('moodle',       'Moodle',            'Tus cursos, guías, actividades y exámenes.',               'birrete', 'todos',    10),

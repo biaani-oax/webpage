@@ -3,7 +3,7 @@
 .fx-todo { inset: 0; }
 
 /* laser: haz vertical con cabezal */
-.fx-laser::before { content: ""; position: absolute; inset: 0 auto 0 -3px; width: 6px; background: var(--hueso); box-shadow: 0 0 0 4px var(--naranja), 0 0 36px 14px rgb(241 106 58 / .55); }
+.fx-laser::before { content: ""; position: absolute; inset: 0 auto 0 -3px; width: 6px; background: var(--hueso); box-shadow: 0 0 0 4px var(--naranja), 0 0 36px 14px color-mix(in srgb, var(--naranja) 55%, transparent); }
 .fx-laser::after { content: ""; position: absolute; top: 0; left: -2.4rem; width: 4.8rem; height: 2.6rem; background: var(--azul); border: var(--trazo) solid var(--carbon); border-top: 0; border-radius: 0 0 14px 14px; }
 
 /* capas: puente y boquilla de impresora 3D */
@@ -16,7 +16,7 @@
 .fx-panel { inset: 0 -25%; border-inline: var(--trazo) solid var(--carbon); }
 
 /* papel picado: tira que cuelga del borde */
-.fx-picado::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; margin-top: -3px; background: url("../../img/papel-picado-guia.svg") center top / 480px 120px repeat-x; }
+.fx-picado::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; margin-top: -3px; background: url("../../img/iris/papel-picado-guia-iris.svg") center top / 480px 120px repeat-x; }
 
 /* rompecabezas: el botón de cada pieza es un círculo que se mete en la vecina */
 .fx-mesa { inset: 0; display: grid; }
@@ -32,7 +32,7 @@
 
 /* código: columnas de terminal */
 .fx-columnas { inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.fx-columna { margin-inline: -1px; background: var(--carbon); color: #C7F000; overflow: hidden; white-space: pre; text-align: center; font: 700 clamp(1rem, 2vw, 1.6rem)/1.7 var(--fuente-datos); }
+.fx-columna { margin-inline: -1px; background: var(--carbon); color: var(--salvia-noche); overflow: hidden; white-space: pre; text-align: center; font: 400 clamp(1rem, 2vw, 1.6rem)/1.7 var(--fuente-datos); }
 
 /* luz y conector */
 .fx-luz { left: 50%; top: 42%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; border-radius: 50%; }
