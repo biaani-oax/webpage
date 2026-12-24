@@ -1,0 +1,13 @@
+name: Estilos
+on:
+  pull_request:
+  push:
+    branches: [claude/project-thread-coq5ml, main]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 sync/estilos.py revisar

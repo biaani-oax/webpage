@@ -1,6 +1,8 @@
 /* Robotsito: una pose por estado. Solo se animan transform y opacity, para que no trabe la página.
    Colores del kit de marca; la pantalla de la cara usa los del modo oscuro. */
-.basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: var(--naranja); }
+.basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: var(--naranja); --rb-furia: var(--verde); }
+/* El verde de la marca, encendido. Sale del token: si cambia la paleta, cambia su enojo */
+@supports (color: oklch(from red l c h)) { .basist { --rb-furia: oklch(from var(--verde) 74% .21 clamp(125, h, 142)); } }
 @media (max-width: 560px) { .basist { --ancho: 104px; --alto: 95px; } }
 .basist[data-seccion="academia"], .basist[data-seccion="moodle"] { --rb-cuerpo: var(--azul); }
 .basist[data-seccion="tienda"] { --rb-cuerpo: var(--naranja-tinte); }
@@ -74,6 +76,31 @@
 [data-estado="error"] .rb__triste { opacity: 1; }
 [data-estado="error"] .rb__cabeza { animation: rb-niega .3s ease-in-out 3; }
 
+/* molesto: entrecierra los ojos y niega con la cabeza */
+[data-estado="molesto"] .rb__parpado { transform: translateY(5px); }
+:is([data-estado="molesto"], [data-estado="furioso"], [data-estado="apenado"]) .rb__boca { opacity: 0; }
+:is([data-estado="molesto"], [data-estado="furioso"], [data-estado="apenado"]) .rb__triste { opacity: 1; }
+[data-estado="molesto"] .rb__cabeza { animation: rb-niega .3s ease-in-out 3; }
+
+/* furioso: todo verde, crece, sube el puño y corre inclinado hacia donde va (--inclina la pone el motor) */
+.rb__casco, .rb__torso, .rb__oreja, .rb__luz, .rb__brazo circle { transition: fill .35s; }
+.rb__todo { transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+[data-estado="furioso"] :is(.rb__casco, .rb__torso, .rb__oreja, .rb__luz, .rb__brazo circle, .rb__halo) { fill: var(--rb-furia); }
+[data-estado="furioso"] .rb__todo { transform: rotate(var(--inclina, 0deg)) scale(1.22); }
+[data-estado="furioso"] .rb__parpado { transform: translateY(4px); }
+[data-estado="furioso"] .rb__cabeza { animation: rb-niega .16s linear infinite; }
+[data-estado="furioso"] .rb__halo { animation: rb-late .3s ease-in-out infinite; }
+[data-estado="furioso"] .rb__brazo--cadera { opacity: 0; }
+[data-estado="furioso"] .rb__brazo--arriba { opacity: 1; animation: rb-saluda .18s ease-in-out infinite alternate; }
+[data-estado="furioso"] .rb__piernas rect { animation: rb-corre .22s ease-in-out infinite alternate; }
+[data-estado="furioso"] .rb__piernas rect + rect { animation-direction: alternate-reverse; }
+
+/* apenado: ya se calmó y le da pena */
+[data-estado="apenado"] .rb__parpado--i { transform: scaleX(-1); transform-origin: 46px 40px; }
+[data-estado="apenado"] .rb__parpado--d { transform: scaleX(-1); transform-origin: 74px 40px; }
+[data-estado="apenado"] .rb__cabeza { transform: translateY(3px) rotate(5deg); }
+
+@keyframes rb-corre { from { transform: translateY(1px); } to { transform: translateY(-5px); } }
 @keyframes rb-respira { 50% { transform: translateY(1.8px); } }
 @keyframes rb-parpadea { 0%, 94%, 100% { transform: none; } 97% { transform: translateY(19px); } }
 @keyframes rb-saluda { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }

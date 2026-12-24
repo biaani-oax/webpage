@@ -48,6 +48,13 @@ TIPOS = {
     "entrar": ("Ingresar / Registrarse", "Se deja vacío: abre la entrada de la plataforma."),
     "enlace": ("Abrir un enlace", "Dirección completa, con https://"),
 }
+# Carácter: lo que dice si le pican muchas veces seguidas. clave: etiqueta del panel. Una frase por renglón.
+MOMENTOS = {
+    "molesto": "Cuando le pican varias veces (aviso)",
+    "furioso": "Cuando se enoja, justo antes de perseguir el ratón",
+    "calmado": "Cuando se calma y regresa a su lugar",
+}
+MAX_FRASES, MAX_EXCLAMACION = 10, 120
 EVENTOS = ("aparece", "clic", "accion")
 
 
@@ -59,6 +66,13 @@ POR_DEFECTO = {
     "activo": True,               # se apaga en el panel
     "nombre": "Asistente de Biaani",
     "vestido": VESTIDO_BASE,
+    "caracter": {
+        "activo": True,
+        "molesto": ["Oye, me haces cosquillas…", "¡Ey! Con uno basta, sí te oí.", "Cuidado, que tengo carácter…"],
+        "furioso": ["¡YA ESTUVO! ¡Ahora voy por tu ratón!", "¡Robotsito FURIOSO!", "¡Grrr! ¡Dame ese ratón!"],
+        "calmado": ["Uf… perdón, ya me calmé. ¿En qué te ayudo?", "Conté hasta diez. ¿Amigos otra vez?",
+                    "Ya pasó. Fue un cortocircuito."],
+    },
     "secciones": {
         "general": {"texto": "¡Hola! ¿Te ayudo a encontrar algo?", "acciones": [
             _a("Tengo una pregunta", "chat"), _a("Agendar clase muestra", "agenda")]},
@@ -89,7 +103,7 @@ def vestidos() -> list[str]:
 async def guion() -> dict:
     """El guion guardado, completado con lo que falte (por ejemplo, una sección recién agregada)."""
     g = await db.ajuste("asistente") or {}
-    return {**POR_DEFECTO, **g, "secciones": {
+    return {**POR_DEFECTO, **g, "caracter": {**POR_DEFECTO["caracter"], **(g.get("caracter") or {})}, "secciones": {
         c: (g.get("secciones") or {}).get(c) or POR_DEFECTO["secciones"].get(c) or {"texto": "", "acciones": []}
         for c in SECCIONES}}
 
@@ -107,7 +121,16 @@ def leer_formulario(form) -> dict:
         secciones[c] = {"texto": _linea(form.get(f"{c}_texto"), MAX_FRASE),
                         "acciones": [a for a in acciones if a["texto"]]}      # sin texto = botón vacío
     return {"activo": form.get("activo") == "1", "nombre": _linea(form.get("nombre"), MAX_NOMBRE),
-            "vestido": str(form.get("vestido") or ""), "secciones": secciones}
+            "vestido": str(form.get("vestido") or ""), "caracter": _leer_caracter(form), "secciones": secciones}
+
+
+def _leer_caracter(form) -> dict:
+    """Un momento sin frases vuelve a las de fábrica."""
+    c = {"activo": form.get("caracter_activo") == "1"}
+    for m in MOMENTOS:
+        frases = [_linea(r, MAX_EXCLAMACION) for r in str(form.get(f"caracter_{m}") or "").splitlines()]
+        c[m] = [f for f in frases if f][:MAX_FRASES] or POR_DEFECTO["caracter"][m]
+    return c
 
 
 def validar(g: dict) -> None:
@@ -136,6 +159,7 @@ def publico(g: dict) -> dict:
     nombre = g["vestido"] if g["vestido"] in vestidos() else VESTIDO_BASE    # por si borraron la carpeta
     return {"activo": True, "version": VERSION, "nombre": g["nombre"],
             "vestido": {"nombre": nombre, "ruta": f"asistente/vestidos/{nombre}/"},
+            "caracter": {m: g["caracter"][m] for m in MOMENTOS} if g["caracter"]["activo"] else None,
             "secciones": g["secciones"]}
 
 

@@ -44,7 +44,7 @@ Solo lo ven los aparatos de tu red Tailscale; no queda público en internet.
    ```
 
 ## Reglas
-- Colores: usa las variables de `tokens.css`; si cambian en el kit, vuelve a copiar el archivo.
+- Colores: usa las variables de `tokens.css`. Se genera con `python3 sync/estilos.py traer`; no lo edites (ver `sync/estilos.md`).
 - Precios, horarios y contacto salen de `biaani-oax/biaani` → `base-conocimiento/01_info_general.md`. No inventes datos.
 - Si falta un dato, no lo inventes: deja `[ PENDIENTE: … ]` o quita el enlace.
 - La dirección de la plataforma va en `config.js` (fuera del repo): `./configurar.sh https://servidor.tu-tailnet.ts.net:8443`. Ver `docs/arquitectura.md`.

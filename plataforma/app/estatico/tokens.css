@@ -1,3 +1,5 @@
+/* GENERADO por sync/estilos.py: no lo edites aquí.
+   Fuente: biaani-oax/biaani → kit-marca/marca/tokens.css, más webpage/sync/web.css */
 /* BIAANI · tokens de marca v1 (2026-11-27)
    Sirven igual para SVG (<style>) y para HyperFrames (HTML).
    Modo claro = impresos, flyers, guías, posts de feed.
@@ -50,4 +52,16 @@
   --superficie: #2C2C29;
   --texto:      var(--hueso);
   --contorno:   var(--hueso);
+}
+
+/* ---------- tonos de la web (webpage/sync/web.css) ----------
+   Derivados de la paleta: si cambia el kit, estos cambian solos.
+   ¿Otro tono? color-mix(in srgb, var(--carbon) 20%, transparent), nunca un hex nuevo. */
+:root {
+  --papel: #FFFFFF;                                              /* tarjetas, campos y globos: la --superficie del kit, sin transparencia */
+  --linea: color-mix(in srgb, var(--carbon) 8%, transparent);    /* separadores finos */
+  --velo:  color-mix(in srgb, var(--carbon) 14%, transparent);   /* fondos apagados */
+}
+[data-modo="oscuro"] {
+  --papel: var(--superficie);
 }

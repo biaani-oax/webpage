@@ -7,6 +7,7 @@ Página de Biaani (Academia STEAM y Maker Space en Oaxaca), servida desde el ser
 | `sitio/` | Página de inicio pública, HTML y CSS sin build |
 | `plataforma/` | Parte con cuenta: entrar con Google, panel de admin (usuarios, herramientas, chats, ajustes del bot), perfil de alumno y chat flotante (Python) |
 | `agenda/` | Agenda de clases muestra: [Easy!Appointments](agenda/README.md) en Docker (libre, horarios con cupo que se llenan solos) |
+| `sync/` | Coordinación: dueños, estilos compartidos, fase 2 (bot + WhatsApp Business) y unión con Moodle |
 | `docs/` | Guías: [accesos y puertos](docs/accesos.md), Moodle con Google, desarrollo en el servidor |
 
 ## 👀 Cómo ver la página
@@ -30,4 +31,5 @@ Solo la página de inicio, sin Python: `cd sitio && python3 -m http.server 8000`
 ## Reglas
 
 - El repo es **público**: secretos, correos de admin, URLs de base de datos e IPs van solo en `.env` del servidor (ignorado por git). Usa `.env.example` como plantilla.
-- Colores y fuentes salen del kit de marca (`biaani-oax/biaani` → `kit-marca/marca/tokens.css`).
+- Colores y fuentes salen del kit de marca (`biaani-oax/biaani` → `kit-marca/marca/tokens.css`); `tokens.css` se genera, no se edita ([cómo](sync/estilos.md)).
+- ¿Otra sesión o persona va a cambiar algo? Primero [sync/](sync/README.md): quién mueve qué, fase 2 y PRs abiertos.
