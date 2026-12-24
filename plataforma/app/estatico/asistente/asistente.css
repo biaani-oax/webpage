@@ -11,10 +11,10 @@
 .basist :is(button, a):focus-visible { outline: 3px solid var(--a-azul); outline-offset: 3px; }
 
 .basist__globo { position: relative; width: min(300px, calc(100vw - 32px)); padding: .8rem 2.4rem .9rem 1rem;
-  background: #fff; border: 3px solid var(--a-carbon); border-radius: 20px; box-shadow: 4px 4px 0 var(--a-carbon);
+  background: var(--papel); border: 3px solid var(--a-carbon); border-radius: 20px; box-shadow: 4px 4px 0 var(--a-carbon);
   animation: basist-entra .22s ease-out; }
 .basist__globo::after { content: ""; position: absolute; right: calc(var(--ancho) / 2 - 9px); bottom: -11px; width: 16px; height: 16px;
-  background: #fff; border: solid var(--a-carbon); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  background: var(--papel); border: solid var(--a-carbon); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .basist__globo[hidden], .basist__acciones[hidden] { display: none; }
 .basist__frase { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .basist__acciones { display: grid; gap: .45rem; margin: .7rem -1.4rem 0 0; }
