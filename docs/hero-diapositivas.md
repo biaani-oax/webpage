@@ -30,18 +30,20 @@ Dentro del tema, copia un bloque así. Los puntos de la derecha se arman solos c
 </section>
 ```
 
-## Elegir transiciones entre temas
+## Transiciones entre temas
 
-Abre la página con `?probar` al final (`http://localhost:8000/?probar`). Arriba sale un panel con 3 opciones por paso; las visitas normales no lo cargan.
+Elegidas por Biaani (24 de diciembre de 2026):
 
-| Paso | A | B | C |
-|---|---|---|---|
-| Academia → Maker | `laser` | `capas` | `paneles` |
-| Maker → Tienda | `papel-picado` | `rompecabezas` | `aparador` |
-| Tienda → Aula | `pagina` | `pantalla` | `codigo` |
-| Aula → Academia | `luz` | `conector` | `rebobinar` |
+| Paso | Transición | `data-transicion` |
+|---|---|---|
+| Academia → Maker | Impresión 3D | `capas` |
+| Maker → Tienda | Láser que quema | `quemado` |
+| Tienda → Aula | Lluvia de 1 y 0 | `binario` |
+| Aula → Academia | Rebobinar | `rebobinar` |
 
-Para fijar una: en `sitio/index.html`, cambia `data-transicion="…"` de la diapositiva de **salida**. Al regresar se reproduce la misma, al revés. Cuando estén las cuatro definitivas, borra las demás de `js/hero/transiciones.js` y `css/hero/transiciones.css`, y también `probar.js` y `probar.css`.
+Las demás **se conservan** en `js/hero/transiciones.js` como biblioteca, y cualquiera sirve en cualquier paso: `confeti` (papel picado en pedacitos), `papel-picado`, `laser`, `paneles`, `rompecabezas`, `aparador`, `pagina`, `pantalla`, `codigo`, `luz`, `conector`, `cubo`, `atravesar` y `deslizar`.
+
+Para verlas, abre la página con `?probar` al final (`http://localhost:8000/?probar`): el panel de arriba las reproduce en cada paso. Las visitas normales no lo cargan. Para fijar una, cambia `data-transicion="…"` en la diapositiva de **salida**, en `sitio/index.html`. Al regresar se reproduce la misma, al revés.
 
 ## Cambiar la portada de un tema
 
@@ -69,5 +71,5 @@ Por omisión van a `https://aula.biaanioax.com/login/index.php`. Se cambian en `
 
 ## Rendimiento y accesibilidad
 
-- Las transiciones solo animan `transform` y `opacity`, sin librerías; los elementos de efecto se crean al empezar y se borran al terminar.
+- Las transiciones animan `transform` y `opacity`, sin librerías; `quemado`, `confeti` y `binario` también recortan la página nueva con `clip-path`; los elementos de efecto se crean al empezar y se borran al terminar.
 - Con «reducir movimiento» activado en el aparato, solo hay un fundido corto. Sin JavaScript queda una página larga normal.

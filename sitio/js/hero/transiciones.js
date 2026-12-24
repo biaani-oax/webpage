@@ -180,7 +180,7 @@ window.BIAANI_TRANSICIONES = (function () {
     confeti: {
       nombre: "Papel picado en pedacitos", idea: "Caen pedacitos de papel picado y, por donde pasan, aparece la tienda", ms: 2000,
       crear(ctx) {
-        const n = Math.max(9, Math.round(ctx.ancho / 46)), dura = .62;
+        const n = Math.max(9, Math.round(ctx.ancho / 46)), dura = .8;
         const inicio = Array.from({ length: n }, (_, i) =>   // las columnas vecinas caen casi juntas: la orilla ondula
           (1 - dura) * (.4 + .3 * Math.sin(i * .55 + 1) + .3 * alAzar(i * 7 + 2)));
         const cae = (i, t) => ((t - inicio[i]) / dura) * 1.24 - .12;      // de poco arriba a poco abajo de la pantalla
@@ -324,7 +324,7 @@ window.BIAANI_TRANSICIONES = (function () {
       nombre: "Atravesar", idea: "La cámara cruza un tema y llega al que está detrás", ms: 1000,
       crear(ctx) {
         ctx.encima(ctx.a);
-        ctx.anima(ctx.a, [{ transform: "scale(1)", opacity: 1 }, { opacity: 1, offset: .35 }, { transform: "scale(2.2)", opacity: 0 }], { easing: "cubic-bezier(.6,0,.5,1)" });
+        ctx.anima(ctx.a, [{ transform: "scale(1)", opacity: 1, easing: "cubic-bezier(.5,0,.9,.6)" }, { opacity: 1, offset: .32 }, { transform: "scale(2.6)", opacity: 0, offset: .6 }, { transform: "scale(2.6)", opacity: 0 }]);
         ctx.anima(ctx.b, [{ transform: "scale(.72)" }, { transform: "scale(1)" }], { easing: LLEGA });
       },
     },
