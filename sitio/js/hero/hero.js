@@ -47,7 +47,7 @@
   flecha("M9 5l7 7-7 7", "Siguiente", () => mover(1));
   flecha("M12 4v15M5 12l7 7 7-7", "Página siguiente de este tema", () => pasar(1));
   const logo = crea("a", "hero__logo es-oculto", hero, { href: "#inicio", "aria-label": "Biaani, inicio" });
-  crea("img", "", logo, { src: "img/iris/biaani-logo-claro-sin-descriptor-iris.svg", alt: "", width: 160, height: 47 });
+  crea("img", "", logo, { src: "img/iris/biaani-logo-claro-sin-descriptor-iris.svg", alt: "", width: 160, height: 47, "data-logo": "" });
   logo.addEventListener("click", (e) => { e.preventDefault(); irAPagina(slides[0].querySelector(".pagina")); });
   const niveles = crea("div", "hero__niveles", hero, { role: "group", "aria-label": "Páginas de este tema" });
   const aviso = crea("p", "hero__aviso", hero, { "aria-live": "polite" });

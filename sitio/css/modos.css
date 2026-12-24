@@ -1,0 +1,110 @@
+/* Biaani · los otros dos modos de color de la página: "violeta" (intermedio) y "aurora" (oscuro).
+   Fuente: biaani-oax/marketing → marca/propuestas/identidad-2026-12/tokens-iris-lavanda.css.
+   js/modos.js pone data-modo en <html>; sin él se ve el claro de tema-iris.css. Va después de tema-iris.css.
+   Aquí solo cambian colores: --carbon es siempre lo que se escribe y --hueso el fondo. */
+
+html[data-tema="iris"][data-modo="violeta"] {
+  color-scheme: dark;
+  --hueso:  #252B7A;         /* fondo · estilo-fijo: paleta nueva, aún no está en el kit */
+  --panel:  #2F3693;         /* tarjetas · estilo-fijo: ídem */
+  --noche:  #1D2266;         /* secciones más oscuras · estilo-fijo: ídem */
+  --linea:  #4048B0;         /* estilo-fijo: ídem */
+  --carbon: #FFFFFF;         /* texto · estilo-fijo: ídem */
+  --azul:   #B4BAFF;         /* acentos y enlaces · estilo-fijo: ídem */
+  --verde:  #9CDCC0;         /* estilo-fijo: ídem */
+  --naranja: #FF9F6B;        /* estilo-fijo: ídem */
+  --cta:    #F4F5F8;         /* botón principal: papel con texto azul · estilo-fijo: ídem */
+  --sobre-cta: #4752C4;      /* estilo-fijo: ídem */
+  --portada-tienda: var(--panel);
+  --portada-aula: #4752C4;   /* estilo-fijo: ídem */
+}
+html[data-tema="iris"][data-modo="aurora"] {
+  color-scheme: dark;
+  --hueso:  #080A18;         /* estilo-fijo: ídem */
+  --panel:  #10142A;         /* estilo-fijo: ídem */
+  --noche:  #05060F;         /* estilo-fijo: ídem */
+  --linea:  #1F2547;         /* estilo-fijo: ídem */
+  --carbon: #E3E7FF;         /* estilo-fijo: ídem */
+  --azul:   #8C95FF;         /* estilo-fijo: ídem */
+  --verde:  #9CDCC0;         /* estilo-fijo: ídem */
+  --naranja: #FF9F6B;        /* estilo-fijo: ídem */
+  --cta: var(--naranja);
+  --sobre-cta: var(--hueso);
+  --portada-tienda: var(--panel);
+  --portada-aula: color-mix(in srgb, #4752C4 45%, var(--hueso));   /* estilo-fijo: ídem */
+}
+html[data-modo] {
+  --azul-claro: var(--azul);
+  --verde-tinta: var(--verde);
+  --azul-noche: var(--azul);
+  --salvia-noche: var(--verde);
+  --verde-tinte:   color-mix(in srgb, var(--verde) 9%, var(--hueso));   /* más bajos que en el claro: si no, se ven cafés y grises */
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 7%, var(--hueso));
+}
+
+/* ---------- tarjetas y texto sobre color ---------- */
+[data-modo] :is(.sticker, .linea-tiempo, .lista-precios) { background: var(--panel); }
+[data-modo] .boton:is(:hover, :active) { color: var(--hueso); }
+[data-modo] .boton--cta, [data-modo] .s-tienda .portada .boton {
+  background: var(--cta); border-color: var(--cta); color: var(--sobre-cta);
+}
+[data-modo] .boton--cta:is(:hover, :active), [data-modo] .s-tienda .portada .boton:hover {
+  background: color-mix(in srgb, var(--cta) 85%, var(--azul)); border-color: transparent; color: var(--sobre-cta);
+}
+[data-modo] .precio--destacado { background: var(--azul); border-color: var(--azul); color: var(--hueso); }
+[data-modo] .precio--destacado ul { border-color: color-mix(in srgb, var(--hueso) 35%, transparent); }
+[data-modo] .hero__punto[aria-current] { color: var(--hueso); }
+
+/* ---------- lo que ya era oscuro en el claro: Maker, Visítanos y las transiciones ---------- */
+[data-modo] :is(.s-maker .portada, .cierre, .hero__efectos) {
+  --hueso: var(--texto-modo); --carbon: var(--noche);
+}
+html[data-modo] { --texto-modo: var(--carbon); }
+html[data-modo] :is(.hero, .slide__lienzo) { background: var(--noche); }
+html[data-modo] .pagina:not(:last-child) > .pagina__hoja::after { background: var(--noche); }
+[data-modo] .cierre .boton--cta { border-color: var(--cta); }
+
+/* ---------- portadas a todo color ---------- */
+[data-modo] .s-tienda .portada { background-color: var(--portada-tienda); }
+[data-modo] .s-moodle .portada { background-color: var(--portada-aula); }
+
+[data-modo] .s-moodle .portada .boton--cta, [data-modo] .s-moodle .portada .boton:not(.boton--cta):hover { color: #4752C4; }   /* sobre blanco · estilo-fijo: ídem */
+[data-modo] .s-academia .portada::before { background-image: url("../img/iris/patron-biaani-oscuro-iris.svg"); }
+
+/* ---------- ilustraciones: tienen trazos oscuros, así que conservan su tarjeta clara ---------- */
+[data-modo] :is(.s-tienda__estante li, .s-moodle__pantalla, .portada__ilustracion, .ilus-cuadrada, .eventos img) {
+  --hueso: #F4F5F8;          /* estilo-fijo: ídem */
+  --carbon: #111427;         /* estilo-fijo: ídem */
+  --azul: #4752C4;           /* estilo-fijo: ídem */
+  --azul-tinte: color-mix(in srgb, var(--azul) 12%, var(--hueso));
+  --verde-tinte: color-mix(in srgb, var(--verde) 40%, var(--hueso));
+  background: var(--hueso); color: var(--carbon);
+}
+[data-modo] .eventos img { padding: .35rem; border-radius: 8px; }
+
+/* ---------- selector ---------- */
+.modos__boton {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  color: var(--azul); background: var(--hueso); border: var(--trazo) solid var(--azul); border-radius: 50%;
+}
+.modos__boton svg { width: 1.3rem; height: 1.3rem; }
+.modos__menu {
+  position: absolute; top: calc(100% + .5rem); right: 0;   /* respecto a .hero__arriba, para que quepa en el teléfono */
+  width: max-content; margin: 0; padding: .4rem;
+  color: var(--carbon); background: var(--hueso); border: var(--trazo) solid var(--linea); border-radius: var(--radio);
+  box-shadow: 0 8px 28px color-mix(in srgb, black 22%, transparent);
+}
+.modos__menu label { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; padding: .2rem .9rem .2rem .6rem; border-radius: 8px; cursor: pointer; line-height: 1.2; }
+.modos__menu label:hover { background: var(--azul-tinte); }
+.modos__menu label:has(:checked) { background: var(--azul-tinte); font-weight: 500; }
+.modos__menu input { position: absolute; opacity: 0; pointer-events: none; }
+.modos__menu small { display: block; font-size: .85rem; font-weight: 400; }
+.modos__muestra { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--azul); }
+.modos__muestra--claro   { background: #F4F5F8; }   /* estilo-fijo: muestra del modo claro */
+.modos__muestra--violeta { background: #2F3693; }   /* estilo-fijo: muestra del violeta */
+.modos__muestra--aurora  { background: #080A18; }   /* estilo-fijo: muestra del oscuro */
+.modos__muestra--auto    { background: linear-gradient(90deg, #F4F5F8 33%, #2F3693 33% 66%, #080A18 66%); }   /* estilo-fijo: los tres */
+.modos :is(.modos__boton:focus-visible, label:has(:focus-visible)) { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.hero__arriba { position: absolute; top: 1rem; right: 1rem; z-index: 7; display: flex; align-items: center; gap: .6rem; }
+.hero__arriba .hero__entrar { position: static; }
