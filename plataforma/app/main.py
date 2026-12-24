@@ -6,6 +6,7 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
+import asyncpg
 from authlib.integrations.starlette_client import OAuth, OAuthError
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
@@ -17,6 +18,7 @@ from . import admin, alumno, chat_web, chats, db
 from .config import CONFIG, PREFIJO, RAIZ
 from .seguridad import (DURACION_SESION, Encabezados, FaltaSesion, LimitePeticiones,
                         es_admin, revisar_csrf, usuario_actual)
+from .asistente import router as rutas_asistente
 from .web import AQUI, pagina
 
 log = logging.getLogger("biaani.acceso")
@@ -28,15 +30,16 @@ async def vida(app: FastAPI):
     await db.conectar()
     await chats.conectar()
     log.info("chats: %s", "datos de EJEMPLO (sin DATABASE_URL)" if chats.modo_ejemplo()
-             else "conectado a la base del chatbot")
+             else "base del chatbot configurada")
     if not CONFIG.chat_web_listo:
-        log.info("chat flotante apagado (faltan DATABASE_URL o BOT_WEB_TOKEN)")
+        log.warning("chat flotante apagado (falta BOT_WEB_TOKEN)")
     yield
     await chats.cerrar()
     await db.cerrar()
 
 
 app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(rutas_asistente)
 
 # El orden importa: la última que se agrega es la primera que corre.
 app.add_middleware(
@@ -70,10 +73,25 @@ async def _sin_sesion(request: Request, exc: FaltaSesion):
 
 @app.exception_handler(StarletteHTTPException)
 async def _error(request: Request, exc: StarletteHTTPException):
-    if not request.url.path.startswith(PREFIJO) or request.url.path.startswith(f"{PREFIJO}/chat-web"):
+    if not request.url.path.startswith(PREFIJO) or request.url.path.startswith(
+            (f"{PREFIJO}/chat-web", f"{PREFIJO}/asistente")):
         return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
     return await pagina(request, "error.html", status_code=exc.status_code,
                         codigo=exc.status_code, mensaje=exc.detail)
+
+
+async def _sin_base(request: Request, exc: Exception):
+    """Postgres no contesta (casi siempre: la máquina del bot está apagada). Solo falla esa pantalla."""
+    log.warning("base de datos sin conexión en %s: %s", request.url.path, exc.__class__.__name__)
+    if request.url.path.startswith(f"{PREFIJO}/chat-web"):
+        return PlainTextResponse("No disponible.", status_code=503)
+    return await pagina(request, "error.html", status_code=503, codigo=503,
+                        mensaje="La base de datos no contesta. Si la máquina del bot está apagada, "
+                                "los chats y sus ajustes vuelven cuando la prendas.")
+
+
+for _e in (OSError, asyncpg.PostgresConnectionError, asyncpg.CannotConnectNowError, asyncpg.InterfaceError):
+    app.add_exception_handler(_e, _sin_base)
 
 
 # ---------- Entrar y salir ----------

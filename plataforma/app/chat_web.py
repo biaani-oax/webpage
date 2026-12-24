@@ -14,6 +14,7 @@ Pedidos: si la persona quiere pedir algo, el bot contesta con "continuar" (boton
 Telegram con una referencia WEB-XXXXXX). Al llegar esa referencia por WhatsApp/Telegram, el bot
 copia la conversación web a ese número (ver app/continuar.py en biaani-oax/chatbot).
 """
+import asyncio
 import logging
 import re
 import secrets
@@ -86,9 +87,13 @@ def _revisar_origen(request: Request) -> None:
 async def estado(request: Request):
     """Para que la burbuja sepa si mostrarse y cargue la conversación anterior."""
     if not CONFIG.chat_web_listo:
-        return JSONResponse({"activo": False})
+        return JSONResponse({"activo": False, "motivo": "falta BOT_WEB_TOKEN en plataforma/.env"})
     visitante, nuevo = _visitante(request)
-    historial = [] if nuevo else await chats.historial_web(visitante)
+    try:
+        historial = [] if nuevo else await asyncio.wait_for(chats.historial_web(visitante), 3)
+    except Exception as e:                    # sin historial la burbuja sigue sirviendo: que no desaparezca
+        log.warning("no pude leer la conversación anterior: %s", e.__class__.__name__)
+        historial = []
     datos = {"activo": True, "historial": historial}
     if _origen_externo(request):
         datos["visitante"] = visitante        # la página lo guarda en su localStorage
@@ -121,8 +126,9 @@ async def enviar(request: Request):
         continuar = limpiar_continuar(datos.get("continuar"))
     except Exception as e:
         log.warning("bot no respondió: %s", e.__class__.__name__)
+        # 503 y no 502: Cloudflare cambia los 502 por su propia página (sin CORS) y la burbuja diría «Sin conexión»
         return _con_cookie(JSONResponse({"respuesta": None, "error": "El asistente no está disponible ahora. "
-                                         "Escríbenos por WhatsApp y te contestamos."}, status_code=502),
+                                         "Escríbenos por WhatsApp y te contestamos."}, status_code=503),
                            visitante, nuevo)
     # respuesta None = piloto automático apagado: el mensaje quedó guardado y lo contesta una persona
     cuerpo = {"respuesta": respuesta}
@@ -132,19 +138,19 @@ async def enviar(request: Request):
 
 
 class CorsChat:
-    """CORS solo para /plataforma/chat-web y solo para SITIO_ORIGENES, sin cookies.
+    """CORS solo para /plataforma/chat-web y /plataforma/asistente, solo para SITIO_ORIGENES y sin cookies.
 
     Va como el middleware más externo para que también lleven el encabezado
-    las respuestas de error (429 del límite de mensajes, 403, 502).
+    las respuestas de error (429 del límite de mensajes, 403, 503).
     """
-    RUTA = f"{PREFIJO}/chat-web/"
+    RUTAS = (f"{PREFIJO}/chat-web/", f"{PREFIJO}/asistente/")
     PERMITIDOS = "Content-Type, X-Biaani-Chat, X-Biaani-Visitante"
 
     def __init__(self, app: ASGIApp):
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if scope["type"] != "http" or not scope["path"].startswith(self.RUTA) or not CONFIG.sitio_origenes:
+        if scope["type"] != "http" or not scope["path"].startswith(self.RUTAS) or not CONFIG.sitio_origenes:
             return await self.app(scope, receive, send)
         origen = ""
         for k, v in scope["headers"]:

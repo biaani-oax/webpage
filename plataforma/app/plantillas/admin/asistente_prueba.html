@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Banco de pruebas del asistente{% endblock %}
+{% block cabeza %}
+  <link rel="stylesheet" href="{{ P }}/estatico/chat-flotante.css">
+  <script src="{{ P }}/estatico/chat-flotante.js" defer></script>
+  <script src="{{ P }}/estatico/asistente/asistente.js" data-config="{{ datos|tojson|forceescape }}" defer></script>
+  <script src="{{ P }}/estatico/asistente/prueba.js" defer></script>
+{% endblock %}
+{% block cuerpo %}
+<main class="contenedor">
+  <h1 class="titulo-pagina">Banco de pruebas del asistente</h1>
+  <p class="bajada">Es el asistente de verdad, abajo a la derecha: tócalo. Aquí aparece aunque esté apagado y sus clics no se cuentan.</p>
+
+  <section class="tarjeta-panel">
+    <h2>Diapositiva</h2>
+    <p>Simula que la página cambió de sección.</p>
+    <div class="botones-fila">{% for c, e in secciones.items() if c != 'general' %}
+      <button class="boton boton--chico" type="button" data-prueba-seccion="{{ c }}">{{ e }}</button>{% endfor %}</div>
+  </section>
+  <section class="tarjeta-panel">
+    <h2>Estado</h2>
+    <p>Ahora: <strong id="estado-actual">cargando</strong></p>
+    <div class="botones-fila">{% for e in ['reposo', 'saludo', 'atento', 'pensando', 'hablando', 'feliz', 'dormido', 'error'] %}
+      <button class="boton boton--chico" type="button" data-prueba-estado="{{ e }}">{{ e }}</button>{% endfor %}</div>
+  </section>
+  <section class="tarjeta-panel">
+    <h2>Diseño</h2>
+    <div class="botones-fila">{% for v in vestidos %}<a class="boton boton--chico" href="?vestido={{ v }}">{{ v }}</a>{% endfor %}</div>
+  </section>
+  <section class="tarjeta-panel">
+    <h2>Eventos</h2>
+    <ol id="eventos" class="dato"></ol>
+  </section>
+</main>
+{% endblock %}

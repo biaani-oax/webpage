@@ -66,7 +66,8 @@ class Config:
 
     @property
     def chat_web_listo(self) -> bool:
-        return bool(self.chat_db_url and self.bot_token)
+        # La base del chatbot no hace falta para platicar: solo trae la conversación anterior
+        return bool(self.bot_token)
 
 
 def cargar() -> Config:

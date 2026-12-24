@@ -1,0 +1,32 @@
+/* Un color por sección y una animación por estado. Solo transform y opacity: no traban la página. */
+.vp { display: block; width: 100%; height: 100%; overflow: visible; }
+.vp__cara { fill: var(--verde); stroke: var(--carbon); stroke-width: 4; transition: fill .4s; }
+.basist[data-seccion="maker"] .vp__cara { fill: var(--naranja); }
+.basist[data-seccion="tienda"] .vp__cara { fill: var(--naranja-tinte); }
+.basist[data-seccion="moodle"] .vp__cara { fill: var(--azul); }
+.vp__ojos { fill: var(--carbon); transition: transform .1s linear; }
+.vp__ojos ellipse { transform-box: fill-box; transform-origin: center; }
+.vp__boca { fill: none; stroke: var(--carbon); stroke-width: 4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+.vp__puntos { fill: var(--carbon); opacity: 0; }
+.vp__cuerpo { transform-origin: 50px 92px; }
+
+[data-estado="reposo"] .vp__cuerpo { animation: vp-respira 3.5s ease-in-out infinite; }
+[data-estado="saludo"] .vp__cuerpo { animation: vp-saluda .65s ease-in-out 4; }
+[data-estado="atento"] .vp__cuerpo { transform: scale(1.06); }
+[data-estado="pensando"] .vp__boca { opacity: 0; }
+[data-estado="pensando"] .vp__puntos { opacity: 1; }
+[data-estado="pensando"] .vp__puntos circle { animation: vp-punto 1s ease-in-out infinite; }
+[data-estado="pensando"] .vp__puntos circle:nth-child(2) { animation-delay: .15s; }
+[data-estado="pensando"] .vp__puntos circle:nth-child(3) { animation-delay: .3s; }
+[data-estado="hablando"] .vp__boca { animation: vp-habla .28s ease-in-out infinite alternate; }
+[data-estado="feliz"] .vp__cuerpo { animation: vp-salta .45s ease-out 3; }
+[data-estado="dormido"] .vp__ojos ellipse { transform: scaleY(.15); }
+[data-estado="dormido"] .vp__cuerpo { animation: vp-respira 5s ease-in-out infinite; opacity: .8; }
+[data-estado="error"] .vp__boca { transform: scaleY(-1); }
+
+@keyframes vp-respira { 50% { transform: scale(1.02, .97); } }
+@keyframes vp-saluda { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes vp-punto { 50% { transform: translateY(-5px); } }
+@keyframes vp-habla { to { transform: scaleY(.3); } }
+@keyframes vp-salta { 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .vp * { animation: none !important; transition: none !important; } }

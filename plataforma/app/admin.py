@@ -1,4 +1,5 @@
-"""Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor), Chatbot (ajustes) y Pedidos."""
+"""Panel de administración: Inicio, Usuarios, Herramientas, Chatbot web (visor), Chatbot (ajustes),
+Asistente flotante y Pedidos."""
 import logging
 import os
 import re
@@ -8,7 +9,7 @@ import httpx2 as httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
-from . import ajustes_bot, chats, db, pedidos
+from . import ajustes_bot, asistente, chats, db, pedidos
 from .alumno import limpiar_perfil, subir_foto_de
 from .config import PREFIJO
 from .seguridad import es_admin, requiere_admin, revisar_csrf
@@ -354,6 +355,49 @@ async def guardar_refresco(request: Request, refresco: int = Form(...), csrf: st
         await db.guardar_ajuste("visor_refresco_seg", refresco, u["correo"])
         avisar(request, f"El visor se actualizará cada {refresco} s.")
     return RedirectResponse(f"{PREFIJO}/admin/chatbot#visor", status_code=303)
+
+
+# ---------- Asistente flotante (guion; ver app/asistente.py) ----------
+
+async def _pagina_asistente(request: Request, u: dict, guion: dict, error: str | None = None, status_code: int = 200):
+    conteo = await db.conteo_asistente()
+    totales = {t: sum(f["n"] for f in conteo if f["tipo"] == t) for t in asistente.EVENTOS}
+    return await pagina(request, "admin/asistente.html", status_code=status_code, usuario=u, pestana="asistente",
+                        guion=guion, secciones=asistente.SECCIONES, tipos=asistente.TIPOS,
+                        vestidos=asistente.vestidos(), max_acciones=asistente.MAX_ACCIONES, error=error,
+                        totales=totales, botones=[f for f in conteo if f["tipo"] == "accion"][:10])
+
+
+@router.get("/asistente")
+async def ver_asistente(request: Request, u: dict = Depends(requiere_admin)):
+    return await _pagina_asistente(request, u, await asistente.guion())
+
+
+@router.post("/asistente")
+async def guardar_asistente(request: Request, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    guion = asistente.leer_formulario(form)
+    try:
+        asistente.validar(guion)
+    except asistente.ErrorGuion as e:
+        return await _pagina_asistente(request, u, guion, error=str(e), status_code=422)
+    await db.guardar_ajuste("asistente", guion, u["correo"])
+    await db.anotar(u["correo"], "asistente", activo=guion["activo"], vestido=guion["vestido"])
+    avisar(request, "Guardado. " + ("El asistente ya aparece en la página." if guion["activo"]
+                                    else "El asistente está apagado: la página muestra la burbuja de chat de siempre."))
+    return RedirectResponse(f"{PREFIJO}/admin/asistente", status_code=303)
+
+
+@router.get("/asistente/prueba")
+async def probar_asistente(request: Request, vestido: str = Query("", max_length=40),
+                           u: dict = Depends(requiere_admin)):
+    """Banco de pruebas: el asistente de verdad sobre una página de mentira, aunque esté apagado."""
+    guion = await asistente.guion()
+    if vestido in asistente.vestidos():
+        guion["vestido"] = vestido
+    return await pagina(request, "admin/asistente_prueba.html", usuario=u, datos=asistente.publico(guion),
+                        secciones=asistente.SECCIONES, vestidos=asistente.vestidos())
 
 
 # ---------- Pedidos (ventana a una hoja de Google Sheets; ver app/pedidos.py) ----------

@@ -34,8 +34,11 @@ async def conectar() -> None:
         _pool = await asyncpg.create_pool(
             dsn=CONFIG.chat_db_url,
             init=_init_con,
-            min_size=1,
+            # El bot puede vivir en otra máquina: la plataforma arranca aunque esté apagada
+            # y se conecta sola cuando vuelva.
+            min_size=0,
             max_size=4,
+            timeout=4,
             command_timeout=10,
             server_settings={
                 "default_transaction_read_only": "on",

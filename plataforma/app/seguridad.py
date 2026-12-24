@@ -73,6 +73,8 @@ class LimitePeticiones(BaseHTTPMiddleware):
             grupo, limite = "acceso", self.acceso
         elif ruta == f"{PREFIJO}/chat-web/enviar":
             grupo, limite = "chat", self.chat           # cada mensaje despierta al LLM
+        elif ruta.startswith(f"{PREFIJO}/asistente/"):
+            grupo, limite = "asistente", self.general   # aparte: sus clics no gastan el límite de la plataforma
         else:
             grupo, limite = "general", self.general
         ip = request.client.host if request.client else "?"
