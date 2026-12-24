@@ -1,0 +1,319 @@
+{
+  "sitio": {
+    "titulo": "Conoce la academia",
+    "subtitulo": "Biaani es una academia STEAM y un maker space en Oaxaca. Aquí te contamos qué aprendemos, con qué lo hacemos y cómo puedes sumarte.",
+    "pista": "Toca o haz clic en un bloque para abrirlo. Con teclado: Tab y Enter; Esc para cerrar."
+  },
+  "plano": {
+    "ancho": 1200,
+    "alto": 760
+  },
+  "espacio": {
+    "x": 40,
+    "y": 40,
+    "w": 1120,
+    "h": 680
+  },
+  "bloques": [
+    {
+      "id": "steam",
+      "titulo": "¿Qué es STEAM?",
+      "resumen": "Cinco áreas que se aprenden juntas, haciendo proyectos.",
+      "tipo": "steam",
+      "dibujo": "steam",
+      "imagen": "",
+      "color": "azul",
+      "x": 72,
+      "y": 72,
+      "w": 520,
+      "h": 360,
+      "contenido": {
+        "intro": "STEAM son las iniciales en inglés de cinco áreas: Ciencia, Tecnología, Ingeniería, Arte y Matemáticas. En Biaani no se estudian por separado: se mezclan, como en la vida real. Para hacer un robot necesitas un poco de todas.",
+        "pista": "Pasa el cursor o toca cada letra para ver qué significa.",
+        "letras": [
+          {
+            "letra": "S",
+            "palabra": "Ciencia",
+            "ingles": "Science",
+            "color": "azul",
+            "significa": "Observar, hacer preguntas y probar con experimentos para entender cómo funciona el mundo.",
+            "en_biaani": "Hacemos noches de astronomía con telescopio y experimentos de física en la regularización."
+          },
+          {
+            "letra": "T",
+            "palabra": "Tecnología",
+            "ingles": "Technology",
+            "color": "verde",
+            "significa": "Usar y crear herramientas para resolver problemas: computadoras, programas e inteligencia artificial.",
+            "en_biaani": "Programamos y usamos inteligencia artificial en nuestras estaciones de trabajo para crear imágenes, historias y pequeños programas."
+          },
+          {
+            "letra": "E",
+            "palabra": "Ingeniería",
+            "ingles": "Engineering",
+            "color": "naranja",
+            "significa": "Diseñar, construir y probar algo hasta que funcione. Si falla, se mejora y se vuelve a probar.",
+            "en_biaani": "Armamos robots y circuitos en la estación de robótica, y aprendemos a volar drones."
+          },
+          {
+            "letra": "A",
+            "palabra": "Arte",
+            "ingles": "Arts",
+            "color": "azul",
+            "significa": "Creatividad, diseño y expresión: colores, formas e historias que hacen que una idea se vea y se sienta bien.",
+            "en_biaani": "Diseñamos llaveros, papel picado con láser y playeras sublimadas con nuestros propios dibujos."
+          },
+          {
+            "letra": "M",
+            "palabra": "Matemáticas",
+            "ingles": "Mathematics",
+            "color": "verde",
+            "significa": "El lenguaje de los números, las medidas y los patrones. Las otras cuatro áreas lo usan todo el tiempo.",
+            "en_biaani": "Damos regularización en matemáticas y física, y medimos y calculamos cada pieza antes de cortarla o imprimirla."
+          }
+        ],
+        "cierre": "Un sábado en Biaani junta las cinco: aprendes algo nuevo, lo diseñas y te lo llevas a casa hecho pieza."
+      }
+    },
+    {
+      "id": "maker",
+      "titulo": "Maker Space",
+      "resumen": "El taller donde las ideas se vuelven piezas reales.",
+      "tipo": "maker",
+      "dibujo": "maker",
+      "imagen": "",
+      "color": "verde",
+      "x": 616,
+      "y": 72,
+      "w": 512,
+      "h": 360,
+      "contenido": {
+        "intro": "Nuestro maker space es un taller abierto con máquinas de fabricación digital. Cada máquina es una pieza del rompecabezas: juntas nos dejan pasar de una idea a un objeto que puedes tomar con la mano.",
+        "pista": "Toca una pieza del rompecabezas para ver qué hace esa máquina.",
+        "piezas": [
+          {
+            "id": "laser",
+            "nombre": "Cortadora láser",
+            "icono": "laser",
+            "descripcion": "Corta y graba con un rayo de luz muy concentrado sobre madera, acrílico, cartón y piel.",
+            "uso": "Llaveros, letreros, rompecabezas y papel picado."
+          },
+          {
+            "id": "cnc",
+            "nombre": "Router CNC",
+            "icono": "cnc",
+            "descripcion": "Talla y corta piezas grandes de madera con una broca que gira muy rápido.",
+            "uso": "Letreros tallados, tablas grabadas y piezas para muebles."
+          },
+          {
+            "id": "impresion3d",
+            "nombre": "Impresoras 3D",
+            "icono": "impresora3d",
+            "descripcion": "Construyen objetos capa por capa con plástico derretido. Tenemos una Bambu Lab A1 y una A1 mini.",
+            "uso": "Figuras, nombres en 3D, piezas de repuesto y partes para robots."
+          },
+          {
+            "id": "cricut",
+            "nombre": "Cricut",
+            "icono": "cricut",
+            "descripcion": "Recorta formas y letras en vinil, papel y tela con una cuchilla muy fina.",
+            "uso": "Stickers, decoración para fiestas y diseños para playeras."
+          },
+          {
+            "id": "sublimacion",
+            "nombre": "Sublimación",
+            "icono": "sublimacion",
+            "descripcion": "Pasa un dibujo impreso a tazas, playeras y placas usando calor y presión.",
+            "uso": "Playeras, tazas y regalos con tu propio diseño."
+          },
+          {
+            "id": "ia",
+            "nombre": "Estaciones con IA",
+            "icono": "ia",
+            "descripcion": "Tres computadoras potentes donde usamos inteligencia artificial para diseñar, programar y crear.",
+            "uso": "Imágenes, videos, historias y programas con ayuda de la IA."
+          },
+          {
+            "id": "robotica",
+            "nombre": "Estación de robótica",
+            "icono": "robot",
+            "descripcion": "Una mesa con herramientas para armar circuitos, soldar y programar robots.",
+            "uso": "Robots, luces que reaccionan y proyectos con sensores."
+          },
+          {
+            "id": "pantalla",
+            "nombre": "Pantalla y pintarrón",
+            "icono": "pantalla",
+            "descripcion": "Donde explicamos, mostramos ejemplos y resolvemos dudas entre todos.",
+            "uso": "Clases, presentaciones de proyectos y lluvias de ideas."
+          },
+          {
+            "id": "mesas",
+            "nombre": "Mesas de ensamblaje",
+            "icono": "mesa",
+            "descripcion": "Una mesa grande y una pequeña para armar, pegar, pintar y trabajar en equipo.",
+            "uso": "Armar proyectos, dar acabados y convivir."
+          }
+        ],
+        "boton": {
+          "texto": "Tour al maker",
+          "enlace": "/plataforma/tour/maker"
+        }
+      }
+    },
+    {
+      "id": "plataforma",
+      "titulo": "Aula inteligente",
+      "resumen": "Nuestra plataforma en línea para seguir aprendiendo en casa.",
+      "tipo": "lista",
+      "dibujo": "plataforma",
+      "imagen": "",
+      "color": "azul",
+      "x": 72,
+      "y": 456,
+      "w": 336,
+      "h": 232,
+      "contenido": {
+        "intro": "El aula inteligente es nuestra plataforma de aprendizaje en línea, hecha con Moodle. Cada alumno entra con su cuenta y encuentra sus cursos, sus guías y sus avances. La seguimos mejorando cada semana.",
+        "puntos": [
+          {
+            "icono": "libro",
+            "titulo": "Lecciones a tu ritmo",
+            "texto": "Lecciones, ejercicios y proyectos que puedes repasar cuando quieras."
+          },
+          {
+            "icono": "grafica",
+            "titulo": "Guías de estudio",
+            "texto": "Guías con ilustraciones y videos cortos para matemáticas y física."
+          },
+          {
+            "icono": "chat",
+            "titulo": "Asistente con IA",
+            "texto": "Un asistente que te ayuda a resolver dudas sobre el curso."
+          },
+          {
+            "icono": "control",
+            "titulo": "Guías como videojuego",
+            "texto": "Estamos preparando guías de matemáticas que se juegan como videojuego."
+          },
+          {
+            "icono": "estrella",
+            "titulo": "Tus avances",
+            "texto": "Ves qué llevas hecho y qué sigue. -definir-: qué ven las mamás y los papás."
+          }
+        ],
+        "nota": "",
+        "boton": {
+          "texto": "Entrar al aula",
+          "enlace": "https://aula.biaanioax.com"
+        }
+      }
+    },
+    {
+      "id": "talleres",
+      "titulo": "Talleres",
+      "resumen": "Cursos cortos para aprender algo concreto en pocas sesiones.",
+      "tipo": "lista",
+      "dibujo": "talleres",
+      "imagen": "",
+      "color": "naranja",
+      "x": 432,
+      "y": 456,
+      "w": 336,
+      "h": 232,
+      "contenido": {
+        "intro": "Además de la academia de los sábados, damos talleres cortos para niñas, niños, jóvenes y adultos. Llegas sin saber nada y te vas con un proyecto terminado.",
+        "puntos": [
+          {
+            "icono": "estrella",
+            "titulo": "Taller del quinto sábado",
+            "texto": "Los meses con cinco sábados, el último hay un taller especial para los miembros."
+          },
+          {
+            "icono": "robot",
+            "titulo": "Robótica y electrónica",
+            "texto": "Armas y programas tu propio robot o circuito."
+          },
+          {
+            "icono": "impresora",
+            "titulo": "Diseño e impresión 3D",
+            "texto": "Diseñas una pieza en la computadora y la imprimes."
+          },
+          {
+            "icono": "dron",
+            "titulo": "Drones",
+            "texto": "Aprendes cómo vuela un dron y a manejarlo con seguridad."
+          },
+          {
+            "icono": "chip",
+            "titulo": "Inteligencia artificial",
+            "texto": "Usas la IA para crear, estudiar y trabajar mejor."
+          },
+          {
+            "icono": "birrete",
+            "titulo": "Cursos para docentes",
+            "texto": "Ofimática, inteligencia artificial y plataformas digitales para el salón de clases."
+          }
+        ],
+        "nota": "Fechas, costos y cupo de cada taller: pregúntanos por WhatsApp.",
+        "boton": {
+          "texto": "Pregunta por el próximo taller",
+          "enlace": "https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes%20de%20los%20talleres"
+        }
+      }
+    },
+    {
+      "id": "eventos",
+      "titulo": "Eventos especiales",
+      "resumen": "Noches de astronomía, torneos, temporadas y visitas.",
+      "tipo": "lista",
+      "dibujo": "eventos",
+      "imagen": "",
+      "color": "verde",
+      "x": 792,
+      "y": 456,
+      "w": 336,
+      "h": 232,
+      "contenido": {
+        "intro": "Durante el año abrimos las puertas a toda la comunidad con eventos para compartir en familia, con la escuela o con amigos.",
+        "puntos": [
+          {
+            "icono": "telescopio",
+            "titulo": "Noches de astronomía",
+            "texto": "Observamos el cielo en familia con telescopio."
+          },
+          {
+            "icono": "control",
+            "titulo": "Tardes de videojuegos",
+            "texto": "Torneos de videojuegos y de ajedrez."
+          },
+          {
+            "icono": "calendario",
+            "titulo": "Talleres de temporada",
+            "texto": "Navidad, Día del Amor y la Amistad y otras fechas especiales."
+          },
+          {
+            "icono": "rompecabezas",
+            "titulo": "Visitas escolares",
+            "texto": "Paquetes para que un grupo conozca el maker space y haga un proyecto."
+          },
+          {
+            "icono": "ubicacion",
+            "titulo": "Renta del espacio",
+            "texto": "Para cursos y eventos de otras personas."
+          },
+          {
+            "icono": "engrane",
+            "titulo": "Muestra de proyectos",
+            "texto": "-definir-: un día para que los alumnos presenten lo que hicieron."
+          }
+        ],
+        "nota": "Fechas, costos y cupo de cada evento: síguenos en Instagram o pregúntanos por WhatsApp.",
+        "boton": {
+          "texto": "Quiero saber del próximo evento",
+          "enlace": "https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20saber%20del%20pr%C3%B3ximo%20evento"
+        }
+      }
+    }
+  ]
+}

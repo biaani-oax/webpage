@@ -1,0 +1,55 @@
+{% extends "panel.html" %}
+{% block titulo %}Tour del maker{% endblock %}
+{% block clase_contenido %} panel__contenido--ancho{% endblock %}
+{% block cabeza %}
+  <link rel="stylesheet" href="{{ P }}/estatico/tour/tour.css">
+  <script src="{{ P }}/estatico/tour/plano.js" defer></script>
+  <script src="{{ P }}/estatico/tour/editor.js" defer></script>
+{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Tour del maker space</h1>
+  <p class="bajada">Arrastra las máquinas en el plano, jala su esquina para cambiar el tamaño y llena su ficha a la derecha.
+    Lo que guardas se ve al momento en el <a href="{{ P }}/tour/maker" target="_blank" rel="noopener">tour público</a>,
+    el que abre «Conoce el Maker Space» en la página.</p>
+  {% if not guardado %}
+    <p class="nota nota--azul">Todavía no has guardado el tour: el público ve el de ejemplo. Al presionar Guardar se queda el tuyo.</p>
+  {% endif %}
+
+  <div id="te" class="te" data-url="{{ P }}/admin/tour" data-csrf="{{ csrf }}" data-tipos='{{ opciones.TIPOS|tojson }}'>
+    <div class="te-barra">
+      <button type="button" class="boton boton--cta" data-accion="guardar">Guardar</button>
+      <button type="button" class="boton boton--chico" data-accion="deshacer"{% if not hay_previo %} disabled{% endif %}>Deshacer último guardado</button>
+      <button type="button" class="boton boton--chico" data-accion="agregar">+ Agregar máquina</button>
+      <details class="te-mas-menu">
+        <summary class="boton boton--chico">Más</summary>
+        <div class="te-menu">
+          <button type="button" data-accion="exportar">Descargar copia (JSON)</button>
+          <button type="button" data-accion="importar">Cargar copia (JSON)</button>
+          <button type="button" data-accion="ejemplo">Volver al tour de ejemplo</button>
+          <a href="{{ P }}/tour/maker" target="_blank" rel="noopener">Ver el tour público ↗</a>
+        </div>
+      </details>
+      <input type="file" id="te-importar" accept=".json,application/json" hidden>
+      <p class="te-estado" id="te-estado" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="te-cuerpo">
+      <div class="te-izq">
+        <div class="te-lienzo" id="te-lienzo" aria-label="Plano: arrastra para mover, esquina para cambiar el tamaño"></div>
+        <nav class="te-lista" id="te-lista" aria-label="Máquinas, en el orden del recorrido"></nav>
+        <details class="te-pend"{% if not pendientes %} hidden{% endif %}>
+          <summary>Por completar (<span>{{ pendientes|length }}</span>): campos que dicen -definir-</summary>
+          <ul id="te-pendientes">{% for p in pendientes %}<li>{{ p }}</li>{% endfor %}</ul>
+        </details>
+      </div>
+      <div class="te-der">
+        <div class="te-pestanas" role="tablist">
+          <button type="button" role="tab" data-pestana="maquina" aria-selected="true">Máquina</button>
+          <button type="button" role="tab" data-pestana="sitio" aria-selected="false">Datos del tour</button>
+        </div>
+        <div class="te-forma" id="te-forma"></div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="tour-datos">{{ datos|tojson }}</script>
+{% endblock %}
