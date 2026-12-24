@@ -6,6 +6,7 @@ Varias sesiones trabajan a la vez en Biaani. Esta carpeta evita que se pisen: ca
 |---|---|
 | [estilos.md](estilos.md) | Paleta y tipografías sin valores fijos |
 | [fase-2.md](fase-2.md) | Bot + WhatsApp Business: pasos y entregables |
+| [equipo-de-bots.md](equipo-de-bots.md) | Futuro: varios bots con personalidad, repartidos entre máquinas |
 | [unir.md](unir.md) | Página, plataforma y Moodle como un solo sistema |
 | [buzon/](buzon/) | Peticiones de otras sesiones al agente de webpage |
 
