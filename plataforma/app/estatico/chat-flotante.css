@@ -1,11 +1,11 @@
 /* Burbuja de chat Biaani: verde de marca (lo más cercano al verde de WhatsApp) sobre hueso */
-.bchat { --b-verde: #8AB801; --b-verde-tinte: #DDE0AC; --b-carbon: #20201E; --b-hueso: #F4EBDC;
-  position: fixed; right: 16px; bottom: 16px; z-index: 1000; font-family: "Nunito", Arial, sans-serif; }
+.bchat { --b-verde: var(--verde); --b-verde-tinte: var(--verde-tinte); --b-carbon: var(--carbon); --b-hueso: var(--hueso);
+  position: fixed; right: 16px; bottom: 16px; z-index: 1000; font-family: var(--fuente-texto); }
 .bchat__boton { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--b-carbon);
   background: var(--b-verde); color: var(--b-carbon); cursor: pointer; display: grid; place-items: center;
   box-shadow: 4px 4px 0 var(--b-carbon); transition: transform .12s; }
 .bchat__boton:hover { transform: translate(-1px, -1px); }
-.bchat__boton:focus-visible, .bchat button:focus-visible, .bchat textarea:focus-visible { outline: 3px solid #4B49E8; outline-offset: 2px; }
+.bchat__boton:focus-visible, .bchat button:focus-visible, .bchat textarea:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .bchat--abierto .bchat__boton { display: none; }
 .bchat__panel { width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100dvh - 32px));
   display: flex; flex-direction: column; background: var(--b-hueso); border: 3px solid var(--b-carbon);
@@ -29,7 +29,7 @@
 .bchat__ir--whatsapp { background: var(--b-verde); }
 .bchat__ir--telegram { background: #fff; }
 .bchat__ir:hover { transform: translate(-1px, -1px); }
-.bchat__ir:focus-visible { outline: 3px solid #4B49E8; outline-offset: 2px; }
+.bchat__ir:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .bchat__aviso { margin: 0; padding: .3rem .9rem; font-size: .72rem; opacity: .7; color: var(--b-carbon); }
 .bchat__form { display: flex; gap: .5rem; padding: .6rem; border-top: 2px solid var(--b-carbon); background: #fff; }
 .bchat__entrada { flex: 1; resize: none; font: inherit; font-size: 16px; padding: .55rem .8rem; border: 2px solid var(--b-carbon); border-radius: 18px; max-height: 120px; }

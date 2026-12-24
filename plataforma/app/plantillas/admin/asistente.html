@@ -1,0 +1,64 @@
+{% extends "panel.html" %}
+{% block titulo %}Asistente{% endblock %}
+{% block contenido %}
+  <h1 class="titulo-pagina">Asistente flotante</h1>
+  <p class="bajada">Lo que dice el asistente en cada sección de la página y los botones que ofrece. Las preguntas que le escriban las contesta el mismo bot de la pestaña Chatbot.</p>
+  <p><a class="boton boton--chico" href="{{ P }}/admin/asistente/prueba" target="_blank">Abrir banco de pruebas</a></p>
+  {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ P }}/admin/asistente" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <section class="tarjeta-panel formulario">
+      <h2>Ajustes</h2>
+      <label class="interruptor">
+        <input type="checkbox" name="activo" value="1"{% if guion.activo %} checked{% endif %}>
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span><strong>Mostrarlo en la página</strong><span class="campo__ayuda">Apagado: la página muestra la burbuja de chat de siempre.</span></span>
+      </label>
+      <div class="formulario__fila">
+        <label class="campo"><span class="campo__etiqueta">Nombre</span>
+          <input name="nombre" value="{{ guion.nombre }}" maxlength="40" required>
+          <span class="campo__ayuda">Lo leen los lectores de pantalla.</span></label>
+        <label class="campo"><span class="campo__etiqueta">Diseño</span>
+          <select name="vestido">{% for v in vestidos %}<option value="{{ v }}"{% if v == guion.vestido %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+          <span class="campo__ayuda">Carpetas de <code>estatico/asistente/vestidos/</code>. Cómo agregar el tuyo: <code>docs/asistente.md</code>.</span></label>
+      </div>
+    </section>
+
+    {% for c, etiqueta in secciones.items() %}{% set s = guion.secciones[c] %}
+    <section class="tarjeta-panel formulario">
+      <h2>{{ etiqueta }}</h2>
+      <label class="campo"><span class="campo__etiqueta">Frase</span>
+        <input name="{{ c }}_texto" value="{{ s.texto }}" maxlength="240">
+        {% if c != 'general' %}<span class="campo__ayuda">Vacía: usa la frase y los botones de General.</span>{% endif %}</label>
+      {% for i in range(max_acciones) %}{% set a = s.acciones[i] if i < s.acciones|length else {'texto': '', 'tipo': 'chat', 'valor': ''} %}
+      <div class="formulario__fila formulario__fila--3">
+        <label class="campo"><span class="campo__etiqueta">Botón {{ i + 1 }}</span>
+          <input name="{{ c }}_{{ i }}_texto" value="{{ a.texto }}" maxlength="40" placeholder="Vacío = sin botón"></label>
+        <label class="campo"><span class="campo__etiqueta">Qué hace</span>
+          <select name="{{ c }}_{{ i }}_tipo">{% for t, d in tipos.items() %}<option value="{{ t }}"{% if t == a.tipo %} selected{% endif %}>{{ d[0] }}</option>{% endfor %}</select></label>
+        <label class="campo"><span class="campo__etiqueta">Dato</span>
+          <input name="{{ c }}_{{ i }}_valor" value="{{ a.valor }}" maxlength="300"></label>
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    <section class="tarjeta-panel">
+      <h2>Qué va en «Dato»</h2>
+      <ul>{% for d in tipos.values() %}<li><strong>{{ d[0] }}:</strong> {{ d[1] }}</li>{% endfor %}</ul>
+    </section>
+    <p><button class="boton boton--cta" type="submit">Guardar</button></p>
+  </form>
+
+  <section class="tarjeta-panel">
+    <h2>Últimos 30 días</h2>
+    <p>Apareció {{ totales.aparece }} {{ 'vez' if totales.aparece == 1 else 'veces' }}, lo tocaron {{ totales.clic }} y usaron sus botones {{ totales.accion }}. Son sumas por día; no se guarda quién fue.</p>
+    {% if botones %}
+    <div class="tabla-envoltura"><table class="tabla">
+      <thead><tr><th scope="col">Botón</th><th scope="col">Sección</th><th scope="col">Clics</th></tr></thead>
+      <tbody>{% for b in botones %}<tr><td>{{ b.accion }}</td><td>{{ secciones.get(b.seccion, b.seccion) }}</td><td class="dato">{{ b.n }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </section>
+{% endblock %}
