@@ -49,6 +49,7 @@ address { font-style: normal; margin-bottom: 1em; }
 
 .contenedor { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
 
+
 .saltar { position: absolute; left: -999px; top: 0; }
 .saltar:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--hueso); padding: .5rem 1rem; border: var(--trazo) solid var(--carbon); border-radius: 12px; }
 
@@ -108,67 +109,22 @@ address { font-style: normal; margin-bottom: 1em; }
 .solo-pc { display: none; }
 .menu { display: none; }   /* en teléfono: solo logo + WhatsApp; las secciones se recorren con scroll */
 
-/* ---------- bienvenida (pantalla completa) ---------- */
-.bienvenida__entrar {   /* Ingresar / Registrarse, arriba a la derecha desde el primer vistazo */
-  position: absolute; top: 1rem; right: 1rem; z-index: 2;
-  font-weight: 800; text-decoration: none;
-  padding: .4rem .9rem; border: var(--trazo) solid var(--carbon); border-radius: 999px;
-  background: var(--hueso); box-shadow: 3px 3px 0 var(--carbon);
-}
-.bienvenida__entrar:hover { text-decoration: underline; }
-.bienvenida {
-  position: relative; isolation: isolate; overflow: hidden;
-  min-height: 100vh; min-height: 100svh;          /* svh: no salta con la barra del navegador en el teléfono */
-  display: grid; place-items: center;
-  padding: 2rem 1.25rem 5rem; text-align: center;
-}
-.bienvenida::before {   /* patrón de marca solo en las orillas */
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: url("../img/patron-biaani.svg") center / 448px auto;
-  opacity: .2;
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
-          mask-image: radial-gradient(ellipse at center, transparent 40%, #000 80%);
-}
-.bienvenida__centro { max-width: 46rem; }
-.bienvenida__logo { width: min(100%, 34rem); margin: 0 auto 2rem; }
-.bienvenida__bajada { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-inline: auto; max-width: 32rem; }
 .botones--centro { justify-content: center; }
-.bienvenida__bajar {
-  position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0;
-  display: grid; justify-items: center; gap: .15rem;
-  font: 700 .75rem var(--fuente-datos); text-transform: uppercase; letter-spacing: .08em; text-decoration: none;
-}
-.bienvenida__bajar span { font-size: 1.5rem; animation: rebote 1.8s ease-in-out infinite; }
-@keyframes rebote { 50% { translate: 0 .35rem; } }
 
 .portada__ilustracion { margin: 0; padding: 1.25rem; background: var(--hueso); }
 .nombre__grande { font-size: clamp(1.2rem, 3.5vw, 1.5rem); font-weight: 700; }
 
-/* aparecer al bajar: animación ligada al scroll, solo CSS (navegadores sin soporte la muestran fija) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .revela { animation: aparece linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    @keyframes aparece { from { opacity: 0; translate: 0 2.5rem; } }
-  }
-}
-@media (prefers-reduced-motion: reduce) { .bienvenida__bajar span { animation: none; } }
-
 /* ---------- secciones ---------- */
 .seccion { padding-block: 3.5rem; }
-.seccion--tinte-azul  { background: var(--azul-tinte);  border-block: var(--trazo) solid var(--carbon); }
-.seccion--tinte-verde { background: var(--verde-tinte); border-block: var(--trazo) solid var(--carbon); }
+.seccion--tinte-azul  { background: var(--azul-tinte);  }
+.seccion--tinte-verde { background: var(--verde-tinte); }
+.seccion--tinte-naranja { background: var(--naranja-tinte); }
 .seccion--oscura { background: var(--carbon); color: var(--hueso); }
 .seccion--oscura .boton { box-shadow: 4px 5px 0 var(--hueso); border-color: var(--hueso); }
 .seccion--oscura a:not(.boton) { color: var(--hueso); }
 
 .rejilla-2, .rejilla-3 { display: grid; gap: 1.5rem; }
 .rejilla-2 { gap: 2.5rem; align-items: center; }
-
-/* tarjetas de "qué hacemos" */
-.tarjeta { display: block; padding: 1.5rem; text-decoration: none; transition: rotate .15s; }
-.tarjeta:hover { rotate: 0deg; }
-.tarjeta__ilus { height: 6.5rem; width: auto; margin-bottom: 1rem; }
-.tarjeta p { margin: 0; }
 
 /* línea de tiempo del sábado */
 .linea-tiempo { list-style: none; margin: 0; padding: 1.5rem; display: grid; gap: 1rem;
@@ -189,6 +145,18 @@ address { font-style: normal; margin-bottom: 1em; }
 
 .datos { padding-left: 1.2rem; margin: 0 0 2rem; display: grid; gap: .6rem; max-width: 48rem; }
 .datos li::marker { color: var(--azul); }
+
+.lista-precios { margin: 0; padding: .5rem 1.25rem; background: var(--superficie); border: var(--trazo) solid var(--contorno); border-radius: var(--radio); }
+.lista-precios div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .7rem; }
+.lista-precios div + div { border-top: 1px solid var(--contorno); }
+.lista-precios dd { margin: 0; font: 400 1rem var(--fuente-datos); white-space: nowrap; }
+
+/* pasos de un pedido */
+.pasos { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; gap: .9rem; counter-reset: paso; }
+.pasos li { counter-increment: paso; padding: 1rem 1.25rem; }
+.pasos li::before { content: counter(paso); display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; margin-bottom: .5rem; border-radius: 50%; background: var(--azul); color: var(--hueso); font: 400 1.2rem var(--fuente-titulos); }
+.pasos h3 { margin-bottom: .2rem; }
+.pasos p { margin: 0; }
 
 /* maker */
 .ilus-cuadrada { margin: 0; padding: 2rem; background: var(--hueso); max-width: 22rem; justify-self: center; }
@@ -226,7 +194,7 @@ address { font-style: normal; margin-bottom: 1em; }
 /* ---------- tableta ---------- */
 @media (min-width: 48rem) {
   .rejilla-2 { grid-template-columns: 1fr 1fr; }
-  .rejilla-3 { grid-template-columns: repeat(2, 1fr); }
+  .rejilla-3, .pasos { grid-template-columns: repeat(2, 1fr); }
   .menu { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; font-weight: 800; }
   .menu a { text-decoration: none; }
   .menu a:hover { text-decoration: underline; }
@@ -239,6 +207,7 @@ address { font-style: normal; margin-bottom: 1em; }
 /* ---------- PC ---------- */
 @media (min-width: 64rem) {
   .rejilla-3 { grid-template-columns: repeat(3, 1fr); }
+  .pasos { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* ---------- páginas legales (privacidad.html) ---------- */

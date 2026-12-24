@@ -1,0 +1,100 @@
+/* Hero por diapositivas: estructura y controles. El estilo de cada diapositiva va en su propio archivo. */
+.hero {
+  --alto-hero: calc(100svh - var(--alto-lab, 0px));   /* --alto-lab: solo con ?probar */
+  --espacio-controles: 5rem;                          /* lugar que cada plantilla deja abajo */
+  position: relative; isolation: isolate; overflow: hidden;
+  background: var(--carbon);
+}
+.hero__pista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; min-height: var(--alto-hero); }
+.slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; overflow: hidden; }
+/* El lienzo es el que se desplaza hacia abajo (ver paginas.css). Va aparte de .slide para que una transición pueda
+   moverlos en sentidos opuestos: así se "descubre" el tema usando solo transform. */
+.slide__lienzo { height: 100%; }
+.portada {
+  display: grid; align-items: center;
+  padding: 4.5rem 1.25rem var(--espacio-controles);
+  color: var(--texto); background-color: var(--fondo);
+}
+.portada h2 { font-size: clamp(2rem, 7.4vw, 3.9rem); line-height: 1.12; text-wrap: balance; }
+.portada p { text-wrap: pretty; }
+
+/* Con JavaScript: todas en la misma celda, solo se ve la activa. Quien se desplaza es cada tema, no el documento. */
+.hero--js { --alto-hero: calc(100dvh - var(--alto-lab, 0px)); }
+.hero--js .hero__pista { display: grid; overflow: hidden; height: var(--alto-hero); perspective: 2200px; }
+.hero--js .slide { grid-area: 1 / 1; visibility: hidden; }
+.hero--js .slide.es-activa, .hero--js .slide.en-escena { visibility: visible; }
+.hero--js .slide.en-escena, .hero--js .en-escena .slide__lienzo { will-change: transform; }
+
+.hero__entrar {
+  position: absolute; top: 1rem; right: 1rem; z-index: 6;
+  text-decoration: none; color: var(--azul);
+  padding: .4rem 1rem; border: var(--trazo) solid var(--azul); border-radius: 999px; background: var(--hueso);
+}
+.hero__entrar:hover { text-decoration: underline; }
+
+.hero__logo {   /* aparece al salir de la bienvenida, que ya trae el logo grande */
+  position: absolute; top: 1rem; left: 1rem; z-index: 6; padding: .45rem .9rem;
+  background: var(--hueso); border: var(--trazo) solid var(--linea); border-radius: 999px;
+  transition: opacity .25s, transform .25s, visibility .25s;
+}
+.hero__logo img { height: 1.45rem; width: auto; }
+.hero__logo.es-oculto { opacity: 0; transform: translateY(-150%); visibility: hidden; }
+
+/* Páginas del tema: puntos a la derecha */
+.hero__niveles { position: absolute; z-index: 6; right: 0; top: 45%; translate: 0 -50%; display: grid; }
+.hero__niveles button { appearance: none; border: 0; background: none; cursor: pointer; width: 1.25rem; height: 1.75rem; padding: 0; display: grid; place-items: center; }
+.hero__niveles button::before { content: ""; width: .6rem; height: .6rem; border-radius: 999px; background: var(--hueso); border: 1px solid var(--carbon); transition: height .25s; }
+.hero__niveles button[aria-current]::before { height: 1.4rem; background: var(--azul); box-shadow: 0 0 0 2px var(--hueso); }
+.hero__niveles button:focus-visible { outline: 3px solid var(--azul); }
+
+/* Controles: abajo a la izquierda en teléfono (la esquina derecha es del asistente), al centro en PC */
+.hero__controles {
+  position: absolute; z-index: 6; left: .75rem; bottom: .9rem;
+  display: flex; align-items: center; width: max-content;
+  background: var(--hueso); color: var(--carbon);
+  border: var(--trazo) solid var(--linea); border-radius: 999px;
+}
+.hero__controles button {
+  appearance: none; border: 0; background: none; color: inherit; cursor: pointer;
+  height: 2.75rem; min-width: 1.6rem; padding: 0; display: grid; place-items: center;
+  font: 400 1.05rem var(--fuente-titulos); border-radius: 999px;
+}
+.hero__controles button:focus-visible { outline: 3px solid var(--azul); outline-offset: -3px; }
+.hero__controles .hero__flecha { width: 2.75rem; }
+.hero__flecha svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.hero__punto::before { content: ""; width: .8rem; height: .8rem; border: 1px solid var(--carbon); border-radius: 50%; }
+.hero__punto[aria-current]::before { background: var(--azul); }
+.hero__punto span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hero__aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 48rem) {
+  .hero__niveles { right: .35rem; }
+  .hero__niveles button { width: 1.75rem; }
+  .hero { --espacio-controles: 6.5rem; }
+  .portada { padding-inline: clamp(2rem, 6vw, 6rem); }
+  .hero__controles { left: 50%; bottom: 1.5rem; translate: -50% 0; }
+  .hero__controles .hero__punto { display: block; padding: 0 .9rem; white-space: nowrap; }
+  .hero__punto::before { display: none; }
+  .hero__punto span { position: static; width: auto; height: auto; clip-path: none; }
+  .hero__punto:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .hero__punto[aria-current] { background: var(--azul); color: var(--blanco); }
+}
+
+/* Capa donde las transiciones dibujan sus efectos; solo existe mientras dura el cambio */
+.hero__efectos { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+
+/* Pantallas bajas: todo más compacto para que la diapositiva y sus controles quepan enteros */
+@media (max-width: 47.99rem) {
+  .hero { --espacio-controles: 4.6rem; }
+  .portada { padding-top: 4rem; }
+  .portada .botones { gap: .6rem; }
+  .portada .boton { min-height: 2.75rem; padding: .4rem 1.1rem; font-size: 1rem; }
+  .portada p { line-height: 1.4; }
+}
+@media (min-width: 48rem) and (max-height: 46rem) {
+  .hero { --espacio-controles: 5.25rem; }
+  .portada { padding-top: 3.5rem; }
+  .hero__controles { bottom: .9rem; }
+  .portada h1 { font-size: 3.5rem; }
+  .portada h2 { font-size: 2.9rem; }
+}

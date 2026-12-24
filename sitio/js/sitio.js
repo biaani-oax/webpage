@@ -1,4 +1,4 @@
-// Lo único dinámico de la página: a dónde apuntan la plataforma y la agenda, y la burbuja de chat.
+// A dónde apuntan la plataforma, la agenda y el aula, y la burbuja de chat (el hero vive en js/hero/).
 // La dirección sale de sitio/config.js (no está en el repo). Sin él: la misma dirección que la página.
 (function () {
   const cfg = window.BIAANI_CONFIG || {};
@@ -14,6 +14,23 @@
   const agenda = String(cfg.agenda || "").replace(/\/+$/, "");
   if (agenda) {
     document.querySelectorAll("a[data-agenda]").forEach((a) => { a.href = agenda + "/"; });
+  }
+
+  // Aula (Moodle): <a data-moodle="estudiante|invitado">. Sin config se queda la dirección del HTML.
+  const moodle = String(cfg.moodle || "").replace(/\/+$/, "");
+  const entradas = {
+    estudiante: moodle && moodle + "/login/index.php",
+    invitado: cfg.moodleInvitado || (moodle && moodle + "/login/index.php"),
+  };
+  document.querySelectorAll("a[data-moodle]").forEach((a) => {
+    if (entradas[a.dataset.moodle]) a.href = entradas[a.dataset.moodle];
+  });
+
+  // Laboratorio de transiciones del hero: solo si abres la página con ?probar
+  if (new URLSearchParams(location.search).has("probar")) {
+    const lab = document.createElement("script");
+    lab.src = "js/hero/probar.js";
+    addEventListener("load", () => document.body.append(lab));
   }
 
   // Burbuja de chat: se carga desde la plataforma; solo aparece si el chat está activo allá.

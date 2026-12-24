@@ -7,7 +7,12 @@
 //   (sirve cuando Caddy publica página y plataforma en el mismo dominio).
 // agenda: dirección de la agenda de clases muestra (Easy!Appointments, ver agenda/README.md).
 //   Vacía: «Agenda tu clase muestra» abre WhatsApp, como antes.
+// moodle: dirección del aula, sin ruta. Vacía: https://aula.biaanioax.com (la que trae el HTML).
+// moodleInvitado: dirección completa para «Entrar como invitado», cuando exista esa cuenta o curso en Moodle.
+//   Vacía: la misma pantalla de entrada del aula.
 window.BIAANI_CONFIG = {
   plataforma: "https://servidor.tu-tailnet.ts.net:8443/plataforma",
-  agenda: "https://servidor.tu-tailnet.ts.net:8444"
+  agenda: "https://servidor.tu-tailnet.ts.net:8444",
+  moodle: "https://aula.biaanioax.com",
+  moodleInvitado: ""
 };

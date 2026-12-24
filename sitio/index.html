@@ -14,196 +14,333 @@
   <meta property="og:locale" content="es_MX">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/hero/hero.css">
+  <link rel="stylesheet" href="css/hero/paginas.css">
+  <link rel="stylesheet" href="css/hero/transiciones.css">
+  <link rel="stylesheet" href="css/hero/academia.css">
+  <link rel="stylesheet" href="css/hero/maker.css">
+  <link rel="stylesheet" href="css/hero/tienda.css">
+  <link rel="stylesheet" href="css/hero/moodle.css">
   <link rel="stylesheet" href="css/tema-iris.css"> <!-- siempre al final: cambia la paleta y la letra -->
 </head>
 <body>
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- 0 · BIENVENIDA: pantalla completa -->
-  <section class="bienvenida" id="inicio" aria-label="Bienvenida">
-    <a class="bienvenida__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar / Registrarse</a>
-    <div class="bienvenida__centro">
-      <img class="bienvenida__logo" src="img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="1600" height="470">
-      <p class="etiqueta">Academia STEAM · Maker Space</p>
-      <h1>Aprender <span class="azul">haciendo.</span></h1>
-      <p class="bienvenida__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca.</p>
-      <div class="botones botones--centro">
-        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
-          <img src="img/iris/chat-iris.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
-      </div>
+  <!-- 0 · HERO POR DIAPOSITIVAS
+       Cada <article class="slide"> es un tema: hacia los lados se cambia de tema y hacia abajo se recorren
+       sus páginas (<section class="pagina">). Su portada está entre las marcas INICIO/FIN
+       y su estilo en css/hero/<nombre>.css. Para cambiar una, reemplaza esas dos cosas (guía: docs/hero-diapositivas.md).
+       data-slide      clave que usan el menú, el asistente y los eventos
+       data-transicion cómo se pasa de ESTA diapositiva a la siguiente (nombres en js/hero/transiciones.js) -->
+  <main class="hero" id="inicio" aria-label="Bienvenida a Biaani">
+    <a class="hero__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
+
+    <div class="hero__pista">
+
+      <!-- INICIO plantilla: academia -->
+      <article class="slide s-academia" data-slide="academia" data-nombre="Academia" data-transicion="capas">
+        <div class="slide__lienzo">
+          <section class="pagina" data-titulo="Bienvenida">
+            <div class="pagina__hoja portada">
+              <div class="s-academia__centro">
+                <img class="s-academia__logo" src="img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="1600" height="470">
+                <p class="etiqueta">Academia STEAM · Maker Space</p>
+                <h1>Aprender <span class="azul">haciendo.</span></h1>
+                <p class="s-academia__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca, de 8 a 18 años.</p>
+                <div class="botones botones--centro">
+                  <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">
+                    <img src="img/iris/chat-iris.svg" alt="" width="32" height="32">Escríbenos por WhatsApp</a>
+                  <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra" target="_blank" rel="noopener" data-agenda>Agenda tu clase muestra</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="nombre" data-titulo="El nombre" aria-labelledby="t-nombre">
+            <div class="pagina__hoja seccion">
+              <div class="contenedor rejilla-2">
+            <div>
+              <p class="etiqueta">Diidxazá · zapoteco del Istmo</p>
+              <h2 id="t-nombre"><span class="azul">Biaani’</span> es luz.</h2>
+              <p class="nombre__grande">Y <strong>guenda biaani’</strong> es inteligencia: esa luz que se enciende cuando por fin entiendes algo.</p>
+              <p>Por eso existe Biaani: un espacio en Oaxaca donde niñas, niños, jóvenes y adultos aprenden ciencia y tecnología creando cosas reales, con raíces oaxaqueñas en el nombre y en los proyectos.</p>
+            </div>
+            <figure class="portada__ilustracion sticker girado-d">
+              <img src="img/iris/ninos-programando-iris.svg" alt="Dos niños de espaldas programando frente a una pantalla" width="350" height="224">
+            </figure>
+          </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="academia" data-titulo="Un sábado" aria-labelledby="t-sabado">
+            <div class="pagina__hoja seccion seccion--tinte-azul">
+              <div class="contenedor rejilla-2">
+            <div>
+              <p class="etiqueta">Academia STEAM</p>
+              <h2 id="t-sabado">Así es un sábado en Biaani</h2>
+              <p>Cada membresía combina dos áreas. <strong>Regularización</strong> en matemáticas y física según tu nivel escolar, y <strong>maker y proyectos</strong>: impresión 3D, láser, Cricut, sublimación, electrónica, programación, inteligencia artificial, robótica y drones.</p>
+              <p>Cupo máximo de <strong>12 alumnos por sábado</strong>. El equipo lo opera o supervisa siempre el instructor.</p>
+            </div>
+            <ol class="linea-tiempo" aria-label="Ejemplo de membresía completa">
+              <li><span class="hora">8:00–10:00</span><span><strong>Llegada y regularización</strong> (1 h). Última entrada a las 10:00.</span></li>
+              <li><span class="hora">hasta 11:00</span><span><strong>Ejercicios</strong> mientras empieza maker.</span></li>
+              <li><span class="hora">11:00–13:00</span><span><strong>Maker y proyectos</strong> (2 h).</span></li>
+              <li><span class="hora">13:00–14:00</span><span><strong>Tiempo libre</strong> opcional: consolas, juegos de mesa, ajedrez o tarea.</span></li>
+              <li><span class="hora">14:00</span><span>Hora de <strong>recoger</strong>.</span></li>
+            </ol>
+          </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="membresias" data-titulo="Membresías" aria-labelledby="t-precios">
+            <div class="pagina__hoja seccion">
+              <div class="contenedor">
+            <p class="etiqueta">Precios mensuales en MXN</p>
+            <h2 id="t-precios">Membresías</h2>
+            <div class="rejilla-3 precios">
+              <article class="precio sticker">
+                <h3>Primaria</h3>
+                <p class="precio__monto">$1,000</p>
+                <p class="precio__nota">Membresía completa</p>
+                <ul>
+                  <li><span>Media membresía</span><span>$700</span></li>
+                  <li><span>Completa + examen a secundaria</span><span>$1,400</span></li>
+                </ul>
+              </article>
+              <article class="precio sticker precio--destacado">
+                <h3>Secundaria</h3>
+                <p class="precio__monto">$1,200</p>
+                <p class="precio__nota">Membresía completa</p>
+                <ul>
+                  <li><span>Media membresía</span><span>$800</span></li>
+                  <li><span>Completa + examen a bachillerato</span><span>$1,600</span></li>
+                </ul>
+              </article>
+              <article class="precio sticker">
+                <h3>Bachillerato</h3>
+                <p class="precio__monto">$1,600</p>
+                <p class="precio__nota">Membresía completa</p>
+                <ul>
+                  <li><span>Media membresía</span><span>$1,000</span></li>
+                  <li><span>Completa + examen a universidad</span><span>$2,000</span></li>
+                </ul>
+              </article>
+            </div>
+            <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra" target="_blank" rel="noopener" data-agenda>
+              <img src="img/iris/calendario-iris.svg" alt="" width="32" height="32">Agenda tu clase muestra</a>
+          </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="incluye" data-titulo="Qué incluye" aria-labelledby="t-incluye">
+            <div class="pagina__hoja seccion seccion--tinte-verde">
+              <div class="contenedor">
+                <h2 id="t-incluye">Qué incluye tu membresía</h2>
+            <ul class="datos">
+              <li><strong>Completa:</strong> 1 h de regularización + 2 h de maker + 1 h libre. <strong>Media:</strong> una sola área, 1.5 h + 30 min libres.</li>
+              <li><strong>Inscripción $300</strong> con kit de bienvenida: libreta personalizada, lápiz grabado con láser, goma, gafete y llavero.</li>
+              <li><strong>Clase muestra</strong> $200, $250 o $300 según el nivel. Si te inscribes, se abona a tu primera mensualidad.</li>
+              <li><strong>10% de descuento</strong> para el segundo hermano. Los meses con 5 sábados cuestan lo mismo y el quinto hay taller especial sin costo para miembros.</li>
+              <li>Regularización <strong>en línea</strong> entre semana: $560, $640 u $800 al mes.</li>
+            </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="eventos" data-titulo="Eventos y talleres" aria-labelledby="t-eventos">
+            <div class="pagina__hoja seccion">
+              <div class="contenedor">
+            <p class="etiqueta">Eventos y talleres</p>
+            <h2 id="t-eventos">Para toda la comunidad</h2>
+            <ul class="rejilla-3 eventos">
+              <li class="sticker"><img src="img/iris/papel-picado-iris.svg" alt="" width="48" height="48"><div><h3>Talleres de temporada</h3><p>Navidad, Día del Amor y la Amistad y el taller del quinto sábado.</p></div></li>
+              <li class="sticker"><img src="img/iris/telescopio-iris.svg" alt="" width="48" height="48"><div><h3>Noches de astronomía</h3><p>Observación del cielo en familia.</p></div></li>
+              <li class="sticker"><img src="img/iris/control-iris.svg" alt="" width="48" height="48"><div><h3>Tardes de videojuegos</h3><p>Torneos de videojuegos y ajedrez.</p></div></li>
+              <li class="sticker"><img src="img/iris/birrete-iris.svg" alt="" width="48" height="48"><div><h3>Cursos para docentes</h3><p>Ofimática, inteligencia artificial y plataformas digitales.</p></div></li>
+              <li class="sticker"><img src="img/iris/rompecabezas-iris.svg" alt="" width="48" height="48"><div><h3>Visitas escolares</h3><p>Paquetes para grupos de escuelas.</p></div></li>
+              <li class="sticker"><img src="img/iris/ubicacion-iris.svg" alt="" width="48" height="48"><div><h3>Renta de espacio</h3><p>Para cursos y eventos.</p></div></li>
+            </ul>
+            <p class="nota">Fechas, costos y cupo de cada evento: <a href="https://www.instagram.com/biaaniacademia/">síguenos en Instagram</a> o pregúntanos por WhatsApp.</p>
+          </div>
+            </div>
+          </section>
+
+        </div>
+      </article>
+      <!-- FIN plantilla: academia -->
+
+      <!-- INICIO plantilla: maker -->
+      <article class="slide s-maker" data-slide="maker" data-nombre="Maker Space" data-transicion="quemado">
+        <div class="slide__lienzo">
+          <section class="pagina" data-titulo="Maker Space">
+            <div class="pagina__hoja portada">
+              <div class="s-maker__fila">
+                <div class="s-maker__texto">
+                  <h2>Maker Space: tu idea, hecha pieza</h2>
+                  <p>Diseñamos, cortamos, imprimimos y armamos. Con máquinas de verdad y con quien te enseñe a usarlas.</p>
+                  <ul class="s-maker__lista">
+                    <li>Corte y grabado láser</li>
+                    <li>Impresión 3D</li>
+                    <li>Vinil y Print &amp; Cut</li>
+                    <li>Sublimación</li>
+                    <li>Electrónica y robótica</li>
+                  </ul>
+                  <div class="botones"><a class="boton boton--cta" href="#maker">Conoce el Maker Space</a></div>
+                </div>
+                <div class="s-maker__taller" aria-hidden="true">
+                  <img class="s-maker__impresora" src="img/iris/impresora-3d-oscuro-iris.svg" alt="" width="150" height="102">
+                  <img class="s-maker__laser" src="img/iris/laser-sticker-iris.svg" alt="" width="200" height="200">
+                  <img class="s-maker__dron" src="img/iris/dron-iris.svg" alt="" width="200" height="200">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="maker" data-titulo="Lo fabricamos" aria-labelledby="t-maker">
+            <div class="pagina__hoja seccion seccion--tinte-verde">
+              <div class="contenedor rejilla-2">
+            <figure class="sticker girado-i ilus-cuadrada">
+              <img src="img/iris/laser-sticker-iris.svg" alt="" width="200" height="200">
+            </figure>
+            <div>
+              <p class="etiqueta">Maker Space</p>
+              <h2 id="t-maker">Lo fabricamos para ti</h2>
+              <p>Diseñamos y fabricamos piezas personalizadas con nuestras máquinas. Cotiza, revisa cómo quedará y recoge tu pedido.</p>
+              <ul class="lista-iconos">
+                <li>Grabado y corte láser en MDF</li>
+                <li>Impresión 3D: llaveros, nombres y recuerdos</li>
+                <li>Rompecabezas de MDF personalizados</li>
+                <li>Papel picado con láser</li>
+                <li>Termos y placas de aluminio grabadas</li>
+                <li>Impresión y restauración de fotos</li>
+              </ul>
+              <p class="nota">Miembros de la academia: 20% o 10% de descuento en el catálogo.</p>
+              <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20cotizar%20un%20pedido" target="_blank" rel="noopener">Cotiza por WhatsApp</a>
+            </div>
+          </div>
+            </div>
+          </section>
+
+        </div>
+      </article>
+      <!-- FIN plantilla: maker -->
+
+      <!-- INICIO plantilla: tienda (precios: biaani-oax/biaani → base-conocimiento/03_catalogo_productos.md) -->
+      <article class="slide s-tienda" data-slide="tienda" data-nombre="Tienda" data-transicion="binario">
+        <div class="slide__lienzo">
+          <section class="pagina" data-titulo="Tienda">
+            <div class="pagina__hoja portada">
+              <div class="s-tienda__toldo" aria-hidden="true"></div>
+              <div class="s-tienda__centro">
+                <h2>Pídelo a tu medida</h2>
+                <p>Productos y servicios personalizados, hechos en nuestro taller de Oaxaca.</p>
+                <ul class="s-tienda__estante">
+                  <li><img src="img/iris/rompecabezas-iris.svg" alt="" width="64" height="64"><strong>Rompecabezas con tu foto</strong><span>desde $45</span></li>
+                  <li><img src="img/iris/laser-sticker-iris.svg" alt="" width="64" height="64"><strong>Grabado láser en MDF</strong><span>desde $35</span></li>
+                  <li><img src="img/iris/camara-iris.svg" alt="" width="64" height="64"><strong>Restauración de una foto</strong><span>$50 con impresión</span></li>
+                  <li><img src="img/iris/papel-picado-iris.svg" alt="" width="64" height="64"><strong>Papel picado láser</strong><span>desde $25 la docena</span></li>
+                </ul>
+                <div class="botones botones--centro">
+                  <a class="boton" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20hacer%20un%20pedido" target="_blank" rel="noopener">
+                    <img src="img/iris/chat-iris.svg" alt="" width="32" height="32">Haz tu pedido</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="catalogo" data-titulo="Más del catálogo" aria-labelledby="t-catalogo">
+            <div class="pagina__hoja seccion seccion--tinte-naranja">
+              <div class="contenedor rejilla-2 rejilla-2--arriba">
+              <div>
+                <h2 id="t-catalogo">Más del catálogo</h2>
+                <p>Regalos, recuerdos, papelería y piezas únicas. Con membresía completa tienes 20% de descuento; con media membresía, 10%.</p>
+                <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20cotizar%20un%20pedido" target="_blank" rel="noopener">Pide una cotización</a>
+              </div>
+              <dl class="lista-precios">
+                <div><dt>Termo grabado con láser</dt><dd>desde $200</dd></div>
+                <div><dt>Nombre 3D con moño</dt><dd>$60</dd></div>
+                <div><dt>Llavero 3D con nombre</dt><dd>$50</dd></div>
+                <div><dt>Playera sublimada</dt><dd>$150</dd></div>
+                <div><dt>Hoja de stickers</dt><dd>$15</dd></div>
+                <div><dt>Póster A3</dt><dd>$70</dd></div>
+              </dl>
+            </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="pedir" data-titulo="Cómo pedir" aria-labelledby="t-pedir">
+            <div class="pagina__hoja seccion">
+              <div class="contenedor">
+              <h2 id="t-pedir">Así se hace tu pedido</h2>
+              <ol class="pasos">
+                <li class="sticker"><h3>Cuéntanos tu idea</h3><p>Por WhatsApp: qué quieres, cuántas piezas y para cuándo.</p></li>
+                <li class="sticker"><h3>Recibe tu cotización</h3><p>Precio y tiempo de entrega por el mismo chat.</p></li>
+                <li class="sticker"><h3>Aprueba la vista previa</h3><p>Ves cómo quedará antes de fabricar. Se inicia con 50% de anticipo.</p></li>
+                <li class="sticker"><h3>Recoge o recibe</h3><p>Sin costo en el taller, o a domicilio por $50 a $80 según la zona.</p></li>
+              </ol>
+              <p class="nota">Los pedidos menores a $300 se pagan completos por adelantado.</p>
+            </div>
+            </div>
+          </section>
+
+        </div>
+      </article>
+      <!-- FIN plantilla: tienda -->
+
+      <!-- INICIO plantilla: moodle (dirección: config.js → moodle y moodleInvitado) -->
+      <article class="slide s-moodle" data-slide="moodle" data-nombre="Aula en línea" data-transicion="rebobinar">
+        <div class="slide__lienzo">
+          <section class="pagina" data-titulo="Aula en línea">
+            <div class="pagina__hoja portada">
+              <div class="s-moodle__fila">
+                <div>
+                  <h2>Tu aula sigue abierta en casa</h2>
+                  <p>Lecciones, ejercicios y proyectos en nuestra plataforma Moodle, a tu ritmo.</p>
+                  <div class="botones">
+                    <a class="boton boton--cta" href="https://aula.biaanioax.com/login/index.php" data-moodle="estudiante">
+                      <img src="img/iris/birrete-iris.svg" alt="" width="32" height="32">Entrar como estudiante</a>
+                    <a class="boton" href="https://aula.biaanioax.com/login/index.php" data-moodle="invitado">Entrar como invitado</a>
+                  </div>
+                </div>
+                <div class="s-moodle__pantalla" aria-hidden="true">
+                  <div class="s-moodle__barra"><i></i><i></i><i></i></div>
+                  <div class="s-moodle__cursos">
+                    <div><img src="img/iris/grafica-integral-iris.svg" alt="" width="206" height="104"><b>Matemáticas</b></div>
+                    <div><img src="img/iris/codigo-iris.svg" alt="" width="64" height="64"><b>Programación</b></div>
+                    <div><img src="img/iris/robot-iris.svg" alt="" width="150" height="124"><b>Robótica</b></div>
+                    <div><img src="img/iris/chip-ia-iris.svg" alt="" width="200" height="200"><b>Inteligencia artificial</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pagina" id="en-linea" data-titulo="Regularización en línea" aria-labelledby="t-linea">
+            <div class="pagina__hoja seccion seccion--tinte-azul">
+              <div class="contenedor">
+              <h2 id="t-linea">Regularización en línea</h2>
+              <p class="nombre__grande">Matemáticas y física, 1.5 horas por semana, entre semana por la tarde y en el horario que acordemos.</p>
+              <div class="rejilla-3 precios">
+                <article class="precio sticker"><h3>Primaria</h3><p class="precio__monto">$560</p><p class="precio__nota">al mes</p></article>
+                <article class="precio sticker precio--destacado"><h3>Secundaria</h3><p class="precio__monto">$640</p><p class="precio__nota">al mes</p></article>
+                <article class="precio sticker"><h3>Bachillerato</h3><p class="precio__monto">$800</p><p class="precio__nota">al mes</p></article>
+              </div>
+              <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20me%20interesa%20la%20regularizaci%C3%B3n%20en%20l%C3%ADnea" target="_blank" rel="noopener">Pregunta por un horario</a>
+            </div>
+            </div>
+          </section>
+
+        </div>
+      </article>
+      <!-- FIN plantilla: moodle -->
+
     </div>
-    <a class="bienvenida__bajar" href="#contenido">Desliza para conocernos<span aria-hidden="true">↓</span></a>
-  </section>
+    <!-- js/hero/hero.js agrega aquí las flechas, los puntos y la capa de efectos. Sin JavaScript se desliza con el dedo. -->
+  </main>
 
-  <header class="cabecera">
-    <div class="contenedor cabecera__fila">
-      <a href="#inicio" class="cabecera__logo" aria-label="Biaani, inicio">
-        <img src="img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="160" height="47">
-      </a>
-      <nav aria-label="Principal">
-        <ul class="menu">
-          <li><a href="#academia">Academia</a></li>
-          <li><a href="#maker">Maker Space</a></li>
-          <li><a href="#eventos">Eventos</a></li>
-          <li><a href="#visitanos">Visítanos</a></li>
-        </ul>
-      </nav>
-      <div class="cabecera__acciones">
-        <a class="cabecera__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
-        <a class="boton boton--cta boton--chico" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20informes" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-    </div>
-  </header>
-
-  <main id="contenido">
-
-    <!-- 1 · EL NOMBRE: empieza la historia -->
-    <section class="seccion nombre" aria-labelledby="t-nombre">
-      <div class="contenedor rejilla-2">
-        <div class="revela">
-          <p class="etiqueta">Diidxazá · zapoteco del Istmo</p>
-          <h2 id="t-nombre"><span class="azul">Biaani’</span> es luz.</h2>
-          <p class="nombre__grande">Y <strong>guenda biaani’</strong> es inteligencia: esa luz que se enciende cuando por fin entiendes algo.</p>
-          <p>Por eso existe Biaani: un espacio en Oaxaca donde niñas, niños, jóvenes y adultos aprenden ciencia y tecnología creando cosas reales, con raíces oaxaqueñas en el nombre y en los proyectos.</p>
-        </div>
-        <figure class="portada__ilustracion sticker girado-d revela">
-          <img src="img/iris/ninos-programando-iris.svg" alt="Dos niños de espaldas programando frente a una pantalla" width="350" height="224">
-        </figure>
-      </div>
-    </section>
-
-    <!-- 2 · QUÉ HACEMOS -->
-    <section class="seccion" aria-labelledby="t-que">
-      <div class="contenedor">
-        <h2 id="t-que">Un espacio, tres formas de crear</h2>
-        <div class="revela rejilla-3">
-          <a class="tarjeta sticker girado-i" href="#academia">
-            <img src="img/iris/grafica-integral-iris.svg" alt="" width="206" height="104" class="tarjeta__ilus">
-            <h3>Academia STEAM</h3>
-            <p>Membresía de los sábados: regularización y proyectos maker para niñas, niños y jóvenes de 8 a 18 años.</p>
-          </a>
-          <a class="tarjeta sticker" href="#maker">
-            <img src="img/iris/impresora-3d-ilustracion-iris.svg" alt="" width="150" height="102" class="tarjeta__ilus">
-            <h3>Maker Space</h3>
-            <p>Grabado láser, impresión 3D, rompecabezas de MDF, termos y más, hechos a tu medida.</p>
-          </a>
-          <a class="tarjeta sticker girado-d" href="#eventos">
-            <img src="img/iris/robot-iris.svg" alt="" width="150" height="124" class="tarjeta__ilus">
-            <h3>Eventos y talleres</h3>
-            <p>Talleres de temporada, noches de astronomía, tardes de videojuegos y cursos para adultos y docentes.</p>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 · ACADEMIA: ASÍ ES UN SÁBADO -->
-    <section class="seccion seccion--tinte-azul" id="academia" aria-labelledby="t-sabado">
-      <div class="contenedor rejilla-2">
-        <div>
-          <p class="etiqueta">Academia STEAM</p>
-          <h2 id="t-sabado">Así es un sábado en Biaani</h2>
-          <p>Cada membresía combina dos áreas. <strong>Regularización</strong> en matemáticas y física según tu nivel escolar, y <strong>maker y proyectos</strong>: impresión 3D, láser, Cricut, CNC, sublimación, electrónica, programación, inteligencia artificial, robótica y drones.</p>
-          <p>Cupo máximo de <strong>12 alumnos por sábado</strong>. El equipo lo opera o supervisa siempre el instructor.</p>
-        </div>
-        <ol class="revela linea-tiempo" aria-label="Ejemplo de membresía completa">
-          <li><span class="hora">8:00–10:00</span><span><strong>Llegada y regularización</strong> (1 h). Última entrada a las 10:00.</span></li>
-          <li><span class="hora">hasta 11:00</span><span><strong>Ejercicios</strong> mientras empieza maker.</span></li>
-          <li><span class="hora">11:00–13:00</span><span><strong>Maker y proyectos</strong> (2 h).</span></li>
-          <li><span class="hora">13:00–14:00</span><span><strong>Tiempo libre</strong> opcional: consolas, juegos de mesa, ajedrez o tarea.</span></li>
-          <li><span class="hora">14:00</span><span>Hora de <strong>recoger</strong>.</span></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 4 · MEMBRESÍAS -->
-    <section class="seccion" id="membresias" aria-labelledby="t-precios">
-      <div class="contenedor">
-        <p class="etiqueta">Precios mensuales en MXN</p>
-        <h2 id="t-precios">Membresías</h2>
-        <div class="revela rejilla-3 precios">
-          <article class="precio sticker">
-            <h3>Primaria</h3>
-            <p class="precio__monto">$1,000</p>
-            <p class="precio__nota">Membresía completa</p>
-            <ul>
-              <li><span>Media membresía</span><span>$700</span></li>
-              <li><span>Completa + examen a secundaria</span><span>$1,400</span></li>
-            </ul>
-          </article>
-          <article class="precio sticker precio--destacado">
-            <h3>Secundaria</h3>
-            <p class="precio__monto">$1,200</p>
-            <p class="precio__nota">Membresía completa</p>
-            <ul>
-              <li><span>Media membresía</span><span>$800</span></li>
-              <li><span>Completa + examen a bachillerato</span><span>$1,600</span></li>
-            </ul>
-          </article>
-          <article class="precio sticker">
-            <h3>Bachillerato</h3>
-            <p class="precio__monto">$1,600</p>
-            <p class="precio__nota">Membresía completa</p>
-            <ul>
-              <li><span>Media membresía</span><span>$1,000</span></li>
-              <li><span>Completa + examen a universidad</span><span>$2,000</span></li>
-            </ul>
-          </article>
-        </div>
-        <ul class="datos">
-          <li><strong>Completa:</strong> 1 h de regularización + 2 h de maker + 1 h libre. <strong>Media:</strong> una sola área, 1.5 h + 30 min libres.</li>
-          <li><strong>Inscripción $300</strong> con kit de bienvenida: libreta personalizada, lápiz grabado con láser, goma, gafete y llavero.</li>
-          <li><strong>Clase muestra</strong> $200, $250 o $300 según el nivel. Si te inscribes, se abona a tu primera mensualidad.</li>
-          <li><strong>10% de descuento</strong> para el segundo hermano. Los meses con 5 sábados cuestan lo mismo y el quinto hay taller especial sin costo para miembros.</li>
-          <li>Regularización <strong>en línea</strong> entre semana: $560, $640 u $800 al mes.</li>
-        </ul>
-        <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20agendar%20una%20clase%20muestra" target="_blank" rel="noopener" data-agenda>
-          <img src="img/iris/calendario-iris.svg" alt="" width="32" height="32">Agenda tu clase muestra</a>
-      </div>
-    </section>
-
-    <!-- 5 · MAKER SPACE -->
-    <section class="seccion seccion--tinte-verde" id="maker" aria-labelledby="t-maker">
-      <div class="contenedor rejilla-2">
-        <figure class="sticker girado-i ilus-cuadrada">
-          <img src="img/iris/laser-sticker-iris.svg" alt="" width="200" height="200">
-        </figure>
-        <div>
-          <p class="etiqueta">Maker Space</p>
-          <h2 id="t-maker">Lo fabricamos para ti</h2>
-          <p>Diseñamos y fabricamos piezas personalizadas con nuestras máquinas. Cotiza, revisa cómo quedará y recoge tu pedido.</p>
-          <ul class="lista-iconos">
-            <li>Grabado y corte láser en MDF</li>
-            <li>Impresión 3D: llaveros, nombres y recuerdos</li>
-            <li>Rompecabezas de MDF personalizados</li>
-            <li>Papel picado con láser</li>
-            <li>Termos y placas de aluminio grabadas</li>
-            <li>Impresión y restauración de fotos</li>
-          </ul>
-          <p class="nota">Miembros de la academia: 20% o 10% de descuento en el catálogo.</p>
-          <a class="boton boton--cta" href="https://wa.me/529517071757?text=Hola%20Biaani%2C%20quiero%20cotizar%20un%20pedido" target="_blank" rel="noopener">Cotiza por WhatsApp</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 · EVENTOS -->
-    <section class="seccion" id="eventos" aria-labelledby="t-eventos">
-      <div class="contenedor">
-        <p class="etiqueta">Eventos y talleres</p>
-        <h2 id="t-eventos">Para toda la comunidad</h2>
-        <ul class="revela rejilla-3 eventos">
-          <li class="sticker"><img src="img/iris/papel-picado-iris.svg" alt="" width="48" height="48"><div><h3>Talleres de temporada</h3><p>Navidad, Día del Amor y la Amistad y el taller del quinto sábado.</p></div></li>
-          <li class="sticker"><img src="img/iris/telescopio-iris.svg" alt="" width="48" height="48"><div><h3>Noches de astronomía</h3><p>Observación del cielo en familia.</p></div></li>
-          <li class="sticker"><img src="img/iris/control-iris.svg" alt="" width="48" height="48"><div><h3>Tardes de videojuegos</h3><p>Torneos de videojuegos y ajedrez.</p></div></li>
-          <li class="sticker"><img src="img/iris/birrete-iris.svg" alt="" width="48" height="48"><div><h3>Cursos para docentes</h3><p>Ofimática, inteligencia artificial y plataformas digitales.</p></div></li>
-          <li class="sticker"><img src="img/iris/rompecabezas-iris.svg" alt="" width="48" height="48"><div><h3>Visitas escolares</h3><p>Paquetes para grupos de escuelas.</p></div></li>
-          <li class="sticker"><img src="img/iris/ubicacion-iris.svg" alt="" width="48" height="48"><div><h3>Renta de espacio</h3><p>Para cursos y eventos.</p></div></li>
-        </ul>
-        <p class="nota">Fechas, costos y cupo de cada evento: <a href="https://www.instagram.com/biaaniacademia/">síguenos en Instagram</a> o pregúntanos por WhatsApp.</p>
-      </div>
-    </section>
-
-    <!-- 7 · VISÍTANOS -->
-    <section class="seccion seccion--oscura" id="visitanos" aria-labelledby="t-visita">
+  <!-- CIERRE: última página de todos los temas. hero.js la mueve al final del tema que se está viendo -->
+  <section class="pagina" id="visitanos" data-cierre data-titulo="Visítanos" aria-labelledby="t-visita">
+    <div class="pagina__hoja cierre">
+      <div class="seccion seccion--oscura">
       <div class="contenedor rejilla-2">
         <div>
           <p class="etiqueta">Visítanos</p>
@@ -235,9 +372,7 @@
           </ul>
         </div>
       </div>
-    </section>
-  </main>
-
+      </div>
   <footer class="pie">
     <div class="contenedor pie__fila">
       <img src="img/iris/biaani-isotipo-iris.svg" alt="" width="40" height="40">
@@ -245,8 +380,13 @@
       <p class="pie__legal">Efectivo, transferencia SPEI y tarjeta · <a href="privacidad.html">Aviso de privacidad</a> · © 2026 Biaani</p>
     </div>
   </footer>
+    </div>
+  </section>
+
   <!-- Dirección de la plataforma (config.js, fuera del repo) + enlaces de Ingresar y burbuja de chat -->
   <script src="config.js"></script>
   <script src="js/sitio.js" defer></script>
+  <script src="js/hero/transiciones.js" defer></script>
+  <script src="js/hero/hero.js" defer></script>
 </body>
 </html>
