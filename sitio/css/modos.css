@@ -80,6 +80,17 @@ html[data-modo] .pagina:not(:last-child) > .pagina__hoja::after { background: va
   --verde-tinte: color-mix(in srgb, var(--verde) 40%, var(--hueso));
   background: var(--hueso); color: var(--carbon);
 }
+/* El globo del robotsito y el chat vienen de la plataforma: papel blanco con texto oscuro, igual que en el claro */
+[data-modo] :is(.basist__globo, .bchat) {
+  color-scheme: light;
+  --hueso: #F4F5F8;          /* estilo-fijo: ídem */
+  --carbon: #111427;         /* estilo-fijo: ídem */
+  --azul: #4752C4;           /* estilo-fijo: ídem */
+  --verde: #5E8F78;          /* estilo-fijo: ídem */
+  --verde-tinte: color-mix(in srgb, var(--verde) 18%, var(--hueso));
+  --a-hueso: var(--hueso); --a-carbon: var(--carbon); --a-azul: var(--azul); --a-verde: var(--verde);
+  color: var(--carbon);
+}
 [data-modo] .eventos img { padding: .35rem; border-radius: 8px; }
 
 /* ---------- selector ---------- */
