@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from starlette.exceptions import HTTPException as ErrorHTTP
 
 from . import catalogo as cat
@@ -123,7 +123,14 @@ async def alta(request: Request):
 class Linea(BaseModel):
     sku: str = Field(max_length=20)
     variante: str = Field("", max_length=120)
-    cantidad: int = Field(ge=1, le=9999)
+    cantidad: int = Field(ge=0, le=9999)
+    sueltas: int = Field(0, ge=0, lt=cat.DOCENA)      # solo en lo que se vende por docena
+
+    @model_validator(mode="after")
+    def algo(self):
+        if not self.cantidad and not self.sueltas:
+            raise ValueError("cantidad vacía")
+        return self
 
 
 class Carrito(BaseModel):
@@ -132,4 +139,4 @@ class Carrito(BaseModel):
 
 @app.post(f"{P}/api/carrito")
 async def api_carrito(c: Carrito):
-    return await cat.calcular([(x.sku, x.variante, x.cantidad) for x in c.lineas])
+    return await cat.calcular([(x.sku, x.variante, x.cantidad, x.sueltas) for x in c.lineas])

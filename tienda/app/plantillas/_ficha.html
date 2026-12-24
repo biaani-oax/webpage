@@ -1,4 +1,5 @@
 {% from "_imagen.html" import imagen with context %}
+{% set docena = p.unidad == "docena" %}
 <div class="ficha">
   <div class="ficha__img tono-0">{{ imagen(p) }}</div>
   <div>
@@ -10,14 +11,16 @@
     <form class="comprar" data-comprar data-sku="{{ p.sku }}" data-nombre="{{ p.nombre }}">
       {% if variantes|length > 1 %}
       <label>Opción
-        <select name="variante">{% for v in variantes %}<option value="{{ v.nombre }}" data-min="{{ v.rangos[0].cantidad_min }}">{{ v.nombre }}</option>{% endfor %}</select>
+        <select name="variante">{% for v in variantes %}<option value="{{ v.nombre }}" data-min="{{ p.minimo_piezas * 12 if docena else v.rangos[0].cantidad_min }}">{{ v.nombre }}</option>{% endfor %}</select>
       </label>
       {% elif variantes %}<input type="hidden" name="variante" value="{{ variantes[0].nombre }}">{% endif %}
       {% if variantes %}
-      <label>Cantidad ({{ plural(p.unidad, 2) }})
+      <label>Cantidad ({{ 'pliegos' if docena else plural(p.unidad, 2) }})
         <input type="number" name="cantidad" min="1" max="9999" step="1" inputmode="numeric" required
-               value="{{ variantes[0].rangos[0].cantidad_min }}">
+               value="{{ p.minimo_piezas * 12 if docena else variantes[0].rangos[0].cantidad_min }}"
+               {%- if docena %} data-docena="12" data-minimo="{{ p.minimo_piezas * 12 }}"{% endif %}>
       </label>
+      {% if docena %}<p class="letra-chica letra-chica--pegada">Los pliegos sueltos se cobran en proporción al precio de la docena.</p>{% endif %}
       {% if personalizar %}
       <fieldset class="personalizar">
         <legend>Personalízalo <small>(puedes dejarlo para después)</small></legend>

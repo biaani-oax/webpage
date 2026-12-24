@@ -14,16 +14,20 @@
   addEventListener("keydown", () => { puntero = "teclado"; }, true);
 
   // ---------- datos del carrito ----------
+  // Lo que va por docena guarda docenas en «cantidad» y pliegos de más en «sueltas»; en pantalla se ve el total
+  const DOCENA = 12;
+  const piezas = (x) => x.sueltas === undefined ? x.cantidad : x.cantidad * DOCENA + x.sueltas;
+  const enDocenas = (n) => ({ cantidad: Math.floor(n / DOCENA), sueltas: n % DOCENA });
   const leer = () => {
     try { const c = JSON.parse(localStorage.getItem(LLAVE)); return Array.isArray(c) ? c.map((x, i) => ({ id: `viejo-${i}`, texto: "", ...x })) : []; }
     catch { return []; }
   };
-  const contar = () => { $("[data-cuenta]").textContent = leer().reduce((n, x) => n + x.cantidad, 0); };
+  const contar = () => { $("[data-cuenta]").textContent = leer().reduce((n, x) => n + piezas(x), 0); };
   const guardar = (c) => { localStorage.setItem(LLAVE, JSON.stringify(c)); contar(); };
   const calcular = async (lineas) => {
     const r = await fetch(`${BASE}/api/carrito`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lineas: lineas.map(({ sku, variante, cantidad }) => ({ sku, variante, cantidad })) }) });
+      body: JSON.stringify({ lineas: lineas.map(({ sku, variante, cantidad, sueltas }) => ({ sku, variante, cantidad, sueltas })) }) });
     if (!r.ok) throw new Error(r.status);
     return r.json();
   };
@@ -169,6 +173,33 @@
   const abrirCarrito = async () => { await cerrar(ventana, { cambiar: true }); mostrar(lateral); pintar(); };
   $("[data-abrir-carrito]").addEventListener("click", (e) => { e.preventDefault(); abrirCarrito(); });
 
+  // Botones de pieza en pieza y de docena en docena alrededor del campo de cantidad
+  const conBotones = (campo, minimo, alCambiar) => {
+    const texto = el("span", { className: "contador__texto" });
+    const boton = (paso, letrero, nombre) => {
+      const b = el("button", { type: "button", className: "paso", textContent: letrero });
+      b.setAttribute("aria-label", nombre); b.dataset.paso = paso;
+      b.addEventListener("click", () => {
+        campo.value = Math.min(9999, Math.max(minimo, (entera(campo.value) ?? minimo) + paso));
+        revisar(); alCambiar();
+      });
+      return b;
+    };
+    const uno = el("div", { className: "contador__fila" }), doce = el("div", { className: "contador__fila" });
+    const caja = el("div", { className: "contador" }, uno, doce, texto);
+    const revisar = () => {
+      const n = entera(campo.value), { cantidad: d, sueltas: s } = enDocenas(n ?? 0);
+      for (const b of caja.querySelectorAll("[data-paso]")) b.disabled = b.dataset.paso < 0 && (n ?? 0) <= minimo;
+      texto.textContent = [d && `${d} docena${d > 1 ? "s" : ""}`, s && `${s} pliego${s > 1 ? "s" : ""}`].filter(Boolean).join(" y ");
+    };
+    campo.replaceWith(caja);
+    uno.append(boton(-1, "−", "Quitar un pliego"), campo, boton(1, "+", "Agregar un pliego"));
+    doce.append(boton(-DOCENA, "− docena", "Quitar una docena"), boton(DOCENA, "+ docena", "Agregar una docena"));
+    campo.addEventListener("input", revisar);
+    revisar();
+    return { caja, revisar };
+  };
+
   // ---------- ficha de producto ----------
   let limpiar = () => {};
   const activar = (form) => {
@@ -176,11 +207,15 @@
     const total = $("[data-total]", form), listo = $("[data-listo]", form), muestra = $("[data-muestra]", form);
     const { variante, cantidad, texto, archivo } = form.elements;
     const enVentana = ventana.contains(form), caja = $("[data-caja]", ventana);
-    let turno = 0, url = null, reloj, agregado = false, guardando = false;
-    const linea = () => ({ sku: form.dataset.sku, variante: variante.value, cantidad: entera(cantidad.value) });
+    let contador, turno = 0, url = null, reloj, agregado = false, guardando = false;
+    const { docena, minimo } = cantidad.dataset;
+    const linea = () => {
+      const n = entera(cantidad.value), x = { sku: form.dataset.sku, variante: variante.value, cantidad: n };
+      return docena && n ? { ...x, ...enDocenas(n) } : x;
+    };
     const precio = async () => {
       const yo = ++turno, x = linea();
-      if (!x.cantidad) { total.textContent = "Escribe una cantidad."; return; }
+      if (!entera(cantidad.value)) { total.textContent = "Escribe una cantidad."; return; }
       try {
         const f = (await calcular([x])).lineas[0];
         if (yo !== turno) return;             // llegó tarde: ya hay otra cantidad
@@ -208,8 +243,13 @@
     if (enVentana) caja.addEventListener("pointerleave", alSalir);
     limpiar = () => { clearTimeout(reloj); caja.removeEventListener("pointerleave", alSalir); if (url) URL.revokeObjectURL(url); limpiar = () => {}; };
 
-    if (variante.tagName === "SELECT") variante.addEventListener("change", () => { cantidad.value = variante.selectedOptions[0].dataset.min; precio(); });
+    if (variante.tagName === "SELECT") variante.addEventListener("change", () => { cantidad.value = variante.selectedOptions[0].dataset.min; contador?.revisar(); precio(); });
     cantidad.addEventListener("input", precio);
+    if (docena) {
+      const rotulo = cantidad.closest("label"), id = "cantidad-pliegos";
+      contador = conBotones(cantidad, Number(minimo), () => { seguir(); precio(); });
+      cantidad.id = id; rotulo.htmlFor = id; rotulo.after(contador.caja);     // los botones, fuera del label
+    }
     archivo?.addEventListener("change", verImagen);
     form.addEventListener("input", seguir);
     form.addEventListener("submit", async (ev) => {
@@ -225,14 +265,15 @@
       const c = leer();
       // Se juntan solo los renglones idénticos; con otro nombre o con archivo van aparte
       const ya = !x.archivo && c.find((y) => y.sku === x.sku && y.variante === x.variante && y.texto === x.texto && !y.archivo);
-      if (ya) ya.cantidad = Math.min(9999, ya.cantidad + x.cantidad); else c.push(x);
+      if (ya && docena) Object.assign(ya, enDocenas(Math.min(9999, piezas({ sueltas: 0, ...ya }) + piezas(x))));
+      else if (ya) ya.cantidad = Math.min(9999, ya.cantidad + x.cantidad); else c.push(x);
       guardar(c);
       guardando = false;
       if (texto) texto.value = "";
       if (archivo) { archivo.value = ""; verImagen(); }
       const ver = el("button", { type: "button", className: "boton boton--chico", textContent: "Ver carrito" });
       ver.addEventListener("click", abrirCarrito);
-      listo.replaceChildren(icono(x.sku), el("strong", { textContent: `Agregado: ${x.cantidad} × ${form.dataset.nombre}.${nota}` }), ver);
+      listo.replaceChildren(icono(x.sku), el("strong", { textContent: `Agregado: ${piezas(x)} × ${form.dataset.nombre}.${nota}` }), ver);
       if (enVentana) listo.append(el("button", { type: "button", className: "boton boton--chico", textContent: "Seguir comprando" }));
       if (enVentana) listo.lastChild.addEventListener("click", () => cerrar(ventana));
       listo.hidden = false;
@@ -300,17 +341,21 @@
         }).catch(() => {});
       }
       if (!x.texto && !x.archivo) texto.append(el("p", { className: "dato", textContent: "Lo que falte lo vemos por WhatsApp" }));
-      if (f.unitario) texto.append(el("p", { className: "dato", textContent: `${f.unitario} c/u` }));
+      if (f.unitario) texto.append(el("p", { className: "dato", textContent: f.unitario }));
       const n = el("input", { type: "number", min: 1, max: 9999, value: f.cantidad });
+      n.inputMode = "numeric";
       n.setAttribute("aria-label", `Cantidad de ${nombre}`);
       n.addEventListener("change", () => {
         const v = entera(n.value); if (!v) { n.value = f.cantidad; return; }
-        const k = leer(), y = k.find((z) => z.id === x.id); if (y) y.cantidad = v; guardar(k); pintar();
+        const k = leer(), y = k.find((z) => z.id === x.id); if (y) Object.assign(y, f.por_docena ? enDocenas(v) : { cantidad: v }); guardar(k); pintar();
       });
       const quitar = el("button", { type: "button", className: "quitar", textContent: "Quitar" });
       quitar.setAttribute("aria-label", `Quitar ${nombre}`);
       quitar.addEventListener("click", () => { guardar(leer().filter((z) => z.id !== x.id)); if (x.archivo) archivos.borrar(x.id); pintar(); });
       const abajo = el("div", { className: "renglon__abajo" }, n, quitar);
+      if (f.por_docena) {
+        abajo.prepend(conBotones(n, 1, () => n.dispatchEvent(new Event("change"))).caja);
+      }
       if (f.error) abajo.append(el("span", { className: "mal", textContent: f.error }));
       if (f.consejo) abajo.append(el("span", { className: "bien", textContent: f.consejo }));
       return el("div", { className: "renglon" }, img, texto,

@@ -27,7 +27,7 @@ def revisar(nombre, bien, detalle=""):
 
 
 def carrito(*lineas):
-    return json.loads(pedir("/api/carrito", {"lineas": [dict(zip(("sku", "variante", "cantidad"), x)) for x in lineas]})[1])
+    return json.loads(pedir("/api/carrito", {"lineas": [dict(zip(("sku", "variante", "cantidad", "sueltas"), x)) for x in lineas]})[1])
 
 
 estado, inicio, cab = pedir("/")
@@ -58,6 +58,15 @@ revisar("renglones repetidos se suman", carrito(("3D-01", "", 1), ("3D-01", "", 
 dos = carrito(("3D-01", "", 6), ("3D-01", "", 6))
 revisar("nombres distintos: renglones aparte, precio por la suma",
         [x["importe"] for x in dos["lineas"]] == ["$150", "$150"] and dos["subtotal"] == "$300", dos)
+pap = lambda *a: carrito(("PAP-01", "17×24 cm", *a))["lineas"][0]
+revisar("papel picado: 2 docenas = $50, 25 pliegos = $52, 3 docenas = $75",
+        [pap(*a).get("importe") for a in ((2, 0), (2, 1), (3, 0))] == ["$50", "$52", "$75"], pap(2, 1))
+revisar("papel picado: menos del mínimo avisa", "Mínimo 2 docenas (24 pliegos)" in pap(1, 11).get("error", "") and "Mínimo" in pap(0, 5).get("error", ""))
+revisar("papel picado: el mínimo se junta entre medidas",
+        not any("error" in f for f in carrito(("PAP-01", "17×24 cm", 1, 0), ("PAP-01", "24×24 cm", 1, 0))["lineas"]))
+revisar("un llavero no admite sueltas", "error" in carrito(("3D-01", "", 1, 3))["lineas"][0])
+revisar("papel picado arranca en el mínimo", 'value="24"' in pedir("/producto/papel-picado-con-diseno-de-plantilla?parte=1")[1]
+        and 'value="72"' in pedir("/producto/papel-picado-con-diseno-personalizado?parte=1")[1])
 revisar("llaveros sin pedido mínimo", all(carrito((s, "", 1))["completo"] for s in ("3D-01", "3D-07")))
 otro = ("MDF-01", "10×15 cm · 12 piezas", 1)
 revisar("otros sí piden el mínimo", "$120" in (carrito(otro)["aviso"] or ""))

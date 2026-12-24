@@ -3,11 +3,13 @@
 Los precios salen siempre de la base; el navegador solo manda sku, variante y cantidad.
 """
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 import asyncpg
 
 _pool: asyncpg.Pool | None = None
+DOCENA = 12
+PIEZA_DOCENA = "pliego"      # lo único que se vende por docena es papel picado
 
 
 async def conectar(dsn: str) -> None:
@@ -87,16 +89,26 @@ def _piezas(variante: str, cantidad: int) -> int:
     return cantidad * int(m[1]) if m else cantidad
 
 
-async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
+def docenas_texto(piezas: int) -> str:
+    d, s = divmod(piezas, DOCENA)
+    partes = ([f"{d} {plural('docena', d)}"] if d else []) + ([f"{s} {plural(PIEZA_DOCENA, s)}"] if s else [])
+    return " y ".join(partes)
+
+
+async def calcular(lineas: list[tuple[str, str, int, int]]) -> dict:
     """Precio de cada renglón, avisos y subtotal.
 
     Devuelve los renglones en el mismo orden en que llegan. Los que comparten sku y opción
     (llaveros con nombres distintos) suman sus piezas para el precio por cantidad.
+    Lo que se vende por docena admite piezas sueltas, a precio proporcional redondeado al peso.
     """
-    juntas: dict[tuple[str, str], int] = {}
-    for sku, variante, cantidad in lineas:
-        juntas[(sku, variante)] = juntas.get((sku, variante), 0) + cantidad
     prods = {p["sku"]: p for p in await productos()}
+    por_docena = {s for s, p in prods.items() if p["unidad"] == "docena"}
+    # En lo que va por docena se cuentan pliegos; en lo demás, la unidad de siempre
+    contar = lambda sku, c, sueltas: c * DOCENA + sueltas if sku in por_docena else c
+    juntas: dict[tuple[str, str], int] = {}
+    for sku, variante, cantidad, sueltas in lineas:
+        juntas[(sku, variante)] = juntas.get((sku, variante), 0) + contar(sku, cantidad, sueltas)
     tabla = await precios([s for s, _ in juntas])
 
     piezas: dict[str, int] = {}
@@ -104,7 +116,8 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
         piezas[sku] = piezas.get(sku, 0) + _piezas(variante, n)
 
     salida, subtotal, personalizado, completo, aconsejados = [], Decimal(0), False, True, set()
-    for sku, variante, propia in lineas:
+    for sku, variante, cantidad, sueltas in lineas:
+        propia = contar(sku, cantidad, sueltas)
         n = juntas[(sku, variante)]        # el rango se elige con la suma; el importe es de este renglón
         p, rangos = prods.get(sku), tabla.get((sku, variante), [])
         if not p or not rangos:
@@ -112,6 +125,19 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
             completo = False
             continue
         fila = {"sku": sku, "slug": p["slug"], "nombre": p["nombre"], "variante": variante, "cantidad": propia}
+        docena = sku in por_docena
+        if sueltas and not docena:
+            salida.append(fila | {"error": "Este producto no se vende por docena."})
+            completo = False
+            continue
+        if docena:
+            fila |= {"por_docena": DOCENA, "minimo": p["minimo_piezas"] * DOCENA, "detalle": docenas_texto(propia)}
+            if piezas[sku] < p["minimo_piezas"] * DOCENA:
+                m = p["minimo_piezas"]
+                salida.append(fila | {"error": f"Mínimo {m} {plural('docena', m)} ({m * DOCENA} {plural(PIEZA_DOCENA, 2)}); puedes combinar medidas."})
+                completo = False
+                continue
+            n //= DOCENA                   # los rangos de precio están en docenas
         r = next((r for r in rangos if n >= r["cantidad_min"] and (r["cantidad_max"] is None or n <= r["cantidad_max"])), None)
         if r is None:
             mayor = next((x for x in rangos if x["cantidad_min"] > n), None)
@@ -120,16 +146,18 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
             completo = False
         else:
             importe = r["precio"] * propia
+            if docena:
+                importe = (importe / DOCENA).quantize(Decimal(1), ROUND_HALF_UP)
             subtotal += importe
             personalizado = personalizado or (p["personalizado"] and not r["sin_pedido_minimo"])
-            fila |= {"unitario": dinero(r["precio"]), "importe": dinero(importe), "desde": r["precio_desde"]}
+            fila |= {"unitario": dinero(r["precio"]) + (" por docena" if docena else " c/u"), "importe": dinero(importe), "desde": r["precio_desde"]}
             # ¿Llevar más cuesta igual o menos? (11 llaveros = $330, 12 = $300)
             mejor = next((x for x in rangos if x["cantidad_min"] > n and x["precio"] * x["cantidad_min"] <= r["precio"] * n), None)
-            if mejor and (sku, variante) not in aconsejados:
+            if mejor and not docena and (sku, variante) not in aconsejados:
                 aconsejados.add((sku, variante))
                 m = mejor["cantidad_min"]
                 fila["consejo"] = f"Por {dinero(mejor['precio'] * m)} te llevas {m}."
-            if piezas[sku] < p["minimo_piezas"]:
+            if not docena and piezas[sku] < p["minimo_piezas"]:
                 fila["error"] = f"Mínimo {p['minimo_piezas']} {plural(p['unidad'], p['minimo_piezas'])}; puedes combinar modelos."
                 completo = False
         salida.append(fila)

@@ -116,3 +116,13 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .renglon > .es-foto { padding: 0; object-fit: cover; }
 .pedido-texto { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .submenu { transition: none; } .llegaste { animation: none; } }
+
+/* Cantidad por docena: de uno en uno y de docena en docena */
+.contador { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.contador__fila { display: flex; align-items: center; gap: .4rem; }
+.contador input { width: 5.5rem; text-align: center; }
+.contador__texto { flex-basis: 100%; font: 700 .8rem/1.3 var(--fuente-datos); }
+.paso { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .8rem; font: 800 1rem/1 var(--fuente-titulos); color: inherit; background: #fff; border: 2px solid var(--carbon); border-radius: 14px; cursor: pointer; }
+.paso:hover:not(:disabled) { background: var(--verde-tinte); }
+.paso:disabled { opacity: .4; cursor: not-allowed; }
+.letra-chica--pegada { margin: -.4rem 0 0; }
