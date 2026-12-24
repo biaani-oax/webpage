@@ -56,16 +56,18 @@ img { max-width: 100%; }
 .barra__logo img { display: block; height: 35px; width: auto; }
 .barra__yo { margin-left: auto; display: flex; align-items: center; gap: .6rem; }
 .barra__yo form { margin: 0; }
-.barra__nombre { display: flex; align-items: center; gap: .45rem; font-weight: 700; text-decoration: none; min-width: 0; }
-.barra__nombre span { display: none; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra__nombre { display: flex; align-items: center; gap: .55rem; font-weight: 700; text-decoration: none; min-width: 0;
+  padding: .2rem .25rem .2rem .6rem; border: 2px solid var(--carbon); border-radius: 999px; background: #fff; }
+.barra__nombre:hover { box-shadow: 2px 2px 0 var(--carbon); }
+.barra__nombre span:not(.etiqueta-rol) { display: none; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-foto { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--carbon); }
-.etiqueta-rol { font: 700 .7rem/1 var(--fuente-datos); text-transform: uppercase; padding: .35rem .55rem; border-radius: 999px; border: 2px solid var(--carbon); }
+.etiqueta-rol { display: inline-block; font: 700 .95rem/1 var(--fuente-datos); text-transform: uppercase; letter-spacing: .04em; padding: .5rem .9rem; border-radius: 999px; border: 2px solid var(--carbon); }
 .etiqueta-rol--admin { background: var(--azul); color: var(--hueso); }
 .etiqueta-rol--alumno { background: var(--verde); }
 
 @media (min-width: 760px) {
   .barra { flex-wrap: nowrap; padding-inline: 1.5rem; }
-  .barra__nombre span { display: inline; }
+  .barra__nombre span:not(.etiqueta-rol) { display: inline; }
 }
 
 /* ---------- tarjetas ---------- */
