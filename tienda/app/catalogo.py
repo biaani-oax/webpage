@@ -137,7 +137,7 @@ async def calcular(lineas: list[tuple[str, str, int, int]]) -> dict:
                 salida.append(fila | {"error": f"Mínimo {m} {plural('docena', m)} ({m * DOCENA} {plural(PIEZA_DOCENA, 2)}); puedes combinar medidas."})
                 completo = False
                 continue
-            n //= DOCENA                   # los rangos de precio están en docenas
+            n = max(1, n // DOCENA)       # los rangos van en docenas; media de una medida paga el primero
         r = next((r for r in rangos if n >= r["cantidad_min"] and (r["cantidad_max"] is None or n <= r["cantidad_max"])), None)
         if r is None:
             mayor = next((x for x in rangos if x["cantidad_min"] > n), None)
