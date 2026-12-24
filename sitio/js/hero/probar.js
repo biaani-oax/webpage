@@ -1,15 +1,17 @@
-// Laboratorio de transiciones: compara las opciones de cada paso y copia la elección.
+// Laboratorio de transiciones: prueba cualquiera de la biblioteca en cada paso y copia la elección.
 // Se abre con ?probar al final de la dirección; las visitas nunca lo cargan.
 (function () {
   const H = window.BIAANI_HERO, T = window.BIAANI_TRANSICIONES;
   if (!H) return;
-  const OPCIONES = [
-    ["laser", "capas", "paneles"],
-    ["papel-picado", "rompecabezas", "aparador"],
-    ["pagina", "pantalla", "codigo"],
-    ["luz", "conector", "rebobinar"],
+  // Primero las pensadas para ese paso; después, todas las demás
+  const PENSADAS = [
+    ["capas", "laser", "paneles"],
+    ["quemado", "confeti", "papel-picado", "rompecabezas", "aparador"],
+    ["binario", "codigo", "pagina", "pantalla"],
+    ["rebobinar", "luz", "conector"],
   ];
-  const LETRAS = "ABC", LLAVE = "biaani-transiciones";
+  const OPCIONES = PENSADAS.map((p) => [...p, ...Object.keys(T).filter((t) => !p.includes(t))]);
+  const LLAVE = "biaani-transiciones-2";
   const total = H.slides.length;
   const nombre = (i) => H.slides[i % total].dataset.nombre;
   try {
@@ -50,7 +52,7 @@
     b.addEventListener("click", () => { paso = i; probar(); });
     return b;
   });
-  const opciones = [0, 1, 2].map((k) => {
+  const opciones = OPCIONES[0].map((_, k) => {
     const b = crea("button", "", filaOpciones);
     b.addEventListener("click", () => {
       H.slides[paso].dataset.transicion = OPCIONES[paso][k];
@@ -64,10 +66,12 @@
     const elegida = H.slides[paso].dataset.transicion;
     pasos.forEach((b, i) => b.setAttribute("aria-pressed", i === paso));
     opciones.forEach((b, k) => {
-      b.textContent = `${LETRAS[k]}. ${T[OPCIONES[paso][k]].nombre}`;
+      b.textContent = T[OPCIONES[paso][k]].nombre;
       b.setAttribute("aria-pressed", OPCIONES[paso][k] === elegida);
     });
     idea.textContent = T[elegida].idea;
+    const b = opciones[OPCIONES[paso].indexOf(elegida)];
+    filaOpciones.scrollTo({ left: b.offsetLeft - filaOpciones.offsetLeft - 40, behavior: "instant" });
   }
   // Coloca la diapositiva de salida sin animar y reproduce el paso
   let espera;
@@ -89,7 +93,7 @@
 
   copiar.addEventListener("click", async () => {
     const texto = "Transiciones elegidas:\n" + H.slides.map((s, i) =>
-      `${nombre(i)} → ${nombre(i + 1)}: ${LETRAS[OPCIONES[i].indexOf(s.dataset.transicion)]}. ${T[s.dataset.transicion].nombre}`).join("\n");
+      `${nombre(i)} → ${nombre(i + 1)}: ${T[s.dataset.transicion].nombre}`).join("\n");
     try { await navigator.clipboard.writeText(texto); copiar.textContent = "Copiado"; }
     catch { idea.textContent = texto; }
     setTimeout(() => { copiar.textContent = "Copiar elección"; }, 1800);

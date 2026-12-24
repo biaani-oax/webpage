@@ -1,4 +1,4 @@
-/* Piezas que dibujan las transiciones (js/hero/transiciones.js). Al elegir, borra las que no se usen. */
+/* Piezas que dibujan las transiciones (js/hero/transiciones.js). Se guardan todas, aunque hoy no se usen. */
 .fx { position: absolute; }
 .fx-todo { inset: 0; }
 
@@ -17,6 +17,34 @@
 
 /* papel picado: tira que cuelga del borde */
 .fx-picado::after { content: ""; position: absolute; inset: 100% 0 auto; height: 120px; margin-top: -3px; background: url("../../img/iris/papel-picado-guia-iris.svg") center top / 480px 120px repeat-x; }
+
+/* quemado: orilla carbonizada, frente de fuego, chispas, humo y cabezal */
+.fx-orilla {
+  inset-inline: 0; height: 18px; margin-top: -9px;
+  background:
+    linear-gradient(transparent 38%, var(--naranja) 46%, var(--ascua) 52%, transparent 66%),
+    radial-gradient(ellipse 9px 7px at 50% 45%, var(--carbon) 70%, transparent 72%) 0 0 / 14px 100%,
+    radial-gradient(ellipse 13px 5px at 50% 55%, var(--quemado) 70%, transparent 72%) 5px 0 / 23px 100%;
+}
+.hero__efectos { --ascua: color-mix(in srgb, var(--naranja) 35%, white); --quemado: color-mix(in srgb, var(--naranja) 35%, var(--carbon)); }
+.fx-fila { inset-inline: 0; overflow: hidden; }
+.fx-fuego::before {   /* cola oscura que se enfría detrás y brasa en el frente */
+  content: ""; position: absolute; inset-block: 0; right: 100%; width: 34vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--quemado) 60%, transparent) 70%, var(--carbon) 94%, var(--naranja) 98%, var(--ascua));
+}
+.fx-fuego--vuelta::before { right: auto; left: 100%; transform: scaleX(-1); }
+.fx-chispa { width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: var(--ascua); box-shadow: 0 0 0 2px var(--naranja); }
+.fx-humo { width: 90px; height: 90px; margin: -60px -45px; border-radius: 50%; background: radial-gradient(closest-side, var(--carbon), transparent); }
+.fx-riel::before { content: ""; position: absolute; inset: -30px 0 auto; height: 12px; background: var(--azul); }
+.fx-cabezal { inset: 0 0 auto; height: 0; }
+.fx-cabezal::before { content: ""; position: absolute; left: -26px; top: -46px; width: 52px; height: 36px; border-radius: 8px; background: var(--blanco); border: 2px solid var(--carbon); }
+.fx-cabezal::after { content: ""; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(closest-side, white 12%, var(--ascua) 26%, color-mix(in srgb, var(--naranja) 60%, transparent) 50%, transparent); }
+
+/* confeti: cada pedacito es un cuadro de la tira de papel picado */
+.fx-papelito { background: url("../../img/iris/papel-picado-guia-iris.svg") 0 0 / 400% auto no-repeat; }
+
+/* binario */
+.fx-bits { top: 0; overflow: hidden; white-space: pre; text-align: center; font: 500 1.35rem/26px var(--fuente-datos); }
 
 /* rompecabezas: el botón de cada pieza es un círculo que se mete en la vecina */
 .fx-mesa { inset: 0; display: grid; }

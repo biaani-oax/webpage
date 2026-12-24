@@ -1,4 +1,6 @@
-// Transiciones del hero. Solo animan transform y opacity (las resuelve la tarjeta gráfica, no recalculan la página).
+// Biblioteca de transiciones del hero. Se guardan todas: cada tema usa la que diga su data-transicion.
+// Animan transform y opacity (las resuelve la tarjeta gráfica); las que descubren con una orilla irregular
+// (quemado, confeti, binario) animan además clip-path, que tampoco recalcula la página.
 //
 // Cada transición es { nombre, idea, ms, crear(ctx) } y describe el camino de la diapositiva A a la B.
 // hero.js la reproduce al revés para volver de B a A, así que se escribe una sola vez.
@@ -13,7 +15,12 @@ window.BIAANI_TRANSICIONES = (function () {
   const lienzo = (s) => s.querySelector(".slide__lienzo");
   const x = (v) => ({ transform: `translateX(${v}%)` });
   const y = (v) => ({ transform: `translateY(${v}%)` });
-  const alAzar = (n) => (Math.imul(n + 7, 2654435761) >>> 0) / 4294967296;   // siempre igual, para poder ir y volver
+  function alAzar(n) {   // siempre da lo mismo para el mismo número, para poder ir y volver
+    let v = Math.imul(n + 7, 0x9E3779B1);
+    v = Math.imul(v ^ (v >>> 15), 0x85EBCA6B);
+    v = Math.imul(v ^ (v >>> 13), 0xC2B2AE35);
+    return ((v ^ (v >>> 16)) >>> 0) / 4294967296;
+  }
 
   // Descubre B desde un borde: la caja entra y su lienzo se mueve lo mismo al revés, así el contenido no se desplaza.
   function descubre(ctx, eje, desde, cuadros, op) {
@@ -21,6 +28,20 @@ window.BIAANI_TRANSICIONES = (function () {
     ctx.anima(lienzo(ctx.b), cuadros.map((c) => ({ ...eje(-desde * (1 - c.v)), offset: c.t, easing: c.e })), op);
   }
   const TODO = [{ v: 0 }, { v: 1 }];
+  const pct = (v) => Math.round(v * 1000) / 10 + "%";
+
+  // Descubre B de arriba a abajo por columnas, cada una a su ritmo. frente(i, t) da la altura (0 a 1) de la columna i.
+  function descubrePorColumnas(ctx, n, frente) {
+    const pasos = 36;
+    ctx.anima(ctx.b, Array.from({ length: pasos + 1 }, (_, k) => {
+      const puntos = ["0% 0%", "100% 0%"];
+      for (let i = n - 1; i >= 0; i--) {
+        const alto = pct(Math.min(1, Math.max(0, frente(i, k / pasos))));
+        puntos.push(`${pct((i + 1) / n)} ${alto}`, `${pct(i / n)} ${alto}`);
+      }
+      return { clipPath: `polygon(${puntos.join(",")})` };
+    }));
+  }
 
   return {
     /* ---------- 1 → 2 · Academia a Maker Space ---------- */
@@ -103,6 +124,91 @@ window.BIAANI_TRANSICIONES = (function () {
       },
     },
 
+    quemado: {
+      nombre: "Láser que quema", idea: "El cabezal recorre la pantalla en x, y; quema a su paso y descubre la tienda", ms: 2400,
+      crear(ctx) {
+        const filas = ctx.alto > ctx.ancho ? 8 : 6, alto = 1 / filas;
+        const cuadros = [], cabezal = [], puente = [];
+        for (let f = 0; f < filas; f++) {
+          const ida = f % 2 === 0, t0 = f / filas, t1 = (f + 1) / filas;
+          const arriba = pct(f * alto), abajo = pct((f + 1) * alto);
+          // lo ya quemado: las filas de arriba completas y la actual hasta donde va el cabezal
+          const forma = (x) => (ida
+            ? `polygon(0% 0%, 100% 0%, 100% ${arriba}, ${x} ${arriba}, ${x} ${abajo}, 0% ${abajo})`
+            : `polygon(0% 0%, 100% 0%, 100% ${abajo}, ${x} ${abajo}, ${x} ${arriba}, 0% ${arriba})`);
+          const [de, a] = ida ? [0, 100] : [100, 0];
+          cuadros.push({ clipPath: forma(de + "%"), offset: t0 }, { clipPath: forma(a + "%"), offset: t1 });
+          cabezal.push({ ...x(de), offset: t0 }, { ...x(a), offset: t1 });
+          puente.push({ ...y((f + 1) * alto * 100), offset: t0 }, { ...y((f + 1) * alto * 100), offset: t0 + (t1 - t0) * .8, easing: "ease-in-out" });
+
+          // orilla carbonizada: crece con el cabezal, brilla y se apaga cuando pasa la fila siguiente
+          const orilla = ctx.pinta("fx fx-orilla");
+          Object.assign(orilla.style, { top: abajo, transformOrigin: ida ? "0 50%" : "100% 50%" });
+          ctx.anima(orilla, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { desde: t0, hasta: t1 });
+          ctx.anima(orilla, [{ opacity: 1 }, { opacity: 0 }], { desde: Math.min(t1, .93), hasta: Math.min(1, t1 + .14), easing: "ease-in" });
+
+          // frente de fuego que acompaña al cabezal dentro de su fila
+          const fila = ctx.pinta("fx fx-fila");
+          Object.assign(fila.style, { top: arriba, height: pct(alto) });
+          const fuego = ctx.pinta("fx fx-todo fx-fuego" + (ida ? "" : " fx-fuego--vuelta"), fila);
+          ctx.anima(fuego, [x(0), x(ida ? 100 : -100)], { desde: t0, hasta: t1 });
+          ctx.anima(fila, [{ opacity: 0 }, { opacity: 1, offset: .02 }, { opacity: 1, offset: .98 }, { opacity: 0 }], { desde: t0, hasta: t1 });
+
+          // chispas que saltan y humo que sube
+          for (let k = 0; k < 5; k++) {
+            const r = alAzar(f * 17 + k), s = alAzar(f * 29 + k * 3), t = t0 + (t1 - t0) * (k + .5) / 5;
+            const donde = de + (a - de) * (k + .5) / 5;
+            const chispa = ctx.pinta("fx fx-chispa");
+            Object.assign(chispa.style, { left: donde + "%", top: abajo });
+            ctx.anima(chispa, [{ transform: "translate(0, 0) scale(1)", opacity: 1 }, { transform: `translate(${(r - .5) * 180}px, ${-30 - s * 70}px) scale(.8)`, opacity: 1, offset: .5, easing: "ease-in" }, { transform: `translate(${(r - .5) * 260}px, ${40 + s * 60}px) scale(0)`, opacity: 0 }],
+              { desde: t, hasta: Math.min(1, t + .16), easing: "ease-out" });
+            ctx.anima(chispa, [{ visibility: "hidden" }, { visibility: "visible" }], { desde: Math.max(0, t - .001), hasta: Math.max(.001, t) });
+            if (k % 2) continue;
+            const humo = ctx.pinta("fx fx-humo");
+            Object.assign(humo.style, { left: donde + "%", top: abajo });
+            ctx.anima(humo, [{ transform: "translateY(0) scale(.3)", opacity: 0 }, { opacity: .3, offset: .25 }, { transform: `translate(${(r - .5) * 60}px, -130px) scale(1.5)`, opacity: 0 }], { desde: t, hasta: Math.min(1, t + .3) });
+          }
+        }
+        ctx.anima(ctx.b, cuadros);
+        puente.push({ ...y(100), offset: 1 });
+        const p = ctx.pinta("fx fx-todo fx-riel");
+        ctx.anima(p, puente);
+        ctx.anima(p, [{ opacity: 1 }, { opacity: 0 }], { desde: .96 });
+        ctx.anima(ctx.pinta("fx fx-cabezal", p), cabezal);
+      },
+    },
+    confeti: {
+      nombre: "Papel picado en pedacitos", idea: "Caen pedacitos de papel picado y, por donde pasan, aparece la tienda", ms: 2000,
+      crear(ctx) {
+        const n = Math.max(9, Math.round(ctx.ancho / 46)), dura = .62;
+        const inicio = Array.from({ length: n }, (_, i) =>   // las columnas vecinas caen casi juntas: la orilla ondula
+          (1 - dura) * (.4 + .3 * Math.sin(i * .55 + 1) + .3 * alAzar(i * 7 + 2)));
+        const cae = (i, t) => ((t - inicio[i]) / dura) * 1.24 - .12;      // de poco arriba a poco abajo de la pantalla
+        descubrePorColumnas(ctx, n, cae);
+        const lado = ctx.ancho / n;
+        for (let i = 0; i < n; i++) {
+          // k = 0 a 2 van en la orilla y la tapan; las demás caen sueltas alrededor
+          for (let k = 0; k < 5; k++) {
+            const a = alAzar(i * 41 + k * 5), b = alAzar(i * 13 + k * 11), orilla = k < 3;
+            const p = ctx.pinta("fx fx-papelito");
+            const tam = lado * (orilla ? 1.1 + a * .5 : .5 + a * .5);
+            Object.assign(p.style, {
+              width: tam + "px", height: tam + "px",
+              left: (i + .5) * lado - tam / 2 + (orilla ? (k - 1) * lado * .4 : (a - .5) * lado * 3) + "px",
+              top: -tam / 2 + (orilla ? (b - .5) * lado * 1.1 : 0) + "px",
+              backgroundPosition: `${Math.floor(b * 4) * 100 / 3}% 0`,
+            });
+            const adelanto = orilla ? 0 : (b - .35) * .3;
+            const desde = Math.min(1 - dura, Math.max(0, inicio[i] + adelanto));
+            const g0 = a * 360, giro = (b > .5 ? 1 : -1) * (120 + a * 220);
+            ctx.anima(p, [0, .25, .5, .75, 1].map((q) => ({
+              transform: `translate(${Math.sin(q * 9 + i) * lado * .22}px, ${(q * 1.24 - .12) * ctx.alto}px) rotate(${g0 + giro * q}deg) rotateX(${Math.sin(q * 12 + k) * (orilla ? 35 : 70)}deg)`,
+            })), { desde, hasta: desde + dura });
+          }
+        }
+      },
+    },
+
     /* ---------- 3 → 4 · Tienda a Aula en línea ---------- */
     pagina: {
       nombre: "Hoja de cuaderno", idea: "La tienda se pasa como hoja y debajo está el aula", ms: 1200,
@@ -136,6 +242,24 @@ window.BIAANI_TRANSICIONES = (function () {
           ctx.anima(c, [{ ...y(-101), easing: SUAVE }, { ...y(0), offset: .37 }, { ...y(0), offset: .64, easing: SUAVE }, y(101)], { desde: d, hasta: .8 + d });
         }
         ctx.cambio(.5);
+      },
+    },
+
+    binario: {
+      nombre: "Lluvia binaria", idea: "Caen unos y ceros sobre la tienda y los últimos van dejando ver el aula", ms: 2200,
+      crear(ctx) {
+        const n = Math.max(12, Math.round(ctx.ancho / 34)), dura = .6, largo = .8;   // largo: tira de números, en pantallas
+        const inicio = Array.from({ length: n }, (_, i) => alAzar(i * 3 + 1) * (1 - dura));
+        const cima = (i, t) => ((t - inicio[i]) / dura) * (1 + largo) - largo;         // borde de arriba de la tira
+        descubrePorColumnas(ctx, n, (i, t) => cima(i, t) + largo * .3);                // el último tercio ya cae sobre el aula
+        const colores = ["--carbon", "--blanco", "--carbon", "--salvia-noche"];
+        const lineas = Math.ceil(ctx.alto * largo / 26);
+        for (let i = 0; i < n; i++) {
+          const c = ctx.pinta("fx fx-bits");
+          c.textContent = Array.from({ length: lineas }, (_, j) => (alAzar(i * 57 + j) > .5 ? 1 : 0)).join("\n");
+          Object.assign(c.style, { left: pct(i / n), width: pct(1 / n), height: pct(largo), color: `var(${colores[i % 4]})` });
+          ctx.anima(c, [{ transform: `translateY(${-largo * ctx.alto}px)` }, { transform: `translateY(${ctx.alto}px)` }], { desde: inicio[i], hasta: inicio[i] + dura });
+        }
       },
     },
 
@@ -181,6 +305,27 @@ window.BIAANI_TRANSICIONES = (function () {
           const t = (de, paso, e) => ({ transform: `translateX(${(i - de) * paso}%) scale(${e})` });
           ctx.anima(s, [{ ...t(n, 104, 1), easing: SUAVE }, { ...t(n, 76, .72), offset: .22, easing: SUAVE }, { ...t(0, 76, .72), offset: .78, easing: SUAVE }, t(0, 104, 1)]);
         });
+      },
+    },
+
+    /* ---------- para cualquier paso ---------- */
+    cubo: {
+      nombre: "Cubo", idea: "Los temas son caras de un cubo que gira", ms: 1100,
+      crear(ctx) {
+        const m = ctx.ancho / 2;
+        const cara = (g, z) => ({ transform: `translateZ(${-m - z}px) rotateY(${g}deg) translateZ(${m}px)` });
+        const lejos = ctx.ancho * .25;
+        [ctx.a, ctx.b].forEach((s) => { s.style.backfaceVisibility = "hidden"; });
+        ctx.anima(ctx.a, [{ ...cara(0, 0), easing: "ease-in" }, { ...cara(-45, lejos), easing: "ease-out" }, cara(-90, 0)]);
+        ctx.anima(ctx.b, [{ ...cara(90, 0), easing: "ease-in" }, { ...cara(45, lejos), easing: "ease-out" }, cara(0, 0)]);
+      },
+    },
+    atravesar: {
+      nombre: "Atravesar", idea: "La cámara cruza un tema y llega al que está detrás", ms: 1000,
+      crear(ctx) {
+        ctx.encima(ctx.a);
+        ctx.anima(ctx.a, [{ transform: "scale(1)", opacity: 1 }, { opacity: 1, offset: .35 }, { transform: "scale(2.2)", opacity: 0 }], { easing: "cubic-bezier(.6,0,.5,1)" });
+        ctx.anima(ctx.b, [{ transform: "scale(.72)" }, { transform: "scale(1)" }], { easing: LLEGA });
       },
     },
 

@@ -6,7 +6,8 @@
 .lab button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 .lab__pasos button { flex: 1; border-color: transparent; border-bottom: 4px solid transparent; border-radius: 8px 8px 0 0; min-height: 2.4rem; padding-inline: .2rem; }
 .lab__pasos button[aria-pressed=true] { border-bottom-color: var(--azul); color: var(--azul); }
-.lab__opciones button { flex: 1; }
+.lab__opciones { overflow-x: auto; padding-bottom: .3rem; scrollbar-width: thin; }
+.lab__opciones button { flex: none; padding-inline: .9rem; }
 .lab__opciones button[aria-pressed=true] { background: var(--azul); color: var(--blanco); }
 .lab__idea { margin: 0; flex: 1; font-size: .9rem; min-height: 2.5em; display: flex; align-items: center; }
 .lab .lab__copiar { background: var(--naranja); border-color: var(--naranja); color: var(--blanco); }
