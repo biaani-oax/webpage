@@ -137,19 +137,19 @@ async def enviar(request: Request):
 
 
 class CorsChat:
-    """CORS solo para /plataforma/chat-web y solo para SITIO_ORIGENES, sin cookies.
+    """CORS solo para /plataforma/chat-web y /plataforma/asistente, solo para SITIO_ORIGENES y sin cookies.
 
     Va como el middleware más externo para que también lleven el encabezado
     las respuestas de error (429 del límite de mensajes, 403, 503).
     """
-    RUTA = f"{PREFIJO}/chat-web/"
+    RUTAS = (f"{PREFIJO}/chat-web/", f"{PREFIJO}/asistente/")
     PERMITIDOS = "Content-Type, X-Biaani-Chat, X-Biaani-Visitante"
 
     def __init__(self, app: ASGIApp):
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if scope["type"] != "http" or not scope["path"].startswith(self.RUTA) or not CONFIG.sitio_origenes:
+        if scope["type"] != "http" or not scope["path"].startswith(self.RUTAS) or not CONFIG.sitio_origenes:
             return await self.app(scope, receive, send)
         origen = ""
         for k, v in scope["headers"]:

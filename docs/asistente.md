@@ -1,0 +1,112 @@
+# Asistente flotante: el robotsito y cómo cambiarlo
+
+El asistente aparece abajo a la derecha de la página, se puede tocar y cambia lo que dice según la sección. Está hecho en tres piezas para que el diseño se trabaje aparte:
+
+| Pieza | Dónde | Quién la cambia |
+|---|---|---|
+| **Guion**: frases y botones por sección | Panel → **Asistente** | Tú, sin tocar código |
+| **Vestido**: el dibujo y sus animaciones | `plataforma/app/estatico/asistente/vestidos/<nombre>/` | Tu proyecto de diseño |
+| **Motor**: clics, estados, chat | `plataforma/app/estatico/asistente/asistente.js` y `plataforma/app/asistente.py` | Casi nunca |
+
+Las preguntas escritas las contesta el bot de siempre (pestaña Chatbot). Los botones no usan el modelo de lenguaje: responden al instante aunque esté apagado.
+
+## Poner otro diseño
+
+El diseño actual es `robot`, hecho con el kit de marca. `prueba` es una cara sencilla que sirve de plantilla.
+
+1. Copia la carpeta `vestidos/prueba` con otro nombre (minúsculas, números y guiones), por ejemplo `vestidos/robot`.
+2. Cambia `vestido.js` y `vestido.css`. Las imágenes van en la misma carpeta.
+3. Panel → Asistente → **Abrir banco de pruebas** → elige tu diseño y prueba cada estado y sección.
+4. En Asistente elige el diseño, enciende **Mostrarlo en la página** si está apagado, y guarda. No hay que reiniciar.
+
+Mientras esté apagado, o si el diseño falla al cargar, la página muestra la burbuja de chat normal.
+
+### Lo que debe entregar el diseño
+
+Un dibujo por estado. El motor decide cuándo toca cada uno:
+
+| Estado | Cuándo | Cuánto dura |
+|---|---|---|
+| `reposo` | No pasa nada | Hasta que algo cambie |
+| `saludo` | Al llegar a la página | 2.6 s |
+| `atento` | Tiene el puntero encima, o su menú o el chat está abierto | Mientras siga así |
+| `pensando` | El bot está preparando la respuesta | Hasta que conteste |
+| `hablando` | Llegó la respuesta, o dice la frase de una sección nueva | 3.5 s |
+| `feliz` | Tocaron uno de sus botones | 1.8 s |
+| `dormido` | Un minuto sin actividad | Hasta que lo despierten |
+| `error` | El chat falló | 3 s |
+
+- **Tamaño:** 104 × 104 px en PC y 88 × 88 px en teléfono (el robotsito usa 128 × 116 y 104 × 95). Se cambia con `--ancho` y `--alto` en `.basist` dentro de tu `vestido.css`.
+- **Formato recomendado:** un SVG con animaciones CSS de `transform` y `opacity`. Es lo más ligero y se ve nítido en cualquier pantalla. También sirven imágenes WebP (una por estado, o una tira de cuadros).
+- **Si usas una librería** (Lottie, por ejemplo), copia su archivo a tu carpeta. El banco de pruebas bloquea lo que venga de otros sitios, los `<script>` y `style="…"` escritos dentro del HTML, y WebAssembly (lo usa Rive).
+- **Movimiento reducido:** respeta `prefers-reduced-motion`, como en el ejemplo.
+
+### `vestido.js`
+
+```js
+BiaaniAsistente.vestir({
+  montar(caja, ctx) { },         // obligatorio: pon tu dibujo dentro de caja (puede ser async)
+  estado(nuevo, anterior) { },   // opcional: para lanzar animaciones desde JavaScript
+  mirar(x, y) { },               // opcional: dirección del puntero, de -1 a 1 en cada eje
+});
+```
+
+`ctx.recurso("bot.webp")` da la dirección completa de un archivo de tu carpeta (úsala siempre: la página y la plataforma pueden vivir en direcciones distintas). `ctx.sinMovimiento` es `true` si la persona pidió menos animación.
+
+Muchas veces basta con CSS, porque el estado y la sección están en el HTML:
+
+```css
+[data-estado="pensando"] .mi-antena { animation: parpadea 1s infinite; }
+.basist[data-seccion="maker"] .mi-cuerpo { fill: #F16A3A; }
+```
+
+## Qué recuerda
+
+- **Tus ajustes** (diseño, nombre, frases y botones) se guardan en la base de la plataforma.
+- **Lo que prefiere cada visitante:** si cierra un mensaje con la ×, el asistente deja de hablar solo hasta que lo vuelva a tocar. Se guarda en su navegador.
+
+## Conectar la página (hero, diapositivas)
+
+Todo va por eventos de `document`; ningún archivo depende del otro.
+
+```js
+// La página avisa que cambió de diapositiva: academia, maker, tienda o moodle
+document.dispatchEvent(new CustomEvent("biaani:seccion", { detail: { seccion: "maker" } }));
+
+// El asistente pide ir a una sección. Si la página sabe hacerlo, cancela el evento y se mueve;
+// si nadie lo cancela, el asistente se desplaza al elemento con ese id.
+document.addEventListener("biaani:ir", (e) => { e.preventDefault(); irA(e.detail.seccion); });
+```
+
+| Evento | Quién lo manda | `detail` |
+|---|---|---|
+| `biaani:seccion` | La página | `seccion` |
+| `biaani:ir` | El asistente | `seccion` |
+| `biaani:asistente` | El asistente | `estado`, `anterior` |
+| `biaani:chat` | El chat | `estado`: `listo`, `abierto`, `cerrado`, `enviando`, `respuesta`, `error` |
+
+Desde cualquier script: `BiaaniAsistente.decir("texto")`, `BiaaniAsistente.estado("feliz")` y `BiaaniAsistente.seccion("tienda")`.
+
+**Sección nueva:** agrégala a `SECCIONES` en `plataforma/app/asistente.py`, reinicia la plataforma y aparece en el panel.
+
+## API
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /plataforma/asistente/config` | Guion y diseño. Apagado: `{"activo": false, "version": 1}` |
+| `POST /plataforma/asistente/evento` | Suma 1 al contador del día. Cuerpo: `{"tipo": "aparece" \| "clic" \| "accion", "seccion": "maker", "accion": "texto del botón"}`. Encabezado `X-Biaani-Chat: 1`. Responde 204 |
+
+```json
+{
+  "activo": true, "version": 1, "nombre": "Asistente de Biaani",
+  "vestido": {"nombre": "prueba", "ruta": "asistente/vestidos/prueba/"},
+  "secciones": {
+    "maker": {"texto": "¿Tienes una idea? En el Maker Space la fabricamos.",
+              "acciones": [{"texto": "¿Qué pueden fabricar?", "tipo": "chat", "valor": "¿Qué pueden fabricar en el Maker Space?"}]}
+  }
+}
+```
+
+Tipos de botón: `chat` (manda `valor` como pregunta), `ir` (sección), `agenda`, `entrar` y `enlace` (solo `http` o `https`).
+
+**Privacidad y seguridad.** Los contadores son sumas por día, sin cookie, IP ni identificador. Solo se cuentan secciones y botones que existen en el guion. Únicamente la plataforma y las páginas de `SITIO_ORIGENES` pueden usar la API, con un límite de 120 peticiones por minuto por IP, aparte del límite de la plataforma.

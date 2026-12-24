@@ -19,6 +19,8 @@
     if (EXTERNO && guardado()) h["X-Biaani-Visitante"] = guardado();
     return { credentials: EXTERNO ? "omit" : "same-origin", headers: h };
   };
+  // Para el asistente flotante (asistente.js): avisa en qué va el chat. Ver docs/asistente.md
+  const anunciar = (estado) => document.dispatchEvent(new CustomEvent("biaani:chat", { detail: { estado } }));
   let abierto = false, enviando = false, cargado = false;
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -84,6 +86,7 @@
     panel.hidden = !abrir;
     boton.setAttribute("aria-expanded", String(abrir));
     raiz.classList.toggle("bchat--abierto", abrir);
+    anunciar(abrir ? "abierto" : "cerrado");
     if (abrir) {
       if (!lista.childElementCount) burbuja("assistant", "¡Hola! Soy el asistente de Biaani. ¿En qué te ayudo? 💡");
       entrada.focus();
@@ -92,6 +95,8 @@
 
   async function mandar(texto) {
     enviando = true; enviar.disabled = true;
+    anunciar("enviando");
+    let bien = false;
     burbuja("user", texto);
     const escribiendo = burbuja("sistema", "escribiendo…");
     try {
@@ -100,6 +105,7 @@
         { method: "POST", body: JSON.stringify({ texto }) }));
       const d = await r.json().catch(() => ({}));
       escribiendo.remove();
+      bien = r.ok;
       if (r.status === 429) burbuja("sistema", "Vas muy rápido 🙂 espera un momento y vuelve a intentar.");
       else if (d.respuesta) { burbuja("assistant", d.respuesta); botones(d.continuar); }
       else if (d.error) burbuja("sistema", d.error);
@@ -110,6 +116,7 @@
       burbuja("sistema", "Sin conexión. Inténtalo de nuevo.");
     }
     enviando = false; enviar.disabled = false; entrada.focus();
+    anunciar(bien ? "respuesta" : "error");
   }
 
   boton.addEventListener("click", () => alternar(!abierto));
@@ -135,6 +142,12 @@
       if (EXTERNO && d.visitante) guardar(d.visitante);
       (d.historial || []).forEach((m) => { burbuja(m.rol, m.texto); botones(m.continuar); });
       document.body.append(raiz);
+      window.BiaaniChat = {
+        abrir: () => alternar(true),
+        cerrar: () => alternar(false),
+        preguntar: (texto) => { alternar(true); if (texto && !enviando) mandar(String(texto).slice(0, 1000)); },
+      };
+      anunciar("listo");
     })
     .catch(() => avisar(EXTERNO
       ? "no hubo respuesta de " + BASE + ", o falta " + location.origin + " en SITIO_ORIGENES (plataforma/.env)"

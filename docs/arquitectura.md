@@ -29,7 +29,7 @@ Servicios **separados a propósito**: cada uno tiene su puerto, su público y su
 **Botón «Ingresar / Registrarse».** La página no sabe en qué dirección vive la plataforma: lo lee de `sitio/config.js`, que **no** se sube a GitHub (cada servidor tiene el suyo). Sin ese archivo, usa `/plataforma` en la misma dirección (sirve cuando Caddy publique las dos cosas juntas en tu dominio). Registrarse e ingresar son lo mismo: entras con Google y, si eres nuevo, quedas *pendiente* hasta que te actives desde el panel.
 
 **Burbuja de chat en la página.** La burbuja se descarga de la plataforma y le habla a la plataforma, que a su vez le pasa el mensaje al bot con la llave secreta (el navegador nunca ve esa llave). Como la página (`:3000`) y la plataforma (`:8443`) son direcciones distintas:
-- La plataforma solo acepta a la página si su dirección está en `SITIO_ORIGENES` (CORS, y solo para `/plataforma/chat-web`; el resto de la plataforma sigue cerrado a otros sitios).
+- La plataforma solo acepta a la página si su dirección está en `SITIO_ORIGENES` (CORS, y solo para `/plataforma/chat-web` y `/plataforma/asistente`; el resto de la plataforma sigue cerrado a otros sitios).
 - Cada visitante recibe un identificador al azar que la página guarda en el navegador (`localStorage`) y manda en cada mensaje. **No** usamos IP (en una escuela muchos comparten IP) ni cookies de terceros (Safari y Chrome las bloquean).
 - Las conversaciones web sin mensajes en 30 días se borran solas (lo hace el bot).
 

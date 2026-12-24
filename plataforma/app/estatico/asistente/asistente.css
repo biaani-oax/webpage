@@ -1,0 +1,36 @@
+/* Asistente flotante: posición, globo y botones. El personaje lo pinta vestidos/<nombre>/vestido.css,
+   que puede cambiar estas variables en .basist: --ancho y --alto. */
+.basist { --ancho: 104px; --alto: 104px; --a-carbon: #20201E; --a-hueso: #F4EBDC; --a-verde: #8AB801; --a-azul: #4B49E8;
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 999; display: grid; justify-items: end; gap: 10px; pointer-events: none;
+  font-family: "Nunito", Arial, sans-serif; color: var(--a-carbon); transition: transform .3s ease; }
+.basist > * { pointer-events: auto; }
+.basist__cuerpo { width: var(--ancho); height: var(--alto); padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 24px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.basist__vestido { display: block; width: 100%; height: 100%; }
+.basist :is(button, a):focus-visible { outline: 3px solid var(--a-azul); outline-offset: 3px; }
+
+.basist__globo { position: relative; width: min(300px, calc(100vw - 32px)); padding: .8rem 2.4rem .9rem 1rem;
+  background: #fff; border: 3px solid var(--a-carbon); border-radius: 20px; box-shadow: 4px 4px 0 var(--a-carbon);
+  animation: basist-entra .22s ease-out; }
+.basist__globo::after { content: ""; position: absolute; right: calc(var(--ancho) / 2 - 9px); bottom: -11px; width: 16px; height: 16px;
+  background: #fff; border: solid var(--a-carbon); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.basist__globo[hidden], .basist__acciones[hidden] { display: none; }
+.basist__frase { margin: 0; font-size: 1rem; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.basist__acciones { display: grid; gap: .45rem; margin: .7rem -1.4rem 0 0; }
+.basist__acciones:empty { display: none; }
+.basist__accion { display: flex; align-items: center; min-height: 44px; padding: .3rem .95rem; box-sizing: border-box;
+  font-family: inherit; line-height: 1.2; font-size: .95rem; font-weight: 800; text-align: left; text-decoration: none;
+  color: var(--a-carbon); background: var(--a-hueso); border: 2px solid var(--a-carbon); border-radius: 999px; cursor: pointer; }
+.basist__accion:first-child { background: var(--a-verde); }
+.basist__accion:hover { box-shadow: 2px 2px 0 var(--a-carbon); }
+.basist__cerrar { position: absolute; top: 2px; right: 2px; z-index: 1; width: 40px; height: 40px; border: 0; background: none;
+  font-size: 1.3rem; line-height: 1; color: var(--a-carbon); cursor: pointer; }
+
+/* El asistente reemplaza al botón de la burbuja; el panel del chat sigue siendo el mismo */
+.con-asistente .bchat__boton { display: none; }
+/* Con el chat abierto se hace a un lado para que se le vea pensar y hablar; en el teléfono se esconde */
+.basist--con-chat { transform: translateX(calc(-1 * (min(380px, 100vw - 32px) + 14px))); }
+@media (max-width: 560px) { .basist { --ancho: 88px; --alto: 88px; } .basist--con-chat { visibility: hidden; } }
+@keyframes basist-entra { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .basist { transition: none; } .basist__globo { animation: none; } }
