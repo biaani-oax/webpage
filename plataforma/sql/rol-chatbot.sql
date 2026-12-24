@@ -14,8 +14,8 @@ BEGIN
   END IF;
 END $$;
 
--- Pocas conexiones, consultas cortas y todo en solo lectura salvo que el código pida escribir
-ALTER ROLE biaani_web CONNECTION LIMIT 5;
+-- Pocas conexiones (alcanzan para dos copias de la plataforma), consultas cortas y todo en solo lectura salvo que el código pida escribir
+ALTER ROLE biaani_web CONNECTION LIMIT 10;
 ALTER ROLE biaani_web SET default_transaction_read_only = on;
 ALTER ROLE biaani_web SET statement_timeout = '5s';
 

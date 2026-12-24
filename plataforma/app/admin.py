@@ -9,7 +9,7 @@ import httpx2 as httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 
-from . import ajustes_bot, asistente, chats, db, pedidos
+from . import ajustes_bot, asistente, chats, db, espera, pedidos
 from .alumno import limpiar_perfil, subir_foto_de
 from .config import PREFIJO
 from .seguridad import es_admin, requiere_admin, revisar_csrf
@@ -365,7 +365,8 @@ async def _pagina_asistente(request: Request, u: dict, guion: dict, error: str |
     return await pagina(request, "admin/asistente.html", status_code=status_code, usuario=u, pestana="asistente",
                         guion=guion, secciones=asistente.SECCIONES, tipos=asistente.TIPOS,
                         vestidos=asistente.vestidos(), max_acciones=asistente.MAX_ACCIONES, error=error,
-                        totales=totales, botones=[f for f in conteo if f["tipo"] == "accion"][:10])
+                        totales=totales, botones=[f for f in conteo if f["tipo"] == "accion"][:10],
+                        espera=await espera.ajustes(), etapas=espera.ETAPAS)
 
 
 @router.get("/asistente")
@@ -387,6 +388,17 @@ async def guardar_asistente(request: Request, u: dict = Depends(requiere_admin))
     avisar(request, "Guardado. " + ("El asistente ya aparece en la página." if guion["activo"]
                                     else "El asistente está apagado: la página muestra la burbuja de chat de siempre."))
     return RedirectResponse(f"{PREFIJO}/admin/asistente", status_code=303)
+
+
+@router.post("/asistente/espera")
+async def guardar_espera(request: Request, u: dict = Depends(requiere_admin)):
+    form = await request.form()
+    revisar_csrf(request, form.get("csrf"))
+    nuevos = espera.leer_formulario(form)
+    await db.guardar_ajuste("espera", nuevos, u["correo"])
+    await db.anotar(u["correo"], "espera", variar=nuevos["variar"])
+    avisar(request, "Guardado. Quien abra o recargue la página verá los textos nuevos.")
+    return RedirectResponse(f"{PREFIJO}/admin/asistente#espera", status_code=303)
 
 
 @router.get("/asistente/prueba")

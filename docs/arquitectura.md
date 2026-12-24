@@ -86,3 +86,19 @@ Tiene que coincidir letra por letra con `BASE_URL` (puerto incluido). Si pegas l
 | No aparece la burbuja en `:3000` | La dirección de la barra del navegador no está en `SITIO_ORIGENES` (tiene que ser idéntica: `http://`, nombre y puerto). En la consola del navegador verás un error de CORS |
 | La burbuja dice «El asistente no está disponible» | El bot está apagado o `BOT_WEB_TOKEN` (plataforma) ≠ `WEB_CHAT_TOKEN` (bot): vuelve a correr el instalador |
 | Google dice `redirect_uri_mismatch` | El URI de redirección de la tabla de arriba no está igual en Google Cloud |
+
+## Con dominio: biaanioax.com (bln50, Cloudflare Tunnel)
+
+Cloudflare pone el HTTPS y el túnel `cloudflared` de bln50 entrega todo a nginx en `127.0.0.1:80`
+(túnel y DNS: repo `biaani-infra`). Nada queda abierto a internet; el bot vive en rtxa400 con su propio túnel.
+
+| Dirección | Qué | Detrás | Configuración |
+|---|---|---|---|
+| `https://biaanioax.com` (y `www` → raíz) | Página (`sitio/`) | nginx, `/srv/biaani/current` | `./sitio/configurar.sh https://app.biaanioax.com` |
+| `https://app.biaanioax.com/plataforma` | Plataforma | nginx → `127.0.0.1:8100` | `BASE_URL=https://app.biaanioax.com`, `SITIO_ORIGENES=https://biaanioax.com,https://www.biaanioax.com`, `ENTORNO=produccion` |
+| `https://aula.biaanioax.com` | Moodle | nginx (repo `moodle-server`) | `WWWROOT`, `SSLPROXY=1` en su `.env` |
+| `https://bot.biaanioax.com/webhook` | Bot (rtxa400) | túnel de rtxa400 → `127.0.0.1:8000` | `PUBLIC_URL`, `CHECK_FUNNEL=0` en el `.env` del bot |
+
+nginx de bln50: [`plataforma/despliegue/nginx-biaanioax.conf`](../plataforma/despliegue/nginx-biaanioax.conf).
+Google Cloud Console → credencial OAuth → URI de redirección autorizado: `https://app.biaanioax.com/plataforma/auth/callback`.
+

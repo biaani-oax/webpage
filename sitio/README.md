@@ -9,8 +9,10 @@ js/sitio.js       enlaces a la plataforma y burbuja de chat (lee config.js)
 config.ejemplo.js copia como config.js (o usa ./configurar.sh) con la dirección de la plataforma
 css/tokens.css    copia de biaani-oax/biaani → kit-marca/marca/tokens.css (colores y fuentes de marca)
 css/estilos.css   estilos del sitio
+css/tema-iris.css paleta nueva "Iris + Lavanda" (clara); hoy solo en index.html
 img/              logo, isotipo, patrón e íconos copiados del kit de marca
-fuentes/          Nunito y Space Mono (woff2, solo latín), alojadas aquí para no depender de Google
+img/iris/         logos, patrón e íconos de la página de inicio con la paleta nueva
+fuentes/          Jost y DM Mono (paleta nueva), Nunito y Space Mono (woff2, solo latín), alojadas aquí para no depender de Google
 ```
 
 ## Ver en tu computadora (localhost)
@@ -29,6 +31,13 @@ Abre http://localhost:8000 en el navegador. Para detenerlo: `Ctrl+C`.
 2. Activa Tailscale en esa computadora y en el teléfono o la otra PC (misma cuenta).
 3. En el otro aparato abre `http://<nombre-de-la-computadora>:8000` (MagicDNS) o `http://100.x.y.z:8000` con la IP que muestra `tailscale ip -4`.
 Solo lo ven los aparatos de tu red Tailscale; no queda público en internet.
+
+## Pasar otra página a la paleta nueva
+1. En su HTML: `<html data-tema="iris">`, `css/tema-iris.css` como última hoja de estilos y `theme-color` `#F4F5F8`.
+2. Cambia sus imágenes por las de `img/iris/`. Si falta una, se hace desde la original:
+   ```
+   sed 's/#20201E/#111427/gI; s/#F4EBDC/#F4F5F8/gI; s/#4B49E8/#4752C4/gI; s/#8AB801/#5E8F78/gI; s/#F16A3A/#AE6036/gI' img/iconos/dron.svg > img/iris/dron-iris.svg
+   ```
 
 ## Reglas
 - Colores: usa las variables de `tokens.css`. Se genera con `python3 sync/estilos.py traer`; no lo edites (ver `sync/estilos.md`).
