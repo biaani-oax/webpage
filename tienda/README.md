@@ -24,12 +24,11 @@ python3 tienda/pruebas.py      # con la tienda abierta
 - El producto se abre en una ventana. Después de agregar, se minimiza al sacar el ratón; con el dedo, sola a los 2.5 s. Antes de agregar no se cierra, para no perder lo escrito.
 - Texto y archivo son opcionales; lo que falte se pide por WhatsApp. El archivo se queda en el navegador (IndexedDB, máximo 15 MB): **todavía no llega a Biaani**.
 - Renglones del mismo producto con distinto nombre van separados, pero suman piezas para el precio por cantidad.
-- Papel picado (se vende por docena): el selector arranca en el mínimo de la base y suma de pliego en pliego o de docena en docena. La API recibe `cantidad` (docenas) y `sueltas` (0 a 11).
+- Papel picado (se vende por docena): el selector arranca en el mínimo de la base y suma de pliego en pliego o de docena en docena. La API recibe `cantidad` (docenas) y `sueltas` (0 a 11). Mínimo: 1 docena. Los pliegos sueltos se cobran en proporción a la docena, redondeado al peso (13 = $27).
 
 ### -definir-
 
-- Mínimo de papel picado: la base pide 2 docenas (PAP-01) y 6 (PAP-02); ¿bajarlo a 1?
-- Pliegos sueltos: se cobran en proporción a la docena, redondeado al peso (25 pliegos = $52).
+- Papel picado: sigue contando para el pedido mínimo de $120, así que 1 docena sola ($25) avisa que falta. ¿Quitárselo, como a los llaveros?
 - Llaveros en láser: no hay ninguno en la base; los dos que existen son 3D.
 - Placas de aluminio: se pusieron en Láser. Credenciales, sublimación, restauración y encuadernado: en Print & Cut.
 - Termo: está en Láser, aunque también se hace con vinil.
