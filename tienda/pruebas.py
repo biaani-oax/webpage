@@ -39,7 +39,7 @@ revisar("todas las fichas abren", all(pedir(f"/producto/{s}")[0] == 200 for s in
 revisar("máquinas en orden", re.findall(r'data-pestana[^>]*>([^<]+)<', inicio) ==
         ["Láser", "Impresión 3D", "Print &amp; Cut", "Paquetes", "Promociones"], re.findall(r'data-pestana[^>]*>([^<]+)<', inicio))
 enlaces = re.findall(r'(?:href|src)="/tienda(/(?:estatico|marca)/[^"]+\.(?:css|js)[^"]*)"', inicio)
-revisar("CSS y JS con versión y sin caché vieja", len(enlaces) == 4 and cab["Cache-Control"] == "no-cache" and all(
+revisar("CSS y JS con versión y sin caché vieja", len(enlaces) == 5 and cab["Cache-Control"] == "no-cache" and all(
     "?v=" in e and pedir(e)[0] == 200 and pedir(e)[2]["Cache-Control"] == "no-cache" for e in enlaces), enlaces)
 ids = re.findall(r'\bid="([^"]+)"', inicio)
 revisar("el menú lleva a secciones que existen", set(re.findall(r'href="#([^"]+)"', inicio)) <= set(ids) and len(ids) == len(set(ids)))

@@ -1,0 +1,113 @@
+/* Tienda Biaani · tema "Iris + Lavanda", modo violeta (azul violáceo de fondo).
+   Mismos valores que la página web: sitio/css/tema-iris.css y sitio/css/modos.css (rama principal), que salen de
+   biaani-oax/marketing → marca/propuestas/identidad-2026-12/tokens-iris-lavanda.css.
+   Se carga al final; para volver al estilo anterior basta quitar su <link> de base.html.
+   Aquí --carbon es siempre lo que se escribe y --hueso el fondo. */
+
+@font-face { font-family: "Jost"; src: url("fuentes/jost-variable-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fuentes/dm-mono-400-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fuentes/dm-mono-500-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+html[data-modo="violeta"] {
+  color-scheme: dark;
+  --hueso:  #252B7A;    /* fondo */
+  --panel:  #2F3693;    /* tarjetas y ventanas */
+  --noche:  #1D2266;    /* cabecera */
+  --linea:  #4048B0;    /* separadores */
+  --carbon: #FFFFFF;    /* texto */
+  --tenue:  #C5CAF5;    /* texto secundario */
+  --azul:   #B4BAFF;    /* acentos, enlaces y bordes de campos */
+  --verde:  #9CDCC0;
+  --naranja: #FF9F6B;
+  --verde-tinta: var(--verde);
+  --naranja-tinta: var(--naranja);
+  --cta: #F4F5F8;       /* botón principal: papel con texto azul */
+  --sobre-cta: #4752C4;
+  --claro: #F4F5F8;     /* fondo de los dibujos: tienen trazos oscuros */
+
+  --azul-tinte:    color-mix(in srgb, var(--azul) 14%, var(--hueso));
+  --verde-tinte:   color-mix(in srgb, var(--verde) 14%, var(--hueso));
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 12%, var(--hueso));
+
+  --fuente-titulos: "Jost", "Century Gothic", sans-serif;
+  --fuente-texto:   "Jost", "Century Gothic", sans-serif;
+  --fuente-datos:   "DM Mono", "DejaVu Sans Mono", monospace;
+  --trazo: 1px;
+  --radio: 12px;
+  font-synthesis-weight: none;
+}
+
+/* ---------- letra ---------- */
+[data-modo="violeta"] body { font-weight: 400; font-size: 1.0625rem; letter-spacing: .015em; }
+[data-modo="violeta"] :is(h1, h2, h3) { letter-spacing: .015em; text-wrap: balance; }
+[data-modo="violeta"] h1 { font-weight: 200; }
+[data-modo="violeta"] h2 { font-weight: 300; }
+[data-modo="violeta"] :is(.subtipo h3, .pedir h3, .hecho h3, .mis-pedidos h3) { font-weight: 400; }
+[data-modo="violeta"] .subtipo h3 { font-size: 1.15rem; }
+[data-modo="violeta"] :is(strong, .total, .precios caption, .personalizar legend, .renglon__importe, .suma) { font-weight: 500; }
+[data-modo="violeta"] :is(.comprar label, .pedir > label, .pedir legend, .precios td, .precios th, .aviso, .mal, .bien, .total small) { font-weight: 400; }
+[data-modo="violeta"] .precios td:last-child { font-weight: 500; }
+[data-modo="violeta"] .opcion { font-weight: 400; }
+[data-modo="violeta"] a { text-decoration-thickness: 1px; }
+[data-modo="violeta"] .etiqueta { font-weight: 400; letter-spacing: .12em; }
+[data-modo="violeta"] :is(.letra-chica, .dato) { color: var(--tenue); opacity: 1; }
+[data-modo="violeta"] :is(.dato, .cuenta, .contador__texto, .pasos li, .demo) { font-weight: 400; }
+
+/* ---------- cabecera y menú ---------- */
+[data-modo="violeta"] .demo { background: var(--cta); color: var(--sobre-cta); }
+[data-modo="violeta"] :is(.barra, .menu) { background: var(--noche); border-color: var(--linea); }
+[data-modo="violeta"] .cuenta { color: var(--noche); }
+[data-modo="violeta"] .pestana { font-weight: 400; font-size: 1.05rem; border-bottom-width: 3px; }
+[data-modo="violeta"] .pestana.es-activa { border-color: var(--azul); }
+[data-modo="violeta"] :is(.pestana:hover, .es-abierta .pestana) { background: var(--panel); }
+[data-modo="violeta"] .submenu { background: var(--panel); border-color: var(--linea); box-shadow: 0 12px 28px #0B0E3366; }
+[data-modo="violeta"] .chip { font-weight: 400; background: transparent; border: 1px solid var(--azul); }
+[data-modo="violeta"] .submenu .chip { font-size: 1rem; }
+[data-modo="violeta"] .submenu .chip:hover { background: var(--azul); color: var(--hueso); }
+[data-modo="violeta"] .submenu .chip--todo { background: var(--cta); border-color: var(--cta); color: var(--sobre-cta); }
+
+/* ---------- botones ---------- */
+[data-modo="violeta"] .boton {
+  font-weight: 400; font-size: 1.1rem; letter-spacing: .02em; padding-inline: 1.6rem;
+  color: var(--azul); background: transparent; border: 1px solid currentColor; box-shadow: none;
+  transition: background-color .15s, color .15s;
+}
+[data-modo="violeta"] .boton:is(:hover, :active):not(:disabled) { transform: none; background: var(--azul); color: var(--hueso); }
+[data-modo="violeta"] .boton--cta { background: var(--cta); border-color: var(--cta); color: var(--sobre-cta); }
+[data-modo="violeta"] .boton--cta:is(:hover, :active):not(:disabled) { background: color-mix(in srgb, var(--cta) 85%, var(--azul)); color: var(--sobre-cta); }
+[data-modo="violeta"] .boton--chico { min-height: 2.75rem; padding-inline: 1.1rem; font-size: 1rem; }
+[data-modo="violeta"] :is(.paso, .cerrar) { font-weight: 400; color: var(--carbon); background: var(--hueso); border: 1px solid var(--azul); }
+[data-modo="violeta"] .paso:hover:not(:disabled) { background: var(--azul); color: var(--hueso); }
+
+/* ---------- tarjetas, ventana y carrito ---------- */
+[data-modo="violeta"] .producto { background: var(--panel); border-color: var(--linea); box-shadow: none; transition: border-color .15s; }
+[data-modo="violeta"] .producto:hover { transform: none; border-color: var(--azul); }
+[data-modo="violeta"] .producto--nuevo { background: transparent; border-color: var(--azul); }
+[data-modo="violeta"] .producto--nuevo .producto__img { font-weight: 200; }
+[data-modo="violeta"] :is(.producto__img, .ficha__img) { border-radius: 8px; }
+[data-modo="violeta"] .ficha__img { border-color: var(--linea); }
+[data-modo="violeta"] :is(.tono-0, .tono-1, .tono-2, .renglon > img) { background: var(--claro); }
+[data-modo="violeta"] .producto--nuevo .producto__img { background: transparent; }
+[data-modo="violeta"] :is(.ventana, .cajon)::backdrop { background: #0B0E33B3; }
+[data-modo="violeta"] .ventana__caja { border-color: var(--linea); }
+[data-modo="violeta"] :is(.renglon, .resumen, .pedir, .precios th, .precios td) { border-color: var(--linea); border-top-width: 1px; }
+[data-modo="violeta"] :is(.renglon > img, .muestra) { border: 1px solid var(--linea); border-radius: 8px; }
+[data-modo="violeta"] :is(.nota-wa, .entrega-chica, .aviso, .listo, .hecho) { border: 1px solid var(--linea); border-radius: 8px; }
+[data-modo="violeta"] .personalizar { border: 1px solid var(--linea); border-radius: 8px; }
+
+/* ---------- campos ---------- */
+[data-modo="violeta"] :is(.comprar select, .comprar input:not([type="file"]), .comprar textarea, .renglon input, .pedir input:not([type="radio"]), .pedir textarea) {
+  background: var(--noche); color: var(--carbon); border: 1px solid var(--azul); border-radius: 8px;
+}
+[data-modo="violeta"] .comprar input[type="file"] { background: transparent; border: 1px dashed var(--azul); border-radius: 8px; }
+
+/* ---------- seguimiento ---------- */
+[data-modo="violeta"] .pasos li { border: 1px dashed var(--azul); }
+[data-modo="violeta"] .pasos .es-hecho { border: 1px solid var(--verde); }
+[data-modo="violeta"] .pasos .es-aqui { border: 1px solid var(--verde); color: var(--noche); }
+
+/* ---------- detalles sobre fondo oscuro ---------- */
+[data-modo="violeta"] .ventana__caja { scrollbar-color: var(--azul) var(--noche); }
+[data-modo="violeta"] :is(.nota-wa, .entrega-chica) { background: var(--panel); }   /* con tinte naranja se ve café */
+[data-modo="violeta"] .cerrar { display: grid; place-items: center; line-height: 0; }
+[data-modo="violeta"] .aviso { margin-bottom: 1.25rem; }

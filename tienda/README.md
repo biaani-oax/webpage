@@ -26,6 +26,10 @@ python3 tienda/pruebas.py      # con la tienda abierta
 - Renglones del mismo producto con distinto nombre van separados, pero suman piezas para el precio por cantidad.
 - Papel picado (se vende por docena): el selector arranca en el mínimo de la base y suma de pliego en pliego o de docena en docena. La API recibe `cantidad` (docenas) y `sueltas` (0 a 11). Mínimo: 1 docena. Los pliegos sueltos se cobran en proporción a la docena, redondeado al peso (13 = $27).
 
+## Colores y letra
+
+La tienda usa el tema **Iris + Lavanda** en su modo **violeta** (azul violáceo de fondo), con los mismos valores que la página web. Vive en `app/estatico/tema-violeta.css`, que se carga al final; las fuentes (Jost y DM Mono) y el logo están en `app/estatico/`. Todos ven violeta: la tienda no sigue el selector de colores de la página.
+
 ## Textos editables
 
 `contenido/tienda.md`: WhatsApp, entrega de pedidos de menos de $120, dirección y avisos. Se guarda y se recarga la página. Pendiente: un script que llene la página desde un `.md` central en git.
@@ -44,6 +48,7 @@ python3 tienda/pruebas.py      # con la tienda abierta
 
 ### -definir-
 
+- Tono exacto del violeta: se tomó el modo «Violeta» de la página web (fondo `#252B7A`). Los íconos de productos siguen con los colores anteriores de la marca.
 - Llaveros en láser: no hay ninguno en la base; los dos que existen son 3D.
 - Placas de aluminio: se pusieron en Láser. Credenciales, sublimación, restauración y encuadernado: en Print & Cut.
 - Termo: está en Láser, aunque también se hace con vinil.

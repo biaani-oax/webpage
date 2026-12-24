@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" data-tema="iris" data-modo="violeta">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% if DEMO %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <title>{% block titulo %}Tienda{% endblock %} · Biaani</title>
-  <meta name="theme-color" content="#F4EBDC">
+  <meta name="theme-color" content="#1D2266">
   <link rel="icon" href="{{ P }}/marca/img/biaani-isotipo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{{ archivo('marca/tokens.css') }}">
   <link rel="stylesheet" href="{{ archivo('marca/plataforma.css') }}">
   <link rel="stylesheet" href="{{ archivo('estatico/tienda.css') }}">
+  <link rel="stylesheet" href="{{ archivo('estatico/tema-violeta.css') }}">
   <script src="{{ archivo('estatico/tienda.js') }}" defer></script>
 </head>
 <body data-base="{{ P }}">
@@ -17,7 +18,7 @@
   <div class="cabecera">
   <header class="barra">
     <a class="barra__logo" href="{{ P }}/" aria-label="Biaani, inicio de la tienda">
-      <img src="{{ P }}/marca/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
+      <img src="{{ P }}/estatico/biaani-logo-oscuro-iris.svg" alt="Biaani" width="120" height="35">
     </a>
     <a class="boton boton--chico barra__carrito" href="{{ P }}/carrito" data-abrir-carrito>Carrito <span class="cuenta" data-cuenta>0</span></a>
   </header>
