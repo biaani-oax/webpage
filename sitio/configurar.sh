@@ -2,6 +2,7 @@
 # Escribe sitio/config.js con las direcciones de esta copia de la página (el archivo no se sube a GitHub).
 #   ./sitio/configurar.sh https://servidor.tu-tailnet.ts.net:8443
 #   ./sitio/configurar.sh https://servidor.tu-tailnet.ts.net:8443 --agenda https://servidor.tu-tailnet.ts.net:8444
+#   ./sitio/configurar.sh https://app.biaanioax.com      # dominio: página en biaanioax.com, plataforma en app.
 #   ./sitio/configurar.sh            # sin dirección: misma dirección que la página (/plataforma)
 # --agenda: a dónde lleva «Agenda tu clase muestra» (Easy!Appointments, ver agenda/README.md).
 #           Sin ella, el botón sigue abriendo WhatsApp.

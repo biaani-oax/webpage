@@ -100,6 +100,12 @@ pg() { (cd / && sudo -u postgres psql -X -q -v ON_ERROR_STOP=1 "$@"); }
 # ¿Funciona esta URL de Postgres?
 conecta() { [[ -n "$1" ]] && PGCONNECT_TIMEOUT=5 psql "$1" -X -q -c 'SELECT 1' >/dev/null 2>&1; }
 
+# ¿Esta URL (http o postgresql) apunta a otra máquina?
+remoto() {
+  [[ -n "$1" ]] && python3 -c "import sys; from urllib.parse import urlsplit
+sys.exit(0 if (urlsplit(sys.stdin.read().strip()).hostname or 'localhost') not in ('localhost', '127.0.0.1', '::1') else 1)" <<<"$1"
+}
+
 # ---------- 0. requisitos ----------
 paso "0. Revisando requisitos"
 command -v python3 >/dev/null || falla "Falta python3"
@@ -128,6 +134,13 @@ else
 fi
 
 # ---------- 2. base del chatbot ----------
+if remoto "$CHAT_URL_ACTUAL"; then
+paso "2. Base del chatbot en otra máquina"
+# Vive donde corre el bot: aquí no se crea ni se cambia nada, aunque ahora esté apagada.
+CHAT_URL="$CHAT_URL_ACTUAL"
+if conecta "$CHAT_URL"; then ok "conectada (DATABASE_URL sin cambios)"
+else echo "  ! No contesta ahora. Conservo DATABASE_URL: los chats del panel vuelven cuando prendas esa máquina"; fi
+else
 paso "2. Acceso de la página a la base del chatbot ($CHATBOT_DB)"
 [[ "$(pg -tAc "SELECT 1 FROM pg_database WHERE datname = '$CHATBOT_DB'")" == 1 ]] \
   || falla "No existe la base $CHATBOT_DB. Instala primero el chatbot (python -m app.database.setup) o usa --chatbot-db"
@@ -156,6 +169,7 @@ else
   ok "usuario biaani_web listo (clave nueva)"
 fi
 ok "biaani_web: lee chats, solo agrega ajustes del bot"
+fi
 
 # ---------- 3. entorno de Python ----------
 if [[ $SIN_VENV == 0 ]]; then
@@ -178,7 +192,9 @@ fi
 SESSION_SECRET="$(leer_env "$ENV" SESSION_SECRET)"
 [[ $NUEVAS_CLAVES == 1 || ${#SESSION_SECRET} -lt 32 ]] && SESSION_SECRET="$(clave 48)"
 TOKEN="$(leer_env "$ENV" BOT_WEB_TOKEN)"
-[[ $NUEVAS_CLAVES == 1 || ${#TOKEN} -lt 32 ]] && TOKEN="$(clave 40)"
+# Con el bot en otra máquina la llave se conserva: cambiarla solo aquí lo desconectaría
+BOT_URL="${BOT_URL:-$(leer_env "$ENV" BOT_URL)}"
+if [[ ${#TOKEN} -lt 32 ]] || { [[ $NUEVAS_CLAVES == 1 ]] && ! remoto "$BOT_URL"; }; then TOKEN="$(clave 40)"; fi
 
 [[ -f "$ENV" ]] && cp -p "$ENV" "$ENV.respaldo-$(date +%Y%m%d-%H%M%S)"
 [[ -f "$ENV" ]] || cp "$AQUI/.env.example" "$ENV"

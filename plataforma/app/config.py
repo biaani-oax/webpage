@@ -19,7 +19,7 @@ PREFIJO = "/plataforma"                             # todas las rutas viven aqu�
 
 
 def _lista_origenes(valor: str | None) -> frozenset[str]:
-    """'http://servidor:3000, https://biaani.mx/' → {'http://servidor:3000', 'https://biaani.mx'}"""
+    """'http://servidor:3000, https://biaanioax.com/' → {'http://servidor:3000', 'https://biaanioax.com'}"""
     origenes = set()
     for o in (valor or "").split(","):
         o = o.strip().rstrip("/")

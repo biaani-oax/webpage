@@ -209,3 +209,10 @@ address { font-style: normal; margin-bottom: 1em; }
   .rejilla-3 { grid-template-columns: repeat(3, 1fr); }
   .pasos { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- páginas legales (privacidad.html) ---------- */
+.legal { max-width: 46rem; line-height: 1.6; }
+.legal h2 { margin-top: 2.25rem; }
+.legal h3 { margin-top: 1.25rem; }
+.legal__fecha { font-family: var(--fuente-datos); font-size: .85rem; opacity: .75; }
+.pie__legal a { color: inherit; }
