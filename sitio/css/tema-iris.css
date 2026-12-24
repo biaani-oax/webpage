@@ -1,0 +1,117 @@
+/* Biaani · tema "Iris + Lavanda" (claro), aprobado el 2026-12-24 para la página web.
+   Fuente: biaani-oax/marketing → marca/propuestas/identidad-2026-12/tokens-iris-lavanda.css (tema :root).
+   Se activa por página: <html data-tema="iris"> y este archivo después de los demás estilos.
+   Cambia el valor de las variables de tokens.css sin tocar ese archivo, que también usan la plataforma y las páginas
+   que aún no cambian. Cuando la paleta llegue al kit de marca, los colores de aquí se borran.
+   El selector lleva html[...] para ganarle a :root aunque otro tokens.css se cargue después (burbuja de chat). */
+
+@font-face {
+  font-family: "Jost";
+  src: url("../fuentes/jost-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fuentes/dm-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fuentes/dm-mono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+html[data-tema="iris"] {
+  --carbon:  #111427;        /* tinta · estilo-fijo: paleta nueva, aún no está en el kit */
+  --hueso:   #F4F5F8;        /* papel · estilo-fijo: ídem */
+  --azul:    #4752C4;        /* color de marca, texto blanco encima · estilo-fijo: ídem */
+  --azul-claro: #5865F2;     /* al pasar el cursor · estilo-fijo: ídem */
+  --verde:   #5E8F78;        /* salvia: etiquetas y progreso, texto tinta encima · estilo-fijo: ídem */
+  --verde-tinta: #3F7360;    /* salvia como texto sobre papel · estilo-fijo: ídem */
+  --naranja: #AE6036;        /* cobre: solo la acción principal, texto blanco encima · estilo-fijo: ídem */
+  --naranja-tinta: var(--naranja);
+  --azul-noche:   #8C95FF;   /* azul sobre tinta · estilo-fijo: ídem */
+  --salvia-noche: #9CDCC0;   /* salvia sobre tinta · estilo-fijo: ídem */
+  --blanco: #FFFFFF;         /* tarjetas y texto de botones · estilo-fijo: ídem */
+
+  --azul-tinte:    color-mix(in srgb, var(--azul) 12%, var(--hueso));
+  --verde-tinte:   color-mix(in srgb, var(--verde) 18%, var(--hueso));
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 14%, var(--hueso));
+  --linea:         color-mix(in srgb, var(--carbon) 14%, transparent);
+
+  --superficie: var(--blanco);
+  --contorno: var(--linea);
+
+  --fuente-titulos: "Jost", "Century Gothic", sans-serif;
+  --fuente-texto:   "Jost", "Century Gothic", sans-serif;
+  --fuente-datos:   "DM Mono", "DejaVu Sans Mono", monospace;
+
+  --trazo: 1px;
+  --radio: 12px;
+  font-synthesis-weight: none;   /* DM Mono solo trae 400 y 500: sin negritas inventadas */
+}
+
+/* ---------- letra: delgada y un poco espaciada ---------- */
+[data-tema="iris"] body { font-weight: 400; font-size: 1.125rem; letter-spacing: .015em; }
+[data-tema="iris"] :is(h1, h2, h3) { letter-spacing: .015em; text-wrap: balance; }
+[data-tema="iris"] h1 { font-weight: 200; }
+[data-tema="iris"] h2 { font-weight: 300; }
+[data-tema="iris"] h3 { font-weight: 400; font-size: 1.4rem; }
+[data-tema="iris"] :is(h1, h2) .azul { font-weight: 400; }
+[data-tema="iris"] strong { font-weight: 500; }
+[data-tema="iris"] a { text-decoration-thickness: 1px; }
+[data-tema="iris"] .etiqueta { font-weight: 400; color: var(--azul); letter-spacing: .12em; }
+[data-tema="iris"] .nombre__grande { font-weight: 300; font-size: clamp(1.35rem, 3.8vw, 1.7rem); line-height: 1.4; }
+
+/* ---------- tarjetas: línea fina, sin sombra ni giro ---------- */
+[data-tema="iris"] :is(.sticker, .linea-tiempo) { background: var(--blanco); border-color: var(--linea); box-shadow: none; }
+[data-tema="iris"] :is(.girado-i, .girado-d) { rotate: none; }
+[data-tema="iris"] .tarjeta { transition: border-color .15s; }
+[data-tema="iris"] .tarjeta:hover { border-color: var(--azul); }
+[data-tema="iris"] :is(.seccion--tinte-azul, .seccion--tinte-verde) { border-color: var(--linea); }
+
+/* ---------- botones ---------- */
+[data-tema="iris"] .boton {
+  font-weight: 400; font-size: 1.1rem; letter-spacing: .02em;
+  padding-inline: 1.6rem;
+  color: var(--azul); background: transparent; border-color: currentColor; box-shadow: none;
+  transition: background-color .15s, color .15s;
+}
+[data-tema="iris"] .boton:is(:hover, :active) { transform: none; background: var(--azul); color: var(--blanco); }
+[data-tema="iris"] .boton--cta { background: var(--naranja); border-color: var(--naranja); color: var(--blanco); }
+[data-tema="iris"] .boton--cta:is(:hover, :active) { background: color-mix(in srgb, var(--naranja) 85%, var(--carbon)); }
+[data-tema="iris"] .boton--chico { min-height: 2.5rem; padding-inline: 1.1rem; font-size: 1rem; }
+[data-tema="iris"] .boton img { display: none; }   /* los íconos de color no se leen sobre el cobre */
+
+/* ---------- cabecera y bienvenida ---------- */
+[data-tema="iris"] .cabecera { border-color: var(--linea); }
+[data-tema="iris"] :is(.menu, .cabecera__entrar) { font-weight: 400; }
+[data-tema="iris"] .cabecera__entrar { color: var(--azul); }
+[data-tema="iris"] .cabecera .boton--cta { background: var(--azul); border-color: var(--azul); }   /* el cobre se queda para la acción de cada sección */
+[data-tema="iris"] .cabecera .boton--cta:hover { background: var(--azul-claro); border-color: var(--azul-claro); }
+[data-tema="iris"] .bienvenida__entrar { font-weight: 400; color: var(--azul); border-color: var(--azul); box-shadow: none; }
+[data-tema="iris"] .bienvenida::before { background-image: url("../img/iris/patron-biaani-iris.svg"); opacity: .12; }
+[data-tema="iris"] .bienvenida__logo { width: min(100%, 26rem); margin-bottom: 1rem; }
+[data-tema="iris"] .bienvenida .etiqueta { margin-bottom: 2rem; }
+[data-tema="iris"] .bienvenida__bajada { font-size: clamp(1.2rem, 3.6vw, 1.5rem); font-weight: 300; }
+[data-tema="iris"] .bienvenida__bajar { font-weight: 400; }
+
+/* ---------- datos y precios ---------- */
+[data-tema="iris"] .linea-tiempo li + li { border-top: 1px solid var(--linea); }
+[data-tema="iris"] .hora { font-weight: 400; }
+[data-tema="iris"] .precio__monto { font-weight: 200; font-size: 3.5rem; }
+[data-tema="iris"] :is(.precio__nota, .horarios dt) { font-weight: 400; }
+[data-tema="iris"] .precio ul { border-top: 1px solid var(--linea); font-size: 1rem; }
+[data-tema="iris"] .precio li span:last-child { font-weight: 400; }
+[data-tema="iris"] .precio--destacado { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+[data-tema="iris"] .precio--destacado ul { border-color: color-mix(in srgb, var(--blanco) 35%, transparent); }
+[data-tema="iris"] :is(.nota, .eventos p) { font-size: 1rem; }
+
+/* ---------- visítanos y pie (sobre tinta) ---------- */
+[data-tema="iris"] .seccion--oscura :is(.etiqueta, .horarios dt) { color: var(--salvia-noche); }
+[data-tema="iris"] .seccion--oscura .boton { box-shadow: none; }
+[data-tema="iris"] .seccion--oscura .boton:not(.boton--cta) { color: var(--hueso); border-color: var(--azul-noche); }
+[data-tema="iris"] .seccion--oscura .boton--cta { border-color: var(--naranja); }
