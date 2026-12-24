@@ -21,7 +21,9 @@
   <link rel="stylesheet" href="css/hero/maker.css">
   <link rel="stylesheet" href="css/hero/tienda.css">
   <link rel="stylesheet" href="css/hero/moodle.css">
-  <link rel="stylesheet" href="css/tema-iris.css"> <!-- siempre al final: cambia la paleta y la letra -->
+  <link rel="stylesheet" href="css/tema-iris.css"> <!-- después de los demás: cambia la paleta y la letra -->
+  <link rel="stylesheet" href="css/modos.css"> <!-- modos violeta y oscuro, y su selector -->
+  <script src="js/modos.js"></script> <!-- sin defer: pone el modo antes de pintar -->
 </head>
 <body>
 
@@ -32,7 +34,10 @@
        data-slide      clave que usan el menú, el asistente y los eventos
        data-transicion cómo se pasa de ESTA diapositiva a la siguiente (nombres en js/hero/transiciones.js) -->
   <main class="hero" id="inicio" aria-label="Bienvenida a Biaani">
-    <a class="hero__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
+    <div class="hero__arriba">
+      <div class="modos" data-modos></div>
+      <a class="hero__entrar" href="/plataforma/entrar" data-plataforma="/entrar">Ingresar<span class="solo-pc"> / Registrarse</span></a>
+    </div>
 
     <div class="hero__pista">
 
@@ -42,7 +47,7 @@
           <section class="pagina" data-titulo="Bienvenida">
             <div class="pagina__hoja portada">
               <div class="s-academia__centro">
-                <img class="s-academia__logo" src="img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="1600" height="470">
+                <img class="s-academia__logo" data-logo src="img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="1600" height="470">
                 <p class="etiqueta">Academia STEAM · Maker Space</p>
                 <h1>Aprender <span class="azul">haciendo.</span></h1>
                 <p class="s-academia__bajada">Ciencia, tecnología y fabricación digital con proyectos reales. Sábados en Oaxaca, de 8 a 18 años.</p>

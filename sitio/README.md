@@ -7,11 +7,13 @@ El servidor sirve esta carpeta tal cual (`index.html` en la raíz).
 index.html        página de inicio (móvil primero, adaptada a PC)
 js/hero/          temas y páginas: navegación, transiciones y laboratorio (?probar)
 css/hero/         portadas (un archivo por tema) y paginas.css (guía: ../docs/hero-diapositivas.md)
+js/modos.js       modo de color: claro, violeta, oscuro o automático por hora (lo recuerda cada navegador)
 js/sitio.js       enlaces a la plataforma y burbuja de chat (lee config.js)
 config.ejemplo.js copia como config.js (o usa ./configurar.sh) con la dirección de la plataforma
 css/tokens.css    copia de biaani-oax/biaani → kit-marca/marca/tokens.css (colores y fuentes de marca)
 css/estilos.css   estilos del sitio
 css/tema-iris.css paleta nueva "Iris + Lavanda" (clara); hoy solo en index.html
+css/modos.css     colores de los modos violeta y oscuro, y el selector
 img/              logo, isotipo, patrón e íconos copiados del kit de marca
 img/iris/         logos, patrón e íconos de la página de inicio con la paleta nueva
 fuentes/          Jost y DM Mono (paleta nueva), Nunito y Space Mono (woff2, solo latín), alojadas aquí para no depender de Google
