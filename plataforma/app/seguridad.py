@@ -44,6 +44,10 @@ class Encabezados(BaseHTTPMiddleware):
         # Las páginas con sesión no se guardan en caché (ni del navegador ni de proxies)
         if request.url.path.startswith(PREFIJO) and not request.url.path.startswith(f"{PREFIJO}/estatico"):
             h["Cache-Control"] = "no-store"
+        elif request.url.path.endswith((".js", ".css")):
+            # Que lo publicado se vea al momento: el navegador pregunta si cambió (304 si no) y
+            # Cloudflare no guarda copia. Sin esto, el chat viejo dura horas después de publicar.
+            h["Cache-Control"] = "no-cache"
         return resp
 
 
