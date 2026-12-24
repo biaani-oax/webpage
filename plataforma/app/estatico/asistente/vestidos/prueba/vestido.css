@@ -1,13 +1,13 @@
 /* Un color por sección y una animación por estado. Solo transform y opacity: no traban la página. */
 .vp { display: block; width: 100%; height: 100%; overflow: visible; }
-.vp__cara { fill: #8AB801; stroke: #20201E; stroke-width: 4; transition: fill .4s; }
-.basist[data-seccion="maker"] .vp__cara { fill: #F16A3A; }
-.basist[data-seccion="tienda"] .vp__cara { fill: #F3CFB8; }
-.basist[data-seccion="moodle"] .vp__cara { fill: #8393FF; }
-.vp__ojos { fill: #20201E; transition: transform .1s linear; }
+.vp__cara { fill: var(--verde); stroke: var(--carbon); stroke-width: 4; transition: fill .4s; }
+.basist[data-seccion="maker"] .vp__cara { fill: var(--naranja); }
+.basist[data-seccion="tienda"] .vp__cara { fill: var(--naranja-tinte); }
+.basist[data-seccion="moodle"] .vp__cara { fill: var(--azul); }
+.vp__ojos { fill: var(--carbon); transition: transform .1s linear; }
 .vp__ojos ellipse { transform-box: fill-box; transform-origin: center; }
-.vp__boca { fill: none; stroke: #20201E; stroke-width: 4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
-.vp__puntos { fill: #20201E; opacity: 0; }
+.vp__boca { fill: none; stroke: var(--carbon); stroke-width: 4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+.vp__puntos { fill: var(--carbon); opacity: 0; }
 .vp__cuerpo { transform-origin: 50px 92px; }
 
 [data-estado="reposo"] .vp__cuerpo { animation: vp-respira 3.5s ease-in-out infinite; }

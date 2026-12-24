@@ -1,33 +1,33 @@
 /* Robotsito: una pose por estado. Solo se animan transform y opacity, para que no trabe la página.
    Colores del kit de marca; la pantalla de la cara usa los del modo oscuro. */
-.basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: #F16A3A; }
+.basist { --ancho: 128px; --alto: 116px; --rb-cuerpo: var(--naranja); }
 @media (max-width: 560px) { .basist { --ancho: 104px; --alto: 95px; } }
-.basist[data-seccion="academia"], .basist[data-seccion="moodle"] { --rb-cuerpo: #4B49E8; }
-.basist[data-seccion="tienda"] { --rb-cuerpo: #F3CFB8; }
+.basist[data-seccion="academia"], .basist[data-seccion="moodle"] { --rb-cuerpo: var(--azul); }
+.basist[data-seccion="tienda"] { --rb-cuerpo: var(--naranja-tinte); }
 
 .rb { display: block; width: 100%; height: 100%; overflow: visible; stroke-linejoin: round; stroke-linecap: round; }
-.rb__sombra { fill: #20201E; opacity: .16; transform-origin: 60px 116px; }
-.rb__casco, .rb__torso, .rb__oreja, .rb__luz { stroke: #20201E; stroke-width: 3.5; }
-.rb__casco { fill: #8AB801; }
+.rb__sombra { fill: var(--carbon); opacity: .16; transform-origin: 60px 116px; }
+.rb__casco, .rb__torso, .rb__oreja, .rb__luz { stroke: var(--carbon); stroke-width: 3.5; }
+.rb__casco { fill: var(--verde); }
 .rb__torso { fill: var(--rb-cuerpo); }
-.rb__oreja { fill: #4B49E8; }
-.rb__luz { fill: #F16A3A; stroke-width: 3; }
-.rb__halo { fill: #FF7F53; opacity: 0; transform-origin: 68px 10px; }
-.rb__piernas, .rb__visor, .rb__parpado { fill: #20201E; }
-.rb__antena { fill: none; stroke: #20201E; stroke-width: 4; }
-.rb__brazo path { fill: none; stroke: #20201E; stroke-width: 6; }
-.rb__brazo circle { fill: #8AB801; stroke: #20201E; stroke-width: 3; }
+.rb__oreja { fill: var(--azul); }
+.rb__luz { fill: var(--naranja); stroke-width: 3; }
+.rb__halo { fill: var(--naranja); opacity: 0; transform-origin: 68px 10px; }
+.rb__piernas, .rb__visor, .rb__parpado { fill: var(--carbon); }
+.rb__antena { fill: none; stroke: var(--carbon); stroke-width: 4; }
+.rb__brazo path { fill: none; stroke: var(--carbon); stroke-width: 6; }
+.rb__brazo circle { fill: var(--verde); stroke: var(--carbon); stroke-width: 3; }
 .rb__brazo--arriba { opacity: 0; transform-origin: 80px 89px; }
-.rb__p { fill: #F4EBDC; stroke: #20201E; stroke-width: 2.5; opacity: 0; }
+.rb__p { fill: var(--hueso); stroke: var(--carbon); stroke-width: 2.5; opacity: 0; }
 .basist[data-seccion="general"] .rb__p--general, .basist[data-seccion="academia"] .rb__p--academia,
 .basist[data-seccion="maker"] .rb__p--maker, .basist[data-seccion="tienda"] .rb__p--tienda,
 .basist[data-seccion="moodle"] .rb__p--moodle { opacity: 1; }
-.rb__ojos { fill: #F4EBDC; transition: transform .12s linear; }
+.rb__ojos { fill: var(--hueso); transition: transform .12s linear; }
 .rb__parpado { transition: transform .2s; }
-.rb__chapas { fill: #FF7F53; }
-.rb__boca, .rb__triste, .rb__contentos, .rb__cerrados { fill: none; stroke: #F4EBDC; stroke-width: 3.2; }
+.rb__chapas { fill: var(--naranja); }
+.rb__boca, .rb__triste, .rb__contentos, .rb__cerrados { fill: none; stroke: var(--hueso); stroke-width: 3.2; }
 .rb__contentos, .rb__cerrados { stroke-width: 4.2; }
-.rb__habla { fill: #F4EBDC; transform-origin: 60px 63.5px; }
+.rb__habla { fill: var(--hueso); transform-origin: 60px 63.5px; }
 .rb__triste, .rb__contentos, .rb__cerrados, .rb__habla { opacity: 0; }
 .rb__todo { transform-origin: 60px 115px; }
 .rb__cabeza { transform-origin: 60px 78px; transition: transform .25s; }

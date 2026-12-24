@@ -1,9 +1,9 @@
 /* Asistente flotante: posición, globo y botones. El personaje lo pinta vestidos/<nombre>/vestido.css,
    que puede cambiar estas variables en .basist: --ancho y --alto. */
-.basist { --ancho: 104px; --alto: 104px; --a-carbon: #20201E; --a-hueso: #F4EBDC; --a-verde: #8AB801; --a-azul: #4B49E8;
+.basist { --ancho: 104px; --alto: 104px; --a-carbon: var(--carbon); --a-hueso: var(--hueso); --a-verde: var(--verde); --a-azul: var(--azul);
   position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 999; display: grid; justify-items: end; gap: 10px; pointer-events: none;
-  font-family: "Nunito", Arial, sans-serif; color: var(--a-carbon); transition: transform .3s ease; }
+  font-family: var(--fuente-texto); color: var(--a-carbon); transition: transform .3s ease; }
 .basist > * { pointer-events: auto; }
 .basist__cuerpo { width: var(--ancho); height: var(--alto); padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 24px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

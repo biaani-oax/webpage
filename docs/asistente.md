@@ -57,7 +57,7 @@ Muchas veces basta con CSS, porque el estado y la sección están en el HTML:
 
 ```css
 [data-estado="pensando"] .mi-antena { animation: parpadea 1s infinite; }
-.basist[data-seccion="maker"] .mi-cuerpo { fill: #F16A3A; }
+.basist[data-seccion="maker"] .mi-cuerpo { fill: var(--naranja); }
 ```
 
 ## Qué recuerda
