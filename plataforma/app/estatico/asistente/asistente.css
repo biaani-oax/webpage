@@ -34,6 +34,10 @@
 /* Furioso: anda suelto tras el puntero y los clics lo atraviesan, para que la página se pueda seguir usando */
 .basist--suelto { transition: none; will-change: translate; }
 .basist--suelto > * { pointer-events: none; }
+.basist--suelto .basist__cuerpo:focus-visible { outline: none; }
+/* Donde pinta travesuras.js: cubre la pantalla, sin recibir clics */
+.basist-lienzo { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .6s; }
+.basist-lienzo--fuera { opacity: 0; }
 @media (max-width: 560px) { .basist { --ancho: 88px; --alto: 88px; } .basist--con-chat { visibility: hidden; } }
 @keyframes basist-entra { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 @media (prefers-reduced-motion: reduce) { .basist { transition: none; } .basist__globo { animation: none; } }

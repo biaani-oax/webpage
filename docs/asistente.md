@@ -18,13 +18,21 @@ Los tiempos y los textos de fábrica viven en `plataforma/app/espera.py`.
 
 ## Carácter: se enoja si le pican mucho
 
-1. Con 4 clics seguidos avisa. Con 7 se pone verde, crece y persigue el puntero 6 segundos. Luego se calma, regresa y pide perdón.
-2. En teléfono va hacia el último lugar que se tocó.
-3. Mientras corre, los clics lo atraviesan: estorba a la vista, pero todos los botones de la página siguen sirviendo.
-4. Se calma antes con Esc, al abrir el chat o al cambiar de pestaña del navegador.
-5. Con teclado nunca se enoja, y con movimiento reducido se pone verde sin perseguir a nadie.
+Con 4 clics seguidos avisa y con 7 se enoja. Cada enojo de la misma visita es peor; después del tercero vuelve a empezar, igual que al recargar o cambiar de página.
 
-Se apaga y se cambian sus frases en Panel → **Asistente** → *Carácter*. Los clics y tiempos están en `PIQUETES` y `FURIA`, al inicio de `asistente.js`. Su verde sale de `--verde`. Las ideas que siguen se anotan en [`sync/robotsito.md`](../sync/robotsito.md).
+| Enojo | Qué hace |
+|---|---|
+| 1 | Se pone verde, crece y persigue el puntero 6 segundos |
+| 2 | Verde otra vez: corre de lado a lado y borra la pantalla. Se redibuja al pasar el ratón o el dedo; con el 60 % listo, el resto aparece solo |
+| 3 | Se pone rojo, persigue el puntero mientras se infla y explota. Regresa juntando sus piezas |
+
+- En teléfono va hacia el último lugar que se tocó.
+- Mientras corre, los clics lo atraviesan: estorba a la vista, pero la página sigue sirviendo.
+- La página borrada vuelve sola si nadie dibuja en 8 segundos, y de inmediato con cualquier tecla o al abrir el chat. Un toque sobre algo que aún no se ve solo dibuja, no abre enlaces.
+- Se calma antes con Esc, al abrir el chat o al cambiar de pestaña del navegador.
+- Con teclado nunca se enoja, y con movimiento reducido solo cambia de color.
+
+Se apaga y se cambian sus frases en Panel → **Asistente** → *Carácter*. Los clics y tiempos están en `PIQUETES` y `FURIA`, al inicio de `asistente.js`; lo que pinta sobre la pantalla, en `travesuras.js`, que solo se descarga con el primer enojo. Su verde sale de `--verde` y su rojo de `--naranja`. Las ideas que siguen se anotan en [`sync/robotsito.md`](../sync/robotsito.md).
 
 ## Poner otro diseño
 
@@ -52,10 +60,11 @@ Un dibujo por estado. El motor decide cuándo toca cada uno:
 | `dormido` | Un minuto sin actividad | Hasta que lo despierten |
 | `error` | El chat falló | 3 s |
 | `molesto` | Le picaron 4 veces seguidas | 2.2 s |
-| `furioso` | Le picaron 7 veces seguidas: persigue el puntero | 7 s |
+| `furioso` | Le picaron 7 veces seguidas. `[data-enojo]` en `.basist` dice cuál enojo es (1, 2 o 3) | Hasta 7 s |
+| `explotado` | Final del tercer enojo: el dibujo en pedazos | 1.6 s |
 | `apenado` | Ya se calmó y regresa a su lugar | 3.2 s |
 
-Los tres últimos son opcionales: sin dibujo propio, el diseño se queda como en `reposo`. Mientras corre, el motor pone `--inclina` (de -14 a 14 grados) para ladear el dibujo hacia donde va.
+Los cuatro últimos son opcionales: sin dibujo propio, el diseño se queda como en `reposo`. Mientras corre, el motor pone `--inclina` (de -14 a 14 grados) para ladear el dibujo hacia donde va.
 
 - **Tamaño:** 104 × 104 px en PC y 88 × 88 px en teléfono (el robotsito usa 128 × 116 y 104 × 95). Se cambia con `--ancho` y `--alto` en `.basist` dentro de tu `vestido.css`.
 - **Formato recomendado:** un SVG con animaciones CSS de `transform` y `opacity`. Es lo más ligero y se ve nítido en cualquier pantalla. También sirven imágenes WebP (una por estado, o una tira de cuadros).
@@ -106,7 +115,7 @@ document.addEventListener("biaani:ir", (e) => { e.preventDefault(); irA(e.detail
 | `biaani:asistente` | El asistente | `estado`, `anterior` |
 | `biaani:chat` | El chat | `estado`: `listo`, `abierto`, `cerrado`, `enviando`, `respuesta`, `error` |
 
-Desde cualquier script: `BiaaniAsistente.decir("texto")`, `BiaaniAsistente.estado("feliz")`, `BiaaniAsistente.enojar()` y `BiaaniAsistente.seccion("tienda")`.
+Desde cualquier script: `BiaaniAsistente.decir("texto")`, `BiaaniAsistente.estado("feliz")`, `BiaaniAsistente.enojar(2)` (1, 2 o 3) y `BiaaniAsistente.seccion("tienda")`.
 
 **Sección nueva:** agrégala a `SECCIONES` en `plataforma/app/asistente.py`, reinicia la plataforma y aparece en el panel.
 
@@ -121,7 +130,7 @@ Desde cualquier script: `BiaaniAsistente.decir("texto")`, `BiaaniAsistente.estad
 {
   "activo": true, "version": 1, "nombre": "Asistente de Biaani",
   "vestido": {"nombre": "prueba", "ruta": "asistente/vestidos/prueba/"},
-  "caracter": {"molesto": ["…"], "furioso": ["…"], "calmado": ["…"]},
+  "caracter": {"molesto": ["…"], "furioso": ["…"], "borra": ["…"], "dibuja": ["…"], "explota": ["…"], "calmado": ["…"]},
   "secciones": {
     "maker": {"texto": "¿Tienes una idea? En el Maker Space la fabricamos.",
               "acciones": [{"texto": "¿Qué pueden fabricar?", "tipo": "chat", "valor": "¿Qué pueden fabricar en el Maker Space?"}]}

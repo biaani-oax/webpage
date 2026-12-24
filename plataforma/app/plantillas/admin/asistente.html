@@ -30,7 +30,7 @@
       <label class="interruptor">
         <input type="checkbox" name="caracter_activo" value="1"{% if guion.caracter.activo %} checked{% endif %}>
         <span class="interruptor__pista" aria-hidden="true"></span>
-        <span><strong>Se enoja si le pican mucho</strong><span class="campo__ayuda">Se pone verde, persigue el ratón unos segundos, se calma y vuelve a su lugar.</span></span>
+        <span><strong>Se enoja si le pican mucho</strong><span class="campo__ayuda">Primero persigue el ratón, la segunda vez borra la pantalla y la tercera explota. Siempre se calma y vuelve a su lugar.</span></span>
       </label>
       <p>Una frase por renglón; sale una al azar. Si borras todas, vuelven las de fábrica.</p>
       {% for m, etiqueta in momentos.items() %}

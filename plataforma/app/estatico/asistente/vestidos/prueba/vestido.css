@@ -12,6 +12,8 @@
 
 [data-estado="furioso"] .vp__cara { fill: var(--verde); }
 [data-estado="furioso"] .vp__cuerpo { transform: rotate(var(--inclina, 0deg)) scale(1.2); }
+[data-enojo="3"] :is([data-estado="furioso"], [data-estado="explotado"]) .vp__cara { fill: var(--naranja); }
+[data-estado="explotado"] .vp__cuerpo { transform: scale(.2); }
 [data-estado="reposo"] .vp__cuerpo { animation: vp-respira 3.5s ease-in-out infinite; }
 [data-estado="saludo"] .vp__cuerpo { animation: vp-saluda .65s ease-in-out 4; }
 [data-estado="atento"] .vp__cuerpo { transform: scale(1.06); }

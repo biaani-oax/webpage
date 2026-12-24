@@ -13,5 +13,5 @@
   const anunciar = (seccion) => document.dispatchEvent(new CustomEvent("biaani:seccion", { detail: { seccion } }));
   document.querySelectorAll("[data-prueba-seccion]").forEach((b) => b.addEventListener("click", () => anunciar(b.dataset.pruebaSeccion)));
   document.querySelectorAll("[data-prueba-estado]").forEach((b) => b.addEventListener("click", () => window.BiaaniAsistente.estado(b.dataset.pruebaEstado)));
-  document.getElementById("enojar").addEventListener("click", () => window.BiaaniAsistente.enojar());
+  document.querySelectorAll("[data-prueba-enojo]").forEach((b) => b.addEventListener("click", () => window.BiaaniAsistente.enojar(Number(b.dataset.pruebaEnojo))));
 })();
