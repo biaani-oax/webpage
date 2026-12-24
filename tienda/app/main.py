@@ -39,8 +39,17 @@ app.mount(f"{P}/estatico", StaticFiles(directory=AQUI / "estatico"))
 # Colores, fuentes y logo: los mismos archivos de la plataforma, sin duplicarlos
 app.mount(f"{P}/marca", StaticFiles(directory=RAIZ.parent / "plataforma/app/estatico"))
 
+CARPETAS = {"estatico": AQUI / "estatico", "marca": RAIZ.parent / "plataforma/app/estatico"}
+
+
+def archivo(ruta: str) -> str:
+    """Enlace con versión: si el CSS o el JS cambia, cambia la dirección y el navegador no usa el viejo."""
+    carpeta, nombre = ruta.split("/", 1)
+    return f"{P}/{ruta}?v={(CARPETAS[carpeta] / nombre).stat().st_mtime_ns:x}"
+
+
 tpl = Jinja2Templates(directory=AQUI / "plantillas")
-tpl.env.globals.update(P=P, DEMO=DEMO)
+tpl.env.globals.update(P=P, DEMO=DEMO, archivo=archivo)
 tpl.env.filters.update(dinero=cat.dinero, precio=cat.precio_texto)
 tpl.env.globals.update(rango=cat.rango_texto, plural=cat.plural)
 
@@ -49,6 +58,8 @@ tpl.env.globals.update(rango=cat.rango_texto, plural=cat.plural)
 async def encabezados(request: Request, call_next):
     resp = await call_next(request)
     resp.headers.setdefault("Content-Security-Policy", CSP)
+    # Sin esto el navegador adivina cuánto guardar cada archivo y mezcla página nueva con JS viejo
+    resp.headers.setdefault("Cache-Control", "no-cache")
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
     return resp

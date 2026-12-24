@@ -7,10 +7,10 @@
   <title>{% block titulo %}Tienda{% endblock %} · Biaani</title>
   <meta name="theme-color" content="#F4EBDC">
   <link rel="icon" href="{{ P }}/marca/img/biaani-isotipo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ P }}/marca/tokens.css">
-  <link rel="stylesheet" href="{{ P }}/marca/plataforma.css">
-  <link rel="stylesheet" href="{{ P }}/estatico/tienda.css">
-  <script src="{{ P }}/estatico/tienda.js" defer></script>
+  <link rel="stylesheet" href="{{ archivo('marca/tokens.css') }}">
+  <link rel="stylesheet" href="{{ archivo('marca/plataforma.css') }}">
+  <link rel="stylesheet" href="{{ archivo('estatico/tienda.css') }}">
+  <script src="{{ archivo('estatico/tienda.js') }}" defer></script>
 </head>
 <body data-base="{{ P }}">
   {% if DEMO %}<p class="demo">Demo: los pedidos todavía no se envían.</p>{% endif %}

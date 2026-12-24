@@ -252,14 +252,17 @@
       const r = await fetch(`${tarjeta.pathname}?parte=1`);
       if (!r.ok) throw new Error(r.status);
       $("[data-contenido]").innerHTML = await r.text();       // plantilla propia, ya escapada por el servidor
-    } catch { location.href = tarjeta.href; return; }
+    } catch {
+      // Nunca salir de la tienda: el error también se muestra en la ventana
+      $("[data-contenido]").replaceChildren(el("p", { id: "ficha-titulo", className: "aviso aviso--error", textContent: "No pudimos abrir el producto. Cierra esta ventana e intenta de nuevo." }));
+    }
     finally { delete tarjeta.dataset.cargando; }
     const form = $("[data-comprar]", ventana), { variante, cantidad } = tarjeta.dataset;
-    if (variante !== undefined && form.elements.variante?.tagName === "SELECT") {
+    if (form && variante !== undefined && form.elements.variante?.tagName === "SELECT") {
       form.elements.variante.value = variante;
       form.elements.cantidad.value = form.elements.variante.selectedOptions[0].dataset.min;
     }
-    if (cantidad) form.elements.cantidad.value = cantidad;
+    if (form && cantidad) form.elements.cantidad.value = cantidad;
     origen = tarjeta;
     mostrar(ventana);
     $("[data-caja]", ventana).scrollTop = 0;
