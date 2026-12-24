@@ -66,7 +66,7 @@ def _incrustar(html: str) -> str:
             if not archivo.exists():
                 return f[0]
             return f'url("data:font/woff2;base64,{base64.b64encode(archivo.read_bytes()).decode()}")'
-        texto = re.sub(r'url\("(fuentes/[^"]+)"\)', fuente, texto)
+        texto = re.sub(r'url\("((?:\.\./)?fuentes/[^"]+)"\)', fuente, texto)
         return f"<style>\n{texto}\n</style>"
 
     scripts = []
@@ -122,7 +122,7 @@ def cmd_vista_previa(carpeta: str | None = None) -> Path:
             html = html.replace(f'href="{ruta}"', f'href="{f_pub}"')
             html = html.replace(f'"{PREFIJO}/tour/maker"', '"index.html"')     # «Tour al maker» de la academia
             html = _incrustar(html)
-            html = re.sub(rf'src="{PREFIJO}/estatico/img/([^"]+)"', lambda m: _img(m[1]), html)
+            html = re.sub(rf'"{PREFIJO}/estatico/img/([^"]+)"', lambda m: f'"{_img(m[1])}"', html)
             html = re.sub(r'\s*<link rel="icon"[^>]*>', "", html)
             (salida / nombre).write_text(html, encoding="utf-8")
     print(f"Listo en {salida}: index.html (tour), editor.html, academia.html y editor-academia.html")
@@ -144,8 +144,8 @@ BUSQUEDA = ('<meta name="claude:search" content="Vista previa de dos páginas de
 def _img(ruta: str) -> str:
     archivo = ESTATICO / "img" / ruta
     if not archivo.exists():
-        return 'src=""'
-    return f'src="data:image/svg+xml;base64,{base64.b64encode(archivo.read_bytes()).decode()}"'
+        return ""
+    return f"data:image/svg+xml;base64,{base64.b64encode(archivo.read_bytes()).decode()}"
 
 
 def cmd_abrir() -> int:

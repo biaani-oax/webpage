@@ -5,6 +5,7 @@ Varias sesiones trabajan a la vez en Biaani. Esta carpeta evita que se pisen: ca
 | Documento | Para qué |
 |---|---|
 | [estilos.md](estilos.md) | Paleta y tipografías sin valores fijos |
+| `temas.py` | Copia el tema Iris y los modos de la página a la plataforma (tour y Conoce la academia) y revisa que sigan iguales |
 | [fase-2.md](fase-2.md) | Bot + WhatsApp Business: pasos y entregables |
 | [equipo-de-bots.md](equipo-de-bots.md) | Futuro: varios bots con personalidad, repartidos entre máquinas |
 | [robotsito.md](robotsito.md) | Carácter del robot de la página: qué hace y qué ideas siguen |
@@ -47,9 +48,8 @@ El agente de webpage lo borra en el mismo PR que lo resuelve.
 
 ## PRs abiertos (24 dic 2026)
 
-Ese día se unieron #10 a #13 y #15 a #24.
+Ese día se unieron #10 a #13, #15 a #24 y #28 (tour del maker y Conoce la academia, con editor en el panel).
 
 | PR | Qué hace | Antes de unir |
 |---|---|---|
-| [#28](https://github.com/biaani-oax/webpage/pull/28) | Tour del maker y Conoce la academia en la plataforma, con editor en el panel | Biaani decide. Probar en local con `./desarrollo.sh` (no se probó con FastAPI de punta a punta) |
 | [#26](https://github.com/biaani-oax/webpage/pull/26) | Panel de estaciones (reemplaza al #14) | Biaani decide. Al publicar, poner `ENERGIA_URL` en el `.env` del servidor. Cerrar el #14 |

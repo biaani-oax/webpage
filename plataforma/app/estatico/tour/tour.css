@@ -204,7 +204,20 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--acento2); outli
 .tm-volver { color: var(--cab-ink); font: 700 .95rem/1.2 var(--fuente-titulos); text-decoration: none;
   border: 2px solid currentColor; border-radius: 999px; padding: .45rem 1rem; }
 .tm-volver:hover { background: color-mix(in srgb, var(--hueso) 14%, transparent); }
-.tm-logo { filter: brightness(0) invert(1); } /* el logo claro sobre el encabezado oscuro */
+.tm-acciones { display: flex; align-items: center; gap: .6rem; }
+.tm-acciones .modos__boton { color: var(--cab-ink); background: transparent; border-color: currentColor; }
+
+/* ---------- temas de la página (data-tema="iris" y los modos violeta y oscuro) ---------- */
+[data-tema="iris"] .tm { --cab: var(--carbon); --cab-ink: var(--hueso); }
+html[data-modo] .tm { --cab: var(--noche); --cab-ink: var(--carbon); --cab-muted: color-mix(in srgb, var(--carbon) 78%, transparent);
+  --line: var(--linea); --line2: color-mix(in srgb, var(--carbon) 30%, transparent); }
+[data-tema="iris"] .tm-cab h1 { font-weight: 300; letter-spacing: .015em; }
+[data-tema="iris"] .tm-tarjeta { border: 1px solid var(--linea); box-shadow: 0 24px 60px color-mix(in srgb, var(--carbon) 22%, transparent); }
+[data-tema="iris"] .tm-tarjeta h2, [data-tema="iris"] .tm-tarjeta h3 { font-weight: 400; }
+[data-tema="iris"] :is(.tm-lista button, .f-nav button, .f-cerrar) { border-radius: 999px; font-weight: 400; }
+[data-tema="iris"] .tm-lista button[aria-current=true] { background: var(--azul); border-color: var(--azul); color: var(--blanco, var(--papel)); }
+[data-tema="iris"] .f-tienda { background: var(--naranja); color: var(--blanco, var(--papel)); border-radius: 999px; font-weight: 500; }
+[data-tema="iris"] .tm-plano { border: 1px solid var(--linea); }
 .tm-pie { color: var(--muted); font-size: 14px; text-align: center; padding: 0 16px 32px; }
 
 /* ---------- editor del panel ---------- */
@@ -284,3 +297,4 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--acento2); outli
 .te-item[open] { border-color: var(--carbon); }
 .te-item summary { cursor: pointer; font-weight: 800; display: flex; align-items: center; gap: .45rem; padding: .25rem 0; }
 .te-item__cuerpo { display: grid; gap: .7rem; padding: .5rem 0 .4rem; }
+html[data-modo] .f-icono { background: var(--hueso); border-radius: 14px; padding: 4px; }

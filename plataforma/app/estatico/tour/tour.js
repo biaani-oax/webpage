@@ -52,7 +52,7 @@ function video(m) {
   const v = String(m.video ?? '').trim();
   if (!v) return '';
   if (pendiente(v)) {
-    return `<div class="f-video"><div class="f-hueco">
+    return `<div class="f-video"><div class="f-hueco tema-claro">
       <svg viewBox="-16 -16 ${n(m.w) + 40} ${n(m.h) + 40}" aria-hidden="true">${dibujo(m)}</svg>
       <p>Video <mark class="tm-def">${DEF}</mark></p></div></div>`;
   }
@@ -83,7 +83,7 @@ function fichaHTML(m) {
   const ant = todas[(i - 1 + todas.length) % todas.length], sig = todas[(i + 1) % todas.length];
   return `
     <header class="f-cab">
-      <svg class="f-icono" viewBox="-10 -10 ${n(m.w) + 26} ${n(m.h) + 26}" aria-hidden="true">${dibujo(m)}</svg>
+      <svg class="f-icono tema-claro" viewBox="-10 -10 ${n(m.w) + 26} ${n(m.h) + 26}" aria-hidden="true">${dibujo(m)}</svg>
       <div>
         <h2 id="tm-ficha-nombre" tabindex="-1">${txt(m.nombre)}</h2>
         <p class="f-resumen">${txt(m.resumen)}</p>

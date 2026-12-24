@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" data-tema="iris">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ datos.sitio.titulo }} · Biaani</title>
   <meta name="description" content="Qué es STEAM, el maker space, el aula inteligente, los talleres y los eventos de Biaani, academia STEAM en Oaxaca.">
-  <meta name="theme-color" content="#F4EBDC">
-  <link rel="icon" href="{{ P }}/estatico/img/biaani-isotipo.svg" type="image/svg+xml">
-  <link rel="preload" href="{{ P }}/estatico/fuentes/nunito-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#F4F5F8"> <!-- estilo-fijo: --hueso de temas/iris.css, igual que la página -->
+  <link rel="icon" href="{{ P }}/estatico/img/iris/biaani-isotipo-iris.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ P }}/estatico/fuentes/jost-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ P }}/estatico/tokens.css">
   <link rel="stylesheet" href="{{ P }}/estatico/plataforma.css">
   <link rel="stylesheet" href="{{ P }}/estatico/academia/academia.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/temas/iris.css"> <!-- después: los temas de la página -->
+  <script src="{{ P }}/estatico/temas/modos.js"></script> <!-- sin defer: pone el modo antes de pintar -->
   <script src="{{ P }}/estatico/academia/academia.js" defer></script>
   <script src="{{ P }}/estatico/academia/volver.js" defer></script>
 </head>
@@ -19,8 +21,13 @@
   <header class="ca-cab band">
     <div class="ca-in">
       <div class="ca-arriba">
-        <img src="{{ P }}/estatico/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
-        <a class="ca-volver" href="/" data-volver>← Volver a la página</a>
+        <img src="{{ P }}/estatico/img/iris/biaani-logo-claro-sin-descriptor-iris.svg" alt="Biaani" width="120" height="35" data-logo
+             data-logo-claro="{{ P }}/estatico/img/iris/biaani-logo-claro-sin-descriptor-iris.svg"
+             data-logo-oscuro="{{ P }}/estatico/img/iris/biaani-logo-oscuro-sin-descriptor-iris.svg">
+        <div class="ca-acciones">
+          <a class="ca-volver" href="/" data-volver>← Volver a la página</a>
+          <div class="modos" data-modos></div>
+        </div>
       </div>
       <p class="ca-etiqueta">Academia STEAM · Maker Space</p>
       <h1 id="ca-titulo">{{ datos.sitio.titulo }}</h1>

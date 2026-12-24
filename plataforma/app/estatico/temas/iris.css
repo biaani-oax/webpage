@@ -1,0 +1,171 @@
+/* Temas de la página de inicio dentro de la plataforma: «Iris + Lavanda» y los modos violeta y oscuro.
+   COPIA de sitio/css/tema-iris.css y sitio/css/modos.css (solo variables, letras, botones y el selector).
+   Si cambias la paleta allá, cópiala aquí: python3 sync/temas.py revisa que coincidan.
+   Lo usan las páginas públicas del tour del maker y de Conoce la academia (<html data-tema="iris">);
+   el modo lo pone temas/modos.js con la misma elección que la página (localStorage biaani_modo). */
+
+@font-face {
+  font-family: "Jost";
+  src: url("../fuentes/jost-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fuentes/dm-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("../fuentes/dm-mono-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+
+/* inicio: variables de tema-iris.css */
+html[data-tema="iris"] {
+  --carbon:  #111427;        /* tinta · estilo-fijo: paleta nueva, aún no está en el kit */
+  --hueso:   #F4F5F8;        /* papel · estilo-fijo: ídem */
+  --azul:    #4752C4;        /* color de marca, texto blanco encima · estilo-fijo: ídem */
+  --azul-claro: #5865F2;     /* al pasar el cursor · estilo-fijo: ídem */
+  --verde:   #5E8F78;        /* salvia: etiquetas y progreso, texto tinta encima · estilo-fijo: ídem */
+  --verde-tinta: #3F7360;    /* salvia como texto sobre papel · estilo-fijo: ídem */
+  --naranja: #AE6036;        /* cobre: solo la acción principal, texto blanco encima · estilo-fijo: ídem */
+  --naranja-tinta: var(--naranja);
+  --azul-noche:   #8C95FF;   /* azul sobre tinta · estilo-fijo: ídem */
+  --salvia-noche: #9CDCC0;   /* salvia sobre tinta · estilo-fijo: ídem */
+  --blanco: #FFFFFF;         /* tarjetas y texto de botones · estilo-fijo: ídem */
+
+  --azul-tinte:    color-mix(in srgb, var(--azul) 12%, var(--hueso));
+  --verde-tinte:   color-mix(in srgb, var(--verde) 18%, var(--hueso));
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 14%, var(--hueso));
+  --linea:         color-mix(in srgb, var(--carbon) 14%, transparent);
+
+  --superficie: var(--blanco);
+  --contorno: var(--linea);
+
+  --fuente-titulos: "Jost", "Century Gothic", sans-serif;
+  --fuente-texto:   "Jost", "Century Gothic", sans-serif;
+  --fuente-datos:   "DM Mono", "DejaVu Sans Mono", monospace;
+
+  --trazo: 1px;
+  --radio: 12px;
+  font-synthesis-weight: none;   /* DM Mono solo trae 400 y 500: sin negritas inventadas */
+}
+
+/* fin: variables de tema-iris.css */
+
+/* ---------- letra: delgada y un poco espaciada ---------- */
+[data-tema="iris"] body { font-weight: 400; font-size: 1.125rem; letter-spacing: .015em; }
+[data-tema="iris"] :is(h1, h2, h3) { letter-spacing: .015em; text-wrap: balance; }
+[data-tema="iris"] h1 { font-weight: 200; }
+[data-tema="iris"] h2 { font-weight: 300; }
+[data-tema="iris"] h3 { font-weight: 400; font-size: 1.4rem; }
+[data-tema="iris"] :is(h1, h2) .azul { font-weight: 400; }
+[data-tema="iris"] strong { font-weight: 500; }
+[data-tema="iris"] a { text-decoration-thickness: 1px; }
+[data-tema="iris"] .etiqueta { font-weight: 400; color: var(--azul); letter-spacing: .12em; }
+[data-tema="iris"] .nombre__grande { font-weight: 300; font-size: clamp(1.35rem, 3.8vw, 1.7rem); line-height: 1.4; }
+
+
+/* ---------- botones ---------- */
+[data-tema="iris"] .boton {
+  font-weight: 400; font-size: 1.1rem; letter-spacing: .02em;
+  padding-inline: 1.6rem;
+  color: var(--azul); background: transparent; border-color: currentColor; box-shadow: none;
+  transition: background-color .15s, color .15s;
+}
+[data-tema="iris"] .boton:is(:hover, :active) { transform: none; background: var(--azul); color: var(--blanco); }
+[data-tema="iris"] .boton--cta { background: var(--naranja); border-color: var(--naranja); color: var(--blanco); }
+[data-tema="iris"] .boton--cta:is(:hover, :active) { background: color-mix(in srgb, var(--naranja) 85%, var(--carbon)); }
+[data-tema="iris"] .boton--chico { min-height: 2.5rem; padding-inline: 1.1rem; font-size: 1rem; }
+[data-tema="iris"] .boton img { display: none; }   /* los íconos de color no se leen sobre el cobre */
+
+
+/* inicio: variables de modos.css */
+html[data-tema="iris"][data-modo="violeta"] {
+  color-scheme: dark;
+  --hueso:  #252B7A;         /* fondo · estilo-fijo: paleta nueva, aún no está en el kit */
+  --panel:  #2F3693;         /* tarjetas · estilo-fijo: ídem */
+  --noche:  #1D2266;         /* secciones más oscuras · estilo-fijo: ídem */
+  --linea:  #4048B0;         /* estilo-fijo: ídem */
+  --carbon: #FFFFFF;         /* texto · estilo-fijo: ídem */
+  --azul:   #B4BAFF;         /* acentos y enlaces · estilo-fijo: ídem */
+  --verde:  #9CDCC0;         /* estilo-fijo: ídem */
+  --naranja: #FF9F6B;        /* estilo-fijo: ídem */
+  --cta:    #F4F5F8;         /* botón principal: papel con texto azul · estilo-fijo: ídem */
+  --sobre-cta: #4752C4;      /* estilo-fijo: ídem */
+  --portada-tienda: var(--panel);
+  --portada-aula: #4752C4;   /* estilo-fijo: ídem */
+}
+html[data-tema="iris"][data-modo="aurora"] {
+  color-scheme: dark;
+  --hueso:  #080A18;         /* estilo-fijo: ídem */
+  --panel:  #10142A;         /* estilo-fijo: ídem */
+  --noche:  #05060F;         /* estilo-fijo: ídem */
+  --linea:  #1F2547;         /* estilo-fijo: ídem */
+  --carbon: #E3E7FF;         /* estilo-fijo: ídem */
+  --azul:   #8C95FF;         /* estilo-fijo: ídem */
+  --verde:  #9CDCC0;         /* estilo-fijo: ídem */
+  --naranja: #FF9F6B;        /* estilo-fijo: ídem */
+  --cta: var(--naranja);
+  --sobre-cta: var(--hueso);
+  --portada-tienda: var(--panel);
+  --portada-aula: color-mix(in srgb, #4752C4 45%, var(--hueso));   /* estilo-fijo: ídem */
+}
+html[data-modo] {
+  --azul-claro: var(--azul);
+  --verde-tinta: var(--verde);
+  --azul-noche: var(--azul);
+  --salvia-noche: var(--verde);
+  --verde-tinte:   color-mix(in srgb, var(--verde) 9%, var(--hueso));   /* más bajos que en el claro: si no, se ven cafés y grises */
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 7%, var(--hueso));
+}
+
+/* fin: variables de modos.css */
+
+/* ---------- lo propio de la plataforma ---------- */
+html[data-modo] { --papel: var(--panel); --superficie: var(--panel); --velo: color-mix(in srgb, var(--carbon) 14%, transparent); }
+/* Dibujos con trazos oscuros: conservan su tarjeta clara en los modos violeta y oscuro, como en la página. */
+html[data-modo] :is(.tema-claro, .ca-ilus) {
+  color-scheme: light;
+  --hueso: #F4F5F8;          /* estilo-fijo: el claro de tema-iris.css */
+  --carbon: #111427;         /* estilo-fijo: ídem */
+  --azul: #4752C4;           /* estilo-fijo: ídem */
+  --verde: #5E8F78;          /* estilo-fijo: ídem */
+  --verde-tinta: #3F7360;    /* estilo-fijo: ídem */
+  --naranja: #AE6036;        /* estilo-fijo: ídem */
+  --papel: #FFFFFF;          /* estilo-fijo: ídem */
+  --fondo: var(--hueso); --texto: var(--carbon);
+  --azul-tinte: color-mix(in srgb, var(--azul) 12%, var(--hueso));
+  --verde-tinte: color-mix(in srgb, var(--verde) 18%, var(--hueso));
+  --naranja-tinte: color-mix(in srgb, var(--naranja) 14%, var(--hueso));
+}
+
+/* ---------- selector ---------- */
+.modos__boton {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+  color: var(--azul); background: var(--hueso); border: var(--trazo) solid var(--azul); border-radius: 50%;
+}
+.modos__boton svg { width: 1.3rem; height: 1.3rem; }
+.modos__menu {
+  position: absolute; top: calc(100% + .5rem); right: 0; z-index: 20;
+  width: max-content; margin: 0; padding: .4rem;
+  color: var(--carbon); background: var(--hueso); border: var(--trazo) solid var(--linea); border-radius: var(--radio);
+  box-shadow: 0 8px 28px color-mix(in srgb, black 22%, transparent);
+}
+.modos__menu label { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; padding: .2rem .9rem .2rem .6rem; border-radius: 8px; cursor: pointer; line-height: 1.2; }
+.modos__menu label:hover { background: var(--azul-tinte); }
+.modos__menu label:has(:checked) { background: var(--azul-tinte); font-weight: 500; }
+.modos__menu input { position: absolute; opacity: 0; pointer-events: none; }
+.modos__menu small { display: block; font-size: .85rem; font-weight: 400; }
+.modos__muestra { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--azul); }
+.modos__muestra--claro   { background: #F4F5F8; }   /* estilo-fijo: muestra del modo claro */
+.modos__muestra--violeta { background: #2F3693; }   /* estilo-fijo: muestra del violeta */
+.modos__muestra--aurora  { background: #080A18; }   /* estilo-fijo: muestra del oscuro */
+.modos__muestra--auto    { background: linear-gradient(90deg, #F4F5F8 33%, #2F3693 33% 66%, #080A18 66%); }   /* estilo-fijo: los tres */
+.modos :is(.modos__boton:focus-visible, label:has(:focus-visible)) { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+.modos { position: relative; }

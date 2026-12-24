@@ -39,6 +39,14 @@ Más cosas:
 - O un mp4 que ya esté en el sitio, con su ruta (`/videos/laser.mp4`): se reproduce solo, sin sonido y en bucle. Recomendado: 10 a 20 s, 720p, menos de 5 MB.
 - Vacío: la ficha no muestra recuadro de video.
 
+## Colores y modos
+
+Las dos páginas públicas usan el mismo tema que la página de inicio: paleta «Iris + Lavanda», letra Jost y el selector de modos (claro, violeta, oscuro y automático por hora). Si el visitante ya eligió un modo en la página de inicio, aquí se ve igual. Los planos y dibujos conservan su tarjeta clara en los modos oscuros, como las ilustraciones de la página.
+
+- Archivos: `plataforma/app/estatico/temas/iris.css` y `temas/modos.js`, copias de `sitio/css/tema-iris.css`, `sitio/css/modos.css` y `sitio/js/modos.js`.
+- Si cambias la paleta en `sitio/`, corre `python3 sync/temas.py copiar`. GitHub revisa en cada PR que sigan iguales (`python3 sync/temas.py`).
+- El panel de administración sigue con los colores de la plataforma.
+
 ## Probar sin servidor (las dos páginas)
 
 ```bash
