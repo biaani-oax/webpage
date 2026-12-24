@@ -10,6 +10,12 @@ El asistente aparece abajo a la derecha de la página, se puede tocar y cambia l
 
 Las preguntas escritas las contesta el bot de siempre (pestaña Chatbot). Los botones no usan el modelo de lenguaje: responden al instante aunque esté apagado.
 
+## Mientras espera la respuesta
+
+El chat avanza solo por cinco etapas: al mandar, a los 3, 6, 20 y 45 segundos. Los textos y el interruptor **Variar los textos** están en Panel → **Asistente** → *Mientras espera la respuesta*. Encendido, elige uno al azar sin repetir el anterior. Si el bot no contesta en 90 segundos, el chat invita a escribir por WhatsApp.
+
+Los tiempos y los textos de fábrica viven en `plataforma/app/espera.py`.
+
 ## Poner otro diseño
 
 El diseño actual es `robot`, hecho con el kit de marca. `prueba` es una cara sencilla que sirve de plantilla.

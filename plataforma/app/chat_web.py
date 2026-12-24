@@ -24,7 +24,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from . import chats
+from . import chats, espera
 from .config import CONFIG, PREFIJO
 
 router = APIRouter(prefix=f"{PREFIJO}/chat-web")
@@ -94,7 +94,7 @@ async def estado(request: Request):
     except Exception as e:                    # sin historial la burbuja sigue sirviendo: que no desaparezca
         log.warning("no pude leer la conversación anterior: %s", e.__class__.__name__)
         historial = []
-    datos = {"activo": True, "historial": historial}
+    datos = {"activo": True, "historial": historial, "espera": espera.publico(await espera.ajustes())}
     if _origen_externo(request):
         datos["visitante"] = visitante        # la página lo guarda en su localStorage
     return _con_cookie(JSONResponse(datos), visitante, nuevo)
@@ -116,7 +116,8 @@ async def enviar(request: Request):
     visitante, nuevo = _visitante(request)
 
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=3.0)) as cli:
+        # 90 s: Cloudflare corta a los 100, y así alcanza a llegar nuestro aviso
+        async with httpx.AsyncClient(timeout=httpx.Timeout(90.0, connect=3.0)) as cli:
             r = await cli.post(f"{CONFIG.bot_url}/web/mensaje",
                                headers={"X-Biaani-Token": CONFIG.bot_token},
                                json={"visitante": visitante, "texto": texto})

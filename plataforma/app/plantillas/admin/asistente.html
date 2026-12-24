@@ -51,6 +51,24 @@
     <p><button class="boton boton--cta" type="submit">Guardar</button></p>
   </form>
 
+  <form method="post" action="{{ P }}/admin/asistente/espera" id="espera">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <section class="tarjeta-panel formulario">
+      <h2>Mientras espera la respuesta</h2>
+      <p>Lo que lee la persona en el chat mientras el bot piensa. Un texto por renglón. Si borras todos los de una etapa, vuelven los de fábrica.</p>
+      <label class="interruptor">
+        <input type="checkbox" name="variar" value="1"{% if espera.variar %} checked{% endif %}>
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span><strong>Variar los textos</strong><span class="campo__ayuda">Encendido: elige uno al azar y no repite el anterior. Apagado: siempre el primero de cada etapa.</span></span>
+      </label>
+      {% for c, e in etapas.items() %}
+      <label class="campo"><span class="campo__etiqueta">{{ e[1] }}</span>
+        <textarea name="espera_{{ c }}" rows="4">{{ espera.textos[c]|join('\n') }}</textarea></label>
+      {% endfor %}
+      <p><button class="boton boton--cta" type="submit">Guardar textos</button></p>
+    </section>
+  </form>
+
   <section class="tarjeta-panel">
     <h2>Últimos 30 días</h2>
     <p>Apareció {{ totales.aparece }} {{ 'vez' if totales.aparece == 1 else 'veces' }}, lo tocaron {{ totales.clic }} y usaron sus botones {{ totales.accion }}. Son sumas por día; no se guarda quién fue.</p>

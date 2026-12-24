@@ -93,18 +93,42 @@
     }
   }
 
+  // Mientras el bot piensa: etapas que avanzan solas, con textos cálidos que se editan en el panel
+  // (Asistente → Mientras espera). Al azar, sin repetir el último de cada etapa ni al recargar.
+  let etapas = [{ seg: 0, textos: ["Escribiendo…"] }];
+  const ULTIMOS = "biaani_espera";
+  function elegir(i, textos) {
+    let vistos = {};
+    try { vistos = JSON.parse(localStorage.getItem(ULTIMOS)) || {}; } catch (e) {}
+    const otros = textos.filter((t) => t !== vistos[i]);
+    const t = otros.length ? otros[Math.floor(Math.random() * otros.length)] : textos[0];
+    vistos[i] = t;
+    try { localStorage.setItem(ULTIMOS, JSON.stringify(vistos)); } catch (e) {}
+    return t;
+  }
+  function esperar() {
+    const b = burbuja("sistema", "");
+    const suave = b.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const relojes = etapas.map((et, i) => setTimeout(() => {
+      b.textContent = elegir(i, et.textos);
+      if (suave) b.animate([{ opacity: 0 }, { opacity: 1 }], 250);
+      lista.scrollTop = lista.scrollHeight;
+    }, et.seg * 1000));
+    return () => { relojes.forEach(clearTimeout); b.remove(); };
+  }
+
   async function mandar(texto) {
     enviando = true; enviar.disabled = true;
     anunciar("enviando");
     let bien = false;
     burbuja("user", texto);
-    const escribiendo = burbuja("sistema", "escribiendo…");
+    const terminar = esperar();
     try {
       const r = await fetch(BASE + "/enviar", Object.assign(
         opciones({ "Content-Type": "application/json", "X-Biaani-Chat": "1" }),
         { method: "POST", body: JSON.stringify({ texto }) }));
       const d = await r.json().catch(() => ({}));
-      escribiendo.remove();
+      terminar();
       bien = r.ok;
       if (r.status === 429) burbuja("sistema", "Vas muy rápido 🙂 espera un momento y vuelve a intentar.");
       else if (d.respuesta) { burbuja("assistant", d.respuesta); botones(d.continuar); }
@@ -112,7 +136,7 @@
       else if (r.ok) burbuja("sistema", "Recibimos tu mensaje. Una persona del equipo te contestará aquí pronto.");
       else burbuja("sistema", "No se pudo enviar. Inténtalo de nuevo.");
     } catch (e) {
-      escribiendo.remove();
+      terminar();
       burbuja("sistema", "Sin conexión. Inténtalo de nuevo.");
     }
     enviando = false; enviar.disabled = false; entrada.focus();
@@ -140,6 +164,7 @@
     .then((d) => {
       if (!d.activo) { avisar(d.motivo || "el chat está apagado en la plataforma"); return; }
       if (EXTERNO && d.visitante) guardar(d.visitante);
+      if (Array.isArray(d.espera) && d.espera.length) etapas = d.espera;
       (d.historial || []).forEach((m) => { burbuja(m.rol, m.texto); botones(m.continuar); });
       document.body.append(raiz);
       window.BiaaniChat = {
