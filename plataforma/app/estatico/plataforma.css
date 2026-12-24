@@ -393,3 +393,28 @@ a.persona:hover strong { text-decoration: underline; }
 .aviso + .herramientas-barra, .aviso + .aviso { margin-top: 1rem; }
 .chip--estado { font-size: .72rem; padding: .3rem .6rem; }
 .confirmar { border-color: var(--naranja-tinta); }
+
+/* ---------- estaciones de trabajo ---------- */
+.estaciones { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
+.estaciones__linea { font-family: var(--fuente-datos); font-size: .85rem; margin-bottom: 1rem; }
+.estacion { display: flex; flex-direction: column; gap: .55rem; }
+.estacion h2 { margin: 0; }
+.estacion p { margin: 0; }
+.estacion__cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.estacion__desc, .estacion__ficha { font-size: .85rem; opacity: .8; }
+.estacion__datos { font-family: var(--fuente-datos); font-size: .8rem; }
+.estacion--encendida .estacion__chip { background: var(--verde); }
+.estacion--apagada { opacity: .78; }
+.estacion--encendiendo .estacion__chip, .estacion--apagando .estacion__chip { background: var(--naranja-tinte); }
+.estacion--alerta { outline: 3px solid var(--naranja); outline-offset: 2px; }
+.estacion__servicios { display: flex; flex-wrap: wrap; gap: .35rem; }
+.estacion__servicios .es-caido { background: var(--naranja); }
+.estacion__medidores { display: grid; gap: .35rem; }
+.medidor { display: grid; grid-template-columns: 6.5rem 1fr 7.5rem; align-items: center; gap: .5rem; font-size: .8rem; }
+.medidor__etiqueta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.medidor__pista { height: .6rem; border: 2px solid var(--carbon); border-radius: 999px; overflow: hidden; background: var(--papel); }
+.medidor__relleno { display: block; height: 100%; background: var(--verde); }
+.medidor__relleno.es-medio { background: var(--naranja-tinte); }
+.medidor__relleno.es-alto { background: var(--naranja); }
+.medidor__valor { font-family: var(--fuente-datos); white-space: nowrap; text-align: right; }
+.estacion__acciones { display: flex; gap: .5rem; margin-top: auto; padding-top: .35rem; }
