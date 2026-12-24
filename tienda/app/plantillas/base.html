@@ -14,13 +14,29 @@
 </head>
 <body data-base="{{ P }}">
   {% if DEMO %}<p class="demo">Demo: los pedidos todavía no se envían.</p>{% endif %}
+  <div class="cabecera">
   <header class="barra">
     <a class="barra__logo" href="{{ P }}/" aria-label="Biaani, inicio de la tienda">
       <img src="{{ P }}/marca/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
     </a>
-    <a class="boton boton--chico barra__carrito" href="{{ P }}/carrito">Carrito <span class="cuenta" data-cuenta>0</span></a>
+    <a class="boton boton--chico barra__carrito" href="{{ P }}/carrito" data-abrir-carrito>Carrito <span class="cuenta" data-cuenta>0</span></a>
   </header>
+  {% block menu %}{% endblock %}
+  </div>
   <main class="contenedor">{% block cuerpo %}{% endblock %}</main>
-  <div class="agregado" role="status" aria-live="polite" data-agregado hidden></div>
+  <dialog class="ventana" data-ventana aria-labelledby="ficha-titulo">
+    <div class="ventana__caja" data-caja>
+      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+      <div data-contenido></div>
+    </div>
+  </dialog>
+  <dialog class="lateral" data-lateral aria-labelledby="carrito-titulo">
+    <div class="ventana__caja" data-caja>
+      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+      <h2 id="carrito-titulo">Tu carrito</h2>
+      <div data-carrito></div>
+      <button class="boton boton--chico" type="button" data-cerrar>Seguir comprando</button>
+    </div>
+  </dialog>
 </body>
 </html>

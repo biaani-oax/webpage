@@ -39,6 +39,12 @@ async def precios(skus: list[str]) -> dict[tuple[str, str], list[asyncpg.Record]
     return grupos
 
 
+async def promociones() -> list[asyncpg.Record]:
+    return await _pool.fetch(
+        "SELECT * FROM publico.promociones WHERE vigente_desde <= current_date "
+        "AND (vigente_hasta IS NULL OR vigente_hasta >= current_date) ORDER BY vigente_hasta")
+
+
 async def icono(sku: str) -> asyncpg.Record | None:
     return await _pool.fetchrow("SELECT version, svg FROM publico.iconos WHERE sku = $1", sku)
 
@@ -82,7 +88,11 @@ def _piezas(variante: str, cantidad: int) -> int:
 
 
 async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
-    """Precio de cada renglón, avisos y subtotal."""
+    """Precio de cada renglón, avisos y subtotal.
+
+    Devuelve los renglones en el mismo orden en que llegan. Los que comparten sku y opción
+    (llaveros con nombres distintos) suman sus piezas para el precio por cantidad.
+    """
     juntas: dict[tuple[str, str], int] = {}
     for sku, variante, cantidad in lineas:
         juntas[(sku, variante)] = juntas.get((sku, variante), 0) + cantidad
@@ -93,14 +103,15 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
     for (sku, variante), n in juntas.items():
         piezas[sku] = piezas.get(sku, 0) + _piezas(variante, n)
 
-    salida, subtotal, personalizado, completo = [], Decimal(0), False, True
-    for (sku, variante), n in juntas.items():
+    salida, subtotal, personalizado, completo, aconsejados = [], Decimal(0), False, True, set()
+    for sku, variante, propia in lineas:
+        n = juntas[(sku, variante)]        # el rango se elige con la suma; el importe es de este renglón
         p, rangos = prods.get(sku), tabla.get((sku, variante), [])
         if not p or not rangos:
-            salida.append({"sku": sku, "variante": variante, "cantidad": n, "error": "Ya no está disponible."})
+            salida.append({"sku": sku, "variante": variante, "cantidad": propia, "error": "Ya no está disponible."})
             completo = False
             continue
-        fila = {"sku": sku, "slug": p["slug"], "nombre": p["nombre"], "variante": variante, "cantidad": n}
+        fila = {"sku": sku, "slug": p["slug"], "nombre": p["nombre"], "variante": variante, "cantidad": propia}
         r = next((r for r in rangos if n >= r["cantidad_min"] and (r["cantidad_max"] is None or n <= r["cantidad_max"])), None)
         if r is None:
             mayor = next((x for x in rangos if x["cantidad_min"] > n), None)
@@ -108,13 +119,14 @@ async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
                              if mayor else "Esa cantidad se cotiza aparte.")
             completo = False
         else:
-            importe = r["precio"] * n
+            importe = r["precio"] * propia
             subtotal += importe
             personalizado = personalizado or (p["personalizado"] and not r["sin_pedido_minimo"])
             fila |= {"unitario": dinero(r["precio"]), "importe": dinero(importe), "desde": r["precio_desde"]}
             # ¿Llevar más cuesta igual o menos? (11 llaveros = $330, 12 = $300)
-            mejor = next((x for x in rangos if x["cantidad_min"] > n and x["precio"] * x["cantidad_min"] <= importe), None)
-            if mejor:
+            mejor = next((x for x in rangos if x["cantidad_min"] > n and x["precio"] * x["cantidad_min"] <= r["precio"] * n), None)
+            if mejor and (sku, variante) not in aconsejados:
+                aconsejados.add((sku, variante))
                 m = mejor["cantidad_min"]
                 fila["consejo"] = f"Por {dinero(mejor['precio'] * m)} te llevas {m}."
             if piezas[sku] < p["minimo_piezas"]:

@@ -1,25 +1,184 @@
-// Carrito: el navegador guarda sku, variante y cantidad; los precios los calcula el servidor.
+// Tienda en una sola página: menú por máquina, ventana de producto y carrito lateral.
+// El navegador guarda sku, opción, cantidad, texto y archivo; los precios los calcula el servidor.
 (() => {
-  const BASE = document.body.dataset.base, LLAVE = "biaani-carrito";
-  const leer = () => { try { const c = JSON.parse(localStorage.getItem(LLAVE)); return Array.isArray(c) ? c : []; } catch { return []; } };
-  const guardar = (c) => { localStorage.setItem(LLAVE, JSON.stringify(c)); contar(); };
-  const contar = () => { document.querySelector("[data-cuenta]").textContent = leer().reduce((n, x) => n + x.cantidad, 0); };
+  const BASE = document.body.dataset.base, LLAVE = "biaani-carrito", MAX_MB = 15;
+  const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
   const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
+  const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const icono = (sku) => el("img", { src: `${BASE}/icono/${encodeURIComponent(sku)}.svg`, alt: "" });
   const entera = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 9999 ? n : null; };
+  const nuevoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+  let puntero = "";                        // último en usarse: mouse, touch, pen o teclado
+  addEventListener("pointerdown", (e) => { puntero = e.pointerType; }, { capture: true, passive: true });
+  addEventListener("keydown", () => { puntero = "teclado"; }, true);
+
+  // ---------- datos del carrito ----------
+  const leer = () => {
+    try { const c = JSON.parse(localStorage.getItem(LLAVE)); return Array.isArray(c) ? c.map((x, i) => ({ id: `viejo-${i}`, texto: "", ...x })) : []; }
+    catch { return []; }
+  };
+  const contar = () => { $("[data-cuenta]").textContent = leer().reduce((n, x) => n + x.cantidad, 0); };
+  const guardar = (c) => { localStorage.setItem(LLAVE, JSON.stringify(c)); contar(); };
   const calcular = async (lineas) => {
-    const r = await fetch(`${BASE}/api/carrito`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lineas }) });
+    const r = await fetch(`${BASE}/api/carrito`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lineas: lineas.map(({ sku, variante, cantidad }) => ({ sku, variante, cantidad })) }) });
     if (!r.ok) throw new Error(r.status);
     return r.json();
   };
 
-  // ---------- ficha ----------
-  const form = document.querySelector("[data-comprar]");
-  if (form && form.elements.cantidad) {
-    const total = form.querySelector("[data-total]"), { variante, cantidad } = form.elements;
-    let turno = 0;
+  // Los archivos no caben en localStorage: se quedan en IndexedDB, en este navegador, hasta que haya pedidos
+  const archivos = (() => {
+    let bd;
+    const abrir = () => bd ??= new Promise((si, no) => {
+      const r = indexedDB.open("biaani-tienda", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("archivos");
+      r.onsuccess = () => si(r.result); r.onerror = () => { bd = null; no(r.error); };
+    });
+    const hacer = async (modo, f) => {
+      const t = (await abrir()).transaction("archivos", modo), r = f(t.objectStore("archivos"));
+      return new Promise((si, no) => { t.oncomplete = () => si(r.result); t.onerror = t.onabort = () => no(t.error); });
+    };
+    return {
+      poner: (id, a) => hacer("readwrite", (s) => s.put(a, id)),
+      sacar: (id) => hacer("readonly", (s) => s.get(id)),
+      borrar: (id) => hacer("readwrite", (s) => s.delete(id)).catch(() => {}),
+    };
+  })();
+
+  // ---------- scroll con resorte: rápido al inicio, lento al final ----------
+  let viaje = 0;
+  const frenar = () => { cancelAnimationFrame(viaje); viaje = 0; };
+  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, frenar, { passive: true });
+  const cabecera = $(".cabecera");
+  const irA = (destino) => {
+    frenar();
+    const titulo = $("h2, h3", destino);
+    const meta = () => Math.max(0, Math.min(destino.getBoundingClientRect().top + scrollY - cabecera.offsetHeight - 16,
+      document.documentElement.scrollHeight - innerHeight));
+    const llegar = () => {
+      titulo?.focus({ preventScroll: true });
+      destino.classList.remove("llegaste"); void destino.offsetWidth; destino.classList.add("llegaste");
+    };
+    history.replaceState(history.state, "", `#${destino.id}`);
+    if (quieto()) { scrollTo(0, meta()); llegar(); return; }
+    const desde = scrollY, hasta = meta(), inicio = performance.now(), DURA = 1100;
+    const paso = (t) => {
+      const x = Math.min(1, Math.max(0, (t - inicio) / DURA));
+      const y = x === 1 ? 1 : (1 - Math.exp(-6.5 * x)) / (1 - Math.exp(-6.5));
+      scrollTo(0, desde + (hasta - desde) * y);
+      if (x < 1) viaje = requestAnimationFrame(paso); else { viaje = 0; llegar(); }
+    };
+    viaje = requestAnimationFrame(paso);
+  };
+
+  // ---------- menú de máquinas ----------
+  const menu = $("[data-menu]");
+  if (menu) {
+    const pestanas = $$("[data-pestana]", menu);
+    let espera, conRaton = false;
+    const abrir = (p) => {
+      clearTimeout(espera);
+      for (const x of pestanas) { x.setAttribute("aria-expanded", x === p); x.parentElement.classList.toggle("es-abierta", x === p); }
+    };
+    for (const p of pestanas) {
+      p.parentElement.addEventListener("pointerenter", (e) => {
+        if (e.pointerType !== "mouse") return;
+        // Ir en diagonal hacia el submenú roza otras pestañas: solo cambia si el ratón se queda en una
+        clearTimeout(espera);
+        const otra = pestanas.some((x) => x !== p && x.getAttribute("aria-expanded") === "true");
+        if (otra) espera = setTimeout(abrir, 180, p); else abrir(p);
+      });
+      p.addEventListener("pointerdown", (e) => { conRaton = e.pointerType === "mouse"; });
+      p.addEventListener("click", (e) => {
+        e.preventDefault();
+        // Con ratón el submenú ya está abierto: el clic lleva a la máquina. Con dedo o teclado, lo despliega.
+        if (conRaton && e.detail) { abrir(null); irA($(p.hash)); }
+        else abrir(p.getAttribute("aria-expanded") === "true" ? null : p);
+      });
+    }
+    menu.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") espera = setTimeout(abrir, 220, null); });
+    menu.addEventListener("click", (e) => {
+      const a = e.target.closest(".submenu a");
+      if (a) { e.preventDefault(); abrir(null); irA(document.getElementById(a.hash.slice(1))); }
+    });
+    document.addEventListener("pointerdown", (e) => { if (!menu.contains(e.target)) abrir(null); });
+    menu.addEventListener("focusout", (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) abrir(null); });
+    document.addEventListener("keydown", (e) => {
+      const p = pestanas.find((x) => x.getAttribute("aria-expanded") === "true");
+      if (e.key === "Escape" && p) { abrir(null); if (menu.contains(document.activeElement)) p.focus(); }
+    });
+
+    // Marca la máquina que se está viendo
+    const secciones = $$("[data-maquina]");
+    let activa, pendiente = false;
+    const marcar = () => {
+      pendiente = false;
+      const linea = cabecera.offsetHeight + 60;
+      const alFinal = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const s = alFinal ? secciones.at(-1) : secciones.findLast((x) => x.getBoundingClientRect().top <= linea);
+      if (s === activa) return;
+      activa = s;
+      for (const p of pestanas) p.classList.toggle("es-activa", !!s && p.hash === `#${s.id}`);
+      const p = $(".pestana.es-activa", menu), tira = $(".menu__pestanas", menu);
+      if (p) tira.scrollLeft = p.offsetLeft - (tira.clientWidth - p.offsetWidth) / 2;
+    };
+    addEventListener("scroll", () => { if (!pendiente) { pendiente = true; requestAnimationFrame(marcar); } }, { passive: true });
+    marcar();
+  }
+
+  // ---------- ventanas: se abren y se minimizan sobre la misma página ----------
+  const ventana = $("[data-ventana]"), lateral = $("[data-lateral]");
+  let origen = null;                       // la tarjeta de donde salió la ventana
+  const animar = (d, abre) => {
+    const caja = $("[data-caja]", d);
+    if (quieto()) return Promise.resolve();
+    let lejos = { transform: "translateX(100%)" };
+    if (d === ventana) {
+      const c = caja.getBoundingClientRect(), o = origen?.getBoundingClientRect();
+      lejos = o ? { opacity: 0, transform: `translate(${o.x + o.width / 2 - c.x - c.width / 2}px, ${o.y + o.height / 2 - c.y - c.height / 2}px) scale(.25)` }
+        : { opacity: 0, transform: "scale(.9)" };
+    }
+    const cerca = { opacity: 1, transform: "none" };
+    return caja.animate(abre ? [lejos, cerca] : [cerca, lejos],
+      { duration: abre ? 420 : 260, easing: abre ? "cubic-bezier(.16, 1, .3, 1)" : "ease-in", fill: abre ? "none" : "forwards" }).finished.catch(() => {});
+  };
+  const mostrar = (d) => {
+    if (d.open) return;
+    d.showModal();
+    // El botón «atrás» del teléfono cierra la ventana en vez de salir de la tienda
+    if (!history.state?.ventana) history.pushState({ ventana: true }, "");
+    animar(d, true);
+  };
+  const cerrar = async (d, { cambiar = false, atras = false } = {}) => {
+    if (!d.open || d.cerrando) return;
+    d.cerrando = true;
+    await animar(d, false);
+    d.close();
+    d.cerrando = false;
+    for (const a of $("[data-caja]", d).getAnimations()) a.cancel();
+    if (d === ventana) { limpiar(); $("[data-contenido]").replaceChildren(); }
+    if (!cambiar && !atras && history.state?.ventana) history.back();
+  };
+  for (const d of [ventana, lateral]) {
+    d.addEventListener("cancel", (e) => { e.preventDefault(); cerrar(d); });
+    d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cerrar]")) cerrar(d); });
+  }
+  addEventListener("popstate", () => { cerrar(ventana, { atras: true }); cerrar(lateral, { atras: true }); });
+  const abrirCarrito = async () => { await cerrar(ventana, { cambiar: true }); mostrar(lateral); pintar(); };
+  $("[data-abrir-carrito]").addEventListener("click", (e) => { e.preventDefault(); abrirCarrito(); });
+
+  // ---------- ficha de producto ----------
+  let limpiar = () => {};
+  const activar = (form) => {
+    if (!form?.elements.cantidad) return;
+    const total = $("[data-total]", form), listo = $("[data-listo]", form), muestra = $("[data-muestra]", form);
+    const { variante, cantidad, texto, archivo } = form.elements;
+    const enVentana = ventana.contains(form), caja = $("[data-caja]", ventana);
+    let turno = 0, url = null, reloj, agregado = false, guardando = false;
     const linea = () => ({ sku: form.dataset.sku, variante: variante.value, cantidad: entera(cantidad.value) });
-    const mostrar = async () => {
+    const precio = async () => {
       const yo = ++turno, x = linea();
       if (!x.cantidad) { total.textContent = "Escribe una cantidad."; return; }
       try {
@@ -30,54 +189,139 @@
         if (f.consejo) total.append(el("small", { className: "bien", textContent: f.consejo }));
       } catch { if (yo === turno) total.textContent = "No pudimos calcular el precio."; }
     };
-    if (variante.tagName === "SELECT") variante.addEventListener("change", () => { cantidad.value = variante.selectedOptions[0].dataset.min; mostrar(); });
-    cantidad.addEventListener("input", mostrar);
-    form.addEventListener("submit", (ev) => {
+    const verImagen = () => {
+      if (url) URL.revokeObjectURL(url);
+      url = null;
+      const a = archivo?.files[0], error = $("[data-archivo-error]", form);
+      if (!muestra) return;
+      muestra.hidden = true; error.textContent = "";
+      if (a && a.size > MAX_MB * 1024 * 1024) {
+        archivo.value = ""; error.textContent = `Pesa más de ${MAX_MB} MB. Mejor mándalo después por WhatsApp.`;
+      } else if (a?.type.startsWith("image/")) {
+        url = URL.createObjectURL(a); muestra.src = url;
+        muestra.onload = () => { muestra.hidden = false; };   // HEIC y otros que el navegador no abre: sin muestra
+      }
+    };
+    // Si después de agregar sigue editando, la ventana ya no se cierra sola
+    const seguir = () => { clearTimeout(reloj); agregado = false; listo.hidden = true; };
+    const alSalir = (e) => { if (agregado && e.pointerType === "mouse") cerrar(ventana); };
+    if (enVentana) caja.addEventListener("pointerleave", alSalir);
+    limpiar = () => { clearTimeout(reloj); caja.removeEventListener("pointerleave", alSalir); if (url) URL.revokeObjectURL(url); limpiar = () => {}; };
+
+    if (variante.tagName === "SELECT") variante.addEventListener("change", () => { cantidad.value = variante.selectedOptions[0].dataset.min; precio(); });
+    cantidad.addEventListener("input", precio);
+    archivo?.addEventListener("change", verImagen);
+    form.addEventListener("input", seguir);
+    form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const x = linea(), c = leer();
-      const ya = c.find((y) => y.sku === x.sku && y.variante === x.variante);
+      if (guardando) return;
+      guardando = true;
+      const x = { id: nuevoId(), ...linea(), texto: texto?.value.trim() ?? "" }, a = archivo?.files[0];
+      let nota = "";
+      if (a) {
+        try { await archivos.poner(x.id, a); x.archivo = a.name; }
+        catch { nota = " No se pudo guardar tu archivo; lo pedimos por WhatsApp."; }
+      }
+      const c = leer();
+      // Se juntan solo los renglones idénticos; con otro nombre o con archivo van aparte
+      const ya = !x.archivo && c.find((y) => y.sku === x.sku && y.variante === x.variante && y.texto === x.texto && !y.archivo);
       if (ya) ya.cantidad = Math.min(9999, ya.cantidad + x.cantidad); else c.push(x);
       guardar(c);
-      const aviso = document.querySelector("[data-agregado]");
-      aviso.replaceChildren(icono(x.sku), el("span", {}, `Agregado: ${x.cantidad} × ${form.dataset.nombre}`));
-      aviso.hidden = false;
-      clearTimeout(aviso.t); aviso.t = setTimeout(() => { aviso.hidden = true; }, 3500);
+      guardando = false;
+      if (texto) texto.value = "";
+      if (archivo) { archivo.value = ""; verImagen(); }
+      const ver = el("button", { type: "button", className: "boton boton--chico", textContent: "Ver carrito" });
+      ver.addEventListener("click", abrirCarrito);
+      listo.replaceChildren(icono(x.sku), el("strong", { textContent: `Agregado: ${x.cantidad} × ${form.dataset.nombre}.${nota}` }), ver);
+      if (enVentana) listo.append(el("button", { type: "button", className: "boton boton--chico", textContent: "Seguir comprando" }));
+      if (enVentana) listo.lastChild.addEventListener("click", () => cerrar(ventana));
+      listo.hidden = false;
+      listo.scrollIntoView({ block: "nearest", behavior: quieto() ? "auto" : "smooth" });
+      agregado = true;
+      // Sin ratón no hay «salir de la ventana»: se minimiza sola
+      clearTimeout(reloj);
+      if (enVentana && !nota && (puntero === "touch" || puntero === "pen")) reloj = setTimeout(() => { if (agregado) cerrar(ventana); }, 2500);
     });
-    mostrar();
-  }
+    precio();
+  };
+
+  const abrirFicha = async (tarjeta) => {
+    if (tarjeta.dataset.cargando) return;
+    tarjeta.dataset.cargando = "1";
+    try {
+      const r = await fetch(`${tarjeta.pathname}?parte=1`);
+      if (!r.ok) throw new Error(r.status);
+      $("[data-contenido]").innerHTML = await r.text();       // plantilla propia, ya escapada por el servidor
+    } catch { location.href = tarjeta.href; return; }
+    finally { delete tarjeta.dataset.cargando; }
+    const form = $("[data-comprar]", ventana), { variante, cantidad } = tarjeta.dataset;
+    if (variante !== undefined && form.elements.variante?.tagName === "SELECT") {
+      form.elements.variante.value = variante;
+      form.elements.cantidad.value = form.elements.variante.selectedOptions[0].dataset.min;
+    }
+    if (cantidad) form.elements.cantidad.value = cantidad;
+    origen = tarjeta;
+    mostrar(ventana);
+    $("[data-caja]", ventana).scrollTop = 0;
+    activar(form);
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("a[data-ficha]");
+    if (!t || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); abrirFicha(t);
+  });
 
   // ---------- carrito ----------
-  const caja = document.querySelector("[data-carrito]");
+  const cajaCarrito = $("[data-carrito]");
+  let vuelta = 0, urls = [];
   const pintar = async () => {
-    const c = leer();
-    if (!c.length) { caja.replaceChildren(el("p", { textContent: "Tu carrito está vacío." })); return; }
+    const yo = ++vuelta, c = leer();
+    if (!c.length) { cajaCarrito.replaceChildren(el("p", { textContent: "Tu carrito está vacío." })); return; }
     let r;
     try { r = await calcular(c); }
-    catch { caja.replaceChildren(el("p", { className: "aviso aviso--error", textContent: "No pudimos cargar el carrito. Intenta de nuevo." })); return; }
-    const mismo = (f) => (y) => y.sku === f.sku && y.variante === f.variante;
-    const filas = r.lineas.map((f) => {
-      const texto = el("div", {}, el("strong", { textContent: f.nombre || f.sku }));
+    catch { if (yo === vuelta) cajaCarrito.replaceChildren(el("p", { className: "aviso aviso--error", textContent: "No pudimos cargar el carrito. Intenta de nuevo." })); return; }
+    if (yo !== vuelta) return;
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    const filas = r.lineas.map((f, i) => {
+      const x = c[i], nombre = f.nombre || f.sku, img = icono(f.sku);
+      const texto = el("div", {}, el("strong", { textContent: nombre }));
       if (f.variante) texto.append(el("p", { textContent: f.variante }));
+      if (x.texto) texto.append(el("p", { className: "pedido-texto", textContent: `«${x.texto}»` }));
+      if (x.archivo) {
+        texto.append(el("p", { className: "dato", textContent: `Archivo: ${x.archivo}` }));
+        archivos.sacar(x.id).then((a) => {
+          if (yo !== vuelta || !a?.type.startsWith("image/")) return;
+          const u = URL.createObjectURL(a); urls.push(u);
+          const foto = el("img", { src: u, alt: "Tu imagen", className: "es-foto" });
+          foto.onload = () => img.replaceWith(foto);
+        }).catch(() => {});
+      }
+      if (!x.texto && !x.archivo) texto.append(el("p", { className: "dato", textContent: "Lo que falte lo vemos por WhatsApp" }));
       if (f.unitario) texto.append(el("p", { className: "dato", textContent: `${f.unitario} c/u` }));
       const n = el("input", { type: "number", min: 1, max: 9999, value: f.cantidad });
-      n.setAttribute("aria-label", `Cantidad de ${f.nombre || f.sku}`);
+      n.setAttribute("aria-label", `Cantidad de ${nombre}`);
       n.addEventListener("change", () => {
         const v = entera(n.value); if (!v) { n.value = f.cantidad; return; }
-        const k = leer(); k.find(mismo(f)).cantidad = v; guardar(k); pintar();
+        const k = leer(), y = k.find((z) => z.id === x.id); if (y) y.cantidad = v; guardar(k); pintar();
       });
       const quitar = el("button", { type: "button", className: "quitar", textContent: "Quitar" });
-      quitar.addEventListener("click", () => { const m = mismo(f); guardar(leer().filter((y) => !m(y))); pintar(); });
+      quitar.setAttribute("aria-label", `Quitar ${nombre}`);
+      quitar.addEventListener("click", () => { guardar(leer().filter((z) => z.id !== x.id)); if (x.archivo) archivos.borrar(x.id); pintar(); });
       const abajo = el("div", { className: "renglon__abajo" }, n, quitar);
       if (f.error) abajo.append(el("span", { className: "mal", textContent: f.error }));
       if (f.consejo) abajo.append(el("span", { className: "bien", textContent: f.consejo }));
-      return el("div", { className: "renglon" }, icono(f.sku), texto,
+      return el("div", { className: "renglon" }, img, texto,
         el("p", { className: "renglon__importe", textContent: f.importe ? (f.desde ? "desde " : "") + f.importe : "—" }), abajo);
     });
     const resumen = el("div", { className: "resumen" }, el("p", { className: "suma", textContent: `Subtotal: ${r.subtotal}` }));
     if (r.aviso) resumen.append(el("p", { className: "mal", textContent: r.aviso }));
+    resumen.append(el("p", { className: "nota-wa", textContent: "El seguimiento es por WhatsApp: ahí completas lo que falte y puedes cambiar tu imagen hasta que la confirmes." }));
     resumen.append(el("button", { className: "boton boton--cta", type: "button", disabled: true, textContent: "Hacer pedido (próximamente)" }));
-    caja.replaceChildren(...filas, resumen);
+    cajaCarrito.replaceChildren(...filas, resumen);
   };
-  if (caja) pintar();
+
+  activar($("main [data-comprar]"));       // página directa de un producto
+  if (location.hash === "#carrito") { history.replaceState(null, "", location.pathname); abrirCarrito(); }
+  addEventListener("storage", contar);
   contar();
 })();

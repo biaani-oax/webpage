@@ -1,25 +1,47 @@
 {% extends "base.html" %}{% from "_imagen.html" import imagen with context %}
+{% block menu %}
+<nav class="menu" aria-label="Máquinas" data-menu>
+  <ul class="menu__pestanas">
+    {% for m in maquinas %}
+    <li>
+      <a class="pestana" href="#{{ m.ancla }}" data-pestana aria-expanded="false" aria-controls="sub-{{ m.ancla }}">{{ m.nombre }}</a>
+      <div class="submenu" id="sub-{{ m.ancla }}">
+        <a class="chip chip--todo" href="#{{ m.ancla }}">Ver todo</a>
+        {% for s in m.subtipos %}<a class="chip" href="#{{ m.ancla }}-{{ s.ancla }}">{{ s.nombre }}</a>{% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endblock %}
 {% block cuerpo %}
 <h1 class="titulo-pagina">Tienda</h1>
-<nav class="categorias" aria-label="Categorías">
-  {% for g in grupos %}<a class="chip" href="#{{ g.ancla }}">{{ g.nombre }}</a>{% endfor %}
-</nav>
-{% for g in grupos %}
-<section id="{{ g.ancla }}" class="categoria">
-  <h2>{{ g.nombre }}</h2>
-  <div class="productos">
-    {% for p in g.productos %}
-    <a class="producto" href="{{ P }}/producto/{{ p.slug }}">
-      <span class="producto__img tono-{{ loop.index0 % 3 }}">{{ imagen(p) }}</span>
-      <strong>{{ p.nombre }}</strong>
-      <span class="dato">{% if p.precio_desde is not none %}desde {{ p.precio_desde|dinero }}{% else %}Por cotizar{% endif %}</span>
-    </a>
+{% for m in maquinas %}
+<section id="{{ m.ancla }}" class="maquina" data-maquina>
+  <h2 tabindex="-1">{{ m.nombre }}</h2>
+  <div class="subtipos">
+    {% for s in m.subtipos %}
+    {% set n = [s.tarjetas|length, 4]|min %}
+    <section id="{{ m.ancla }}-{{ s.ancla }}" class="subtipo subtipo--{{ n }}">
+      <h3 tabindex="-1">{{ s.nombre }}</h3>
+      <div class="productos">
+        {% for t in s.tarjetas %}
+        <a class="producto" href="{{ P }}/producto/{{ t.p.slug }}" data-ficha
+           {%- if t.variante %} data-variante="{{ t.variante }}"{% endif %}{% if t.cantidad %} data-cantidad="{{ t.cantidad }}"{% endif %}>
+          <span class="producto__img tono-{{ loop.index0 % 3 }}">{{ imagen(t.p) }}</span>
+          <strong>{{ t.titulo }}</strong>
+          {% if t.texto %}<span class="producto__texto">{{ t.texto }} Se aplica al confirmar el pedido; el carrito no lo descuenta.</span>{% endif %}
+          <span class="dato">{{ t.dato }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
     {% endfor %}
   </div>
 </section>
 {% endfor %}
 {% if DEMO %}
-<section class="categoria">
+<section class="maquina">
   <h2>Solo para Biaani</h2>
   <div class="productos">
     <a class="producto producto--nuevo" href="{{ P }}/alta"><span class="producto__img" aria-hidden="true">+</span><strong>Dar de alta un producto</strong><span class="dato">Próximamente</span></a>

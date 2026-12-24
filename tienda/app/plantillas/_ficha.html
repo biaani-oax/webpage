@@ -1,0 +1,49 @@
+{% from "_imagen.html" import imagen with context %}
+<div class="ficha">
+  <div class="ficha__img tono-0">{{ imagen(p) }}</div>
+  <div>
+    <p class="etiqueta">{{ p.categoria }}</p>
+    <h1 id="ficha-titulo">{{ p.nombre }}</h1>
+    <p class="bajada">{{ p.descripcion_larga or p.descripcion_corta or '' }}</p>
+    {% if p.que_incluye %}<p><strong>Incluye:</strong> {{ p.que_incluye }}</p>{% endif %}
+    {% if p.requiere_del_cliente %}<p><strong>Necesitamos:</strong> {{ p.requiere_del_cliente }}</p>{% endif %}
+    <form class="comprar" data-comprar data-sku="{{ p.sku }}" data-nombre="{{ p.nombre }}">
+      {% if variantes|length > 1 %}
+      <label>Opción
+        <select name="variante">{% for v in variantes %}<option value="{{ v.nombre }}" data-min="{{ v.rangos[0].cantidad_min }}">{{ v.nombre }}</option>{% endfor %}</select>
+      </label>
+      {% elif variantes %}<input type="hidden" name="variante" value="{{ variantes[0].nombre }}">{% endif %}
+      {% if variantes %}
+      <label>Cantidad ({{ plural(p.unidad, 2) }})
+        <input type="number" name="cantidad" min="1" max="9999" step="1" inputmode="numeric" required
+               value="{{ variantes[0].rangos[0].cantidad_min }}">
+      </label>
+      {% if personalizar %}
+      <fieldset class="personalizar">
+        <legend>Personalízalo <small>(puedes dejarlo para después)</small></legend>
+        <label>Nombre, frase o indicaciones
+          <textarea name="texto" rows="2" maxlength="300"></textarea>
+        </label>
+        <label>Imagen o archivo
+          <input type="file" name="archivo" accept="image/*,.pdf,.svg">
+        </label>
+        <p class="mal" data-archivo-error role="alert"></p>
+        <img class="muestra" data-muestra alt="Vista previa de tu imagen" hidden>
+        <p class="nota-wa"><strong>¿No tienes el archivo a la mano?</strong> Agrega el producto de todos modos: te lo pedimos después por WhatsApp. Ahí le damos seguimiento a tu pedido, completas lo que falte y puedes cambiar la imagen hasta que confirmes que es la que quieres.</p>
+      </fieldset>
+      {% endif %}
+      <p class="total" data-total aria-live="polite"></p>
+      <button class="boton boton--cta" type="submit">Agregar al carrito</button>
+      <div class="listo" data-listo role="status" hidden></div>
+      {% endif %}
+    </form>
+    {% if variantes %}
+    <table class="precios"><caption>Precios</caption>
+      {% for v in variantes %}{% for r in v.rangos %}
+      <tr>{% if variantes|length > 1 %}<th scope="row">{{ v.nombre if loop.first }}</th>{% endif %}<td>{{ rango(r, p.unidad) }}</td><td>{{ r|precio }}</td></tr>
+      {% endfor %}{% endfor %}
+    </table>
+    {% endif %}
+    <p class="letra-chica">{% if p.minimo_piezas > 1 %}Mínimo {{ p.minimo_piezas }} {{ plural(p.unidad, p.minimo_piezas) }}. {% endif %}{% if p.entrega_dias_max %}Entrega en {{ p.entrega_dias_min }} a {{ p.entrega_dias_max }} días.{% endif %}</p>
+  </div>
+</div>

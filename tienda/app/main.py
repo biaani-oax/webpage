@@ -1,9 +1,7 @@
-"""Tienda demo de Biaani: catálogo, ficha y carrito. Solo lee la base; todavía no crea pedidos."""
+"""Tienda demo de Biaani: una sola página con catálogo, ventana de producto y carrito. Solo lee la base; todavía no crea pedidos."""
 import os
-import re
 import sys
 from contextlib import asynccontextmanager
-from itertools import groupby
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,6 +13,7 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as ErrorHTTP
 
 from . import catalogo as cat
+from . import menu
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
@@ -22,7 +21,7 @@ load_dotenv(RAIZ / ".env")
 P = "/tienda"
 DSN = (os.getenv("TIENDA_DATABASE_URL") or "").strip()
 DEMO = os.getenv("TIENDA_DEMO", "0") == "1"
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; "
        "connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 
 
@@ -69,22 +68,22 @@ async def raiz():
 
 @app.get(f"{P}/", response_class=HTMLResponse)
 async def inicio(request: Request):
-    prods = sorted(await cat.productos(), key=lambda p: not p["destacado"])
-    orden = list(dict.fromkeys(p["categoria"] for p in await cat.productos()))
-    prods.sort(key=lambda p: orden.index(p["categoria"]))
-    grupos = [{"nombre": n, "ancla": re.sub(r"\W+", "-", n.lower()), "productos": list(g)}
-              for n, g in groupby(prods, key=lambda p: p["categoria"])]
-    return tpl.TemplateResponse(request, "inicio.html", {"grupos": grupos})
+    prods = await cat.productos()
+    precios = await cat.precios([p["sku"] for p in prods])
+    maquinas = menu.armar(prods, precios, await cat.promociones(), cat.dinero, cat.plural)
+    return tpl.TemplateResponse(request, "inicio.html", {"maquinas": maquinas})
 
 
 @app.get(P + "/producto/{slug}", response_class=HTMLResponse)
-async def ficha(request: Request, slug: str):
+async def ficha(request: Request, slug: str, parte: bool = False):
+    """Página completa (enlace directo o sin JavaScript); con ?parte=1, solo lo que va en la ventana."""
     p = await cat.producto(slug)
     if not p:
         raise HTTPException(404)
     grupos = await cat.precios([p["sku"]])
     variantes = [{"nombre": v, "rangos": r} for (_, v), r in grupos.items()]
-    return tpl.TemplateResponse(request, "producto.html", {"p": p, "variantes": variantes})
+    return tpl.TemplateResponse(request, "_ficha.html" if parte else "producto.html", {
+        "p": p, "variantes": variantes, "personalizar": p["sku"] not in menu.SIN_PERSONALIZAR})
 
 
 @app.get(P + "/icono/{sku}.svg")
@@ -97,9 +96,9 @@ async def icono(sku: str):
         "Cache-Control": "public, max-age=300", "ETag": f'"{i["version"]}"'})
 
 
-@app.get(f"{P}/carrito", response_class=HTMLResponse)
-async def carrito(request: Request):
-    return tpl.TemplateResponse(request, "carrito.html", {})
+@app.get(f"{P}/carrito")
+async def carrito():
+    return RedirectResponse(f"{P}/#carrito")       # el carrito se abre sobre la misma página
 
 
 @app.get(f"{P}/alta", response_class=HTMLResponse)
