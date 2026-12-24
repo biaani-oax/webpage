@@ -1,0 +1,322 @@
+{
+  "version": 2,
+  "sitio": {
+    "titulo": "Recorre nuestro maker space",
+    "subtitulo": "Así se ve el taller desde arriba. Cada máquina tiene su ficha: qué hace, cómo funciona y qué productos salen de ella.",
+    "pista": "Pasa el cursor sobre una máquina y haz clic para ver su ficha. En el celular, solo tócala. Con teclado: Tab y Enter.",
+    "tienda": "-definir-"
+  },
+  "plano": {
+    "ancho": 1200,
+    "alto": 760
+  },
+  "espacio": {
+    "x": 40,
+    "y": 40,
+    "w": 1120,
+    "h": 680
+  },
+  "maquinas": [
+    {
+      "id": "laser",
+      "nombre": "Cortadora láser",
+      "tipo": "laser",
+      "x": 75,
+      "y": 600,
+      "w": 215,
+      "h": 90,
+      "etiqueta": "arriba",
+      "resumen": "Corta y graba con un rayo de luz muy concentrado.",
+      "que_hace": "Corta y graba dibujos, nombres y fotos sobre madera, acrílico, cartón y piel, con mucho detalle y bordes limpios.",
+      "como_funciona": [
+        "Preparamos el diseño en la computadora: las líneas que se cortan y las zonas que se graban.",
+        "Unos espejos llevan el rayo láser hasta una cabeza que se mueve sobre la mesa.",
+        "Donde el rayo toca, quema una línea muy delgada: si pasa despacio corta, si pasa rápido solo marca."
+      ],
+      "productos": [
+        "Llaveros",
+        "Letreros personalizados",
+        "Cajas y organizadores",
+        "Rompecabezas",
+        "Reconocimientos en acrílico",
+        "Invitaciones"
+      ],
+      "materiales": [
+        "Madera",
+        "MDF",
+        "Acrílico",
+        "Cartón",
+        "Piel"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-"
+    },
+    {
+      "id": "cnc",
+      "nombre": "Router CNC",
+      "tipo": "cnc",
+      "x": 75,
+      "y": 265,
+      "w": 180,
+      "h": 190,
+      "resumen": "Talla y corta madera con una broca que gira muy rápido.",
+      "que_hace": "Corta, talla y graba piezas grandes de madera, MDF y acrílico. Puede hacer letras en relieve, figuras con volumen y piezas para armar muebles.",
+      "como_funciona": [
+        "Hacemos el dibujo o el modelo en la computadora.",
+        "Un programa lo convierte en el camino que debe seguir la broca.",
+        "La máquina mueve la broca de un lado a otro y de arriba hacia abajo, quitando material poco a poco hasta que aparece la pieza."
+      ],
+      "productos": [
+        "Letreros tallados",
+        "Tablas de picar grabadas",
+        "Muebles pequeños",
+        "Juguetes de madera",
+        "Cuadros en relieve"
+      ],
+      "materiales": [
+        "Madera",
+        "MDF",
+        "Triplay",
+        "Acrílico"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-",
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "impresion3d",
+      "nombre": "Impresoras 3D",
+      "tipo": "impresora3d",
+      "cantidad": 2,
+      "x": 75,
+      "y": 75,
+      "w": 165,
+      "h": 140,
+      "resumen": "Dos impresoras que construyen objetos capa por capa con plástico derretido.",
+      "que_hace": "Convierten un modelo de la computadora en un objeto real que puedes tomar con la mano: figuras, piezas de repuesto, prototipos o partes para robots. La A1 hace piezas más grandes; la A1 mini, piezas chicas y rápidas.",
+      "como_funciona": [
+        "Diseñamos el objeto en 3D o descargamos uno ya hecho.",
+        "Un programa lo rebana en cientos de capas muy delgadas.",
+        "La boquilla caliente derrite un hilo de plástico y dibuja cada capa encima de la anterior hasta terminar la pieza."
+      ],
+      "productos": [
+        "Figuras y llaveros",
+        "Macetas",
+        "Soportes para celular",
+        "Piezas de repuesto",
+        "Prototipos",
+        "Partes para robots"
+      ],
+      "materiales": [
+        "PLA",
+        "PETG",
+        "-definir-"
+      ],
+      "modelo": "Bambu Lab A1 y Bambu Lab A1 mini",
+      "video": "-definir-",
+      "rotulos": [
+        "A1",
+        "A1 mini"
+      ],
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "cricut",
+      "nombre": "Cricut",
+      "tipo": "cricut",
+      "x": 265,
+      "y": 75,
+      "w": 180,
+      "h": 105,
+      "resumen": "Corta vinil, papel y tela con una cuchilla muy fina.",
+      "que_hace": "Recorta formas y letras en vinil, papel, cartulina y tela. Es ideal para stickers, decoración y diseños para planchar en ropa.",
+      "como_funciona": [
+        "Elegimos o dibujamos el diseño en la computadora o en la tableta.",
+        "Pegamos el material sobre una base adherente y la metemos a la máquina.",
+        "Una cuchilla pequeña recorre el contorno del diseño y corta solo lo necesario."
+      ],
+      "productos": [
+        "Stickers",
+        "Playeras con vinil textil",
+        "Decoración para fiestas",
+        "Tarjetas",
+        "Toppers para pastel",
+        "Etiquetas"
+      ],
+      "materiales": [
+        "Vinil adhesivo",
+        "Vinil textil",
+        "Papel",
+        "Cartulina",
+        "Tela"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-",
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "ia",
+      "nombre": "Estaciones de trabajo con IA",
+      "tipo": "ia",
+      "cantidad": 3,
+      "x": 460,
+      "y": 75,
+      "w": 320,
+      "h": 120,
+      "resumen": "Tres computadoras para crear con inteligencia artificial.",
+      "que_hace": "Aquí diseñamos, programamos y creamos imágenes, videos y asistentes con inteligencia artificial. Muchos de los diseños que salen de las otras máquinas empiezan en estas computadoras.",
+      "como_funciona": [
+        "Le explicamos con palabras a la computadora lo que queremos: una imagen, un texto, un video o una idea.",
+        "El programa de inteligencia artificial, que aprendió de millones de ejemplos, propone un resultado.",
+        "Lo revisamos, lo corregimos y lo usamos en diseños, cursos o productos."
+      ],
+      "productos": [
+        "Diseños para láser y sublimación",
+        "Videos y animaciones",
+        "Asistentes y chatbots",
+        "Cursos de inteligencia artificial"
+      ],
+      "herramientas": [
+        "-definir-"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-",
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "sublimacion",
+      "nombre": "Sublimación",
+      "tipo": "sublimacion",
+      "x": 885,
+      "y": 75,
+      "w": 240,
+      "h": 125,
+      "resumen": "Pasa diseños a tazas y playeras usando calor.",
+      "que_hace": "Estampa fotos y diseños a todo color sobre tazas, termos, playeras de poliéster y otros objetos. El diseño queda dentro del material y no se despega.",
+      "como_funciona": [
+        "Imprimimos el diseño con una tinta especial sobre un papel de transferencia.",
+        "Colocamos el papel sobre la taza o la playera dentro de la plancha.",
+        "El calor convierte la tinta en vapor, que entra en el material y se queda ahí para siempre."
+      ],
+      "productos": [
+        "Tazas",
+        "Termos",
+        "Playeras",
+        "Gorras",
+        "Mousepads",
+        "Cojines"
+      ],
+      "materiales": [
+        "Cerámica con recubrimiento",
+        "Poliéster",
+        "Aluminio",
+        "-definir-"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-",
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "pantalla",
+      "nombre": "Pantalla y pintarrón",
+      "tipo": "pantalla",
+      "x": 1085,
+      "y": 225,
+      "w": 50,
+      "h": 210,
+      "etiqueta": "abajo-der",
+      "resumen": "Donde explicamos en los cursos y presentamos proyectos.",
+      "que_hace": "Es el frente de la sala: en la pantalla mostramos diseños, videos y programas, y en el pintarrón dibujamos ideas y resolvemos dudas a mano.",
+      "como_funciona": [
+        "Conectamos la computadora a la pantalla para que todos vean lo mismo.",
+        "En el pintarrón explicamos paso a paso con dibujos y esquemas.",
+        "El grupo sigue la clase desde la mesa de ensamblado, justo enfrente."
+      ],
+      "productos": [
+        "Cursos y talleres",
+        "Presentaciones de proyectos",
+        "Asesorías"
+      ],
+      "video": ""
+    },
+    {
+      "id": "robotica",
+      "nombre": "Estación de robótica",
+      "tipo": "robotica",
+      "x": 880,
+      "y": 600,
+      "w": 245,
+      "h": 90,
+      "etiqueta": "arriba",
+      "resumen": "Aquí se arman, programan y prueban robots.",
+      "que_hace": "Es la mesa donde los robots cobran vida: se arman con motores y sensores, se programan desde la computadora y se prueban en la pista. También se arman y reparan circuitos con Arduino y Raspberry Pi.",
+      "como_funciona": [
+        "Armamos el robot con su estructura, motores, ruedas y sensores.",
+        "Conectamos el circuito y medimos con el multímetro que la electricidad llegue a donde debe.",
+        "Lo programamos desde la computadora y lo probamos hasta que haga lo que queremos."
+      ],
+      "productos": [
+        "Kits de robótica y electrónica",
+        "Carritos seguidores de línea",
+        "Proyectos con Arduino y Raspberry Pi",
+        "Cursos de robótica para niños y jóvenes"
+      ],
+      "herramientas": [
+        "Cautín",
+        "Multímetro",
+        "Fuente de poder",
+        "-definir-"
+      ],
+      "modelo": "-definir-",
+      "video": "-definir-"
+    },
+    {
+      "id": "mesa-ensamblado",
+      "nombre": "Mesa de ensamblado",
+      "tipo": "mesa",
+      "sillas": 8,
+      "x": 480,
+      "y": 295,
+      "w": 420,
+      "h": 175,
+      "resumen": "La mesa grande, como de juntas, frente a la pantalla.",
+      "que_hace": "Aquí se juntan las piezas que salen de las máquinas para armar los proyectos. También es la mesa del grupo en los cursos y en las juntas con clientes.",
+      "como_funciona": [
+        "Cada quien trae las piezas que cortó, imprimió o grabó.",
+        "Se lijan, se pegan, se pintan y se ensamblan.",
+        "En los cursos, el grupo trabaja aquí mientras sigue la explicación en la pantalla."
+      ],
+      "productos": [
+        "Proyectos terminados",
+        "Talleres en grupo",
+        "Juntas con clientes"
+      ],
+      "video": "",
+      "etiqueta": "abajo"
+    },
+    {
+      "id": "mesa-trabajo",
+      "nombre": "Mesa de trabajo",
+      "tipo": "mesa",
+      "sillas": 0,
+      "x": 290,
+      "y": 320,
+      "w": 150,
+      "h": 125,
+      "resumen": "Una mesa más pequeña para ensamblar y dar acabados.",
+      "que_hace": "Es la mesa para trabajos rápidos: ensamblar pedidos, dar acabados, revisar piezas y empacar.",
+      "como_funciona": [
+        "Recibimos las piezas recién salidas de las máquinas.",
+        "Quitamos rebabas, limpiamos y armamos.",
+        "Revisamos que todo esté bien y lo dejamos listo para entregar."
+      ],
+      "productos": [
+        "Ensamblaje de pedidos",
+        "Acabados",
+        "Empaque"
+      ],
+      "video": "",
+      "etiqueta": "abajo"
+    }
+  ]
+}

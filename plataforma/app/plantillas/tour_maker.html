@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ datos.sitio.titulo }} · Biaani</title>
+  <meta name="description" content="Plano del maker space de Biaani visto desde arriba: cada máquina con lo que hace, cómo funciona y qué productos salen de ella.">
+  <meta name="theme-color" content="#F4EBDC">
+  <link rel="icon" href="{{ P }}/estatico/img/biaani-isotipo.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ P }}/estatico/fuentes/nunito-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ P }}/estatico/tokens.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/plataforma.css">
+  <link rel="stylesheet" href="{{ P }}/estatico/tour/tour.css">
+  <script src="{{ P }}/estatico/tour/plano.js" defer></script>
+  <script src="{{ P }}/estatico/tour/tour.js" defer></script>
+</head>
+<body>
+<main id="tour-maker" class="tm" data-fichas="{{ P }}/tour/maker/datos">
+  <header class="tm-cab band">
+    <div class="tm-in">
+      <div class="tm-arriba">
+        <img class="tm-logo" src="{{ P }}/estatico/img/biaani-logo-claro-sin-descriptor.svg" alt="Biaani" width="120" height="35">
+        <a class="tm-volver" href="/" id="tm-volver">← Volver a la página</a>
+      </div>
+      <h1 id="tm-titulo">{{ datos.sitio.titulo }}</h1>
+      {% if datos.sitio.subtitulo %}<p id="tm-sub">{{ datos.sitio.subtitulo }}</p>{% endif %}
+      <p id="tm-pista" class="tm-pista">{{ datos.sitio.pista or 'Pasa el cursor sobre una máquina y haz clic para ver su ficha.' }}</p>
+    </div>
+  </header>
+
+  <section class="tm-cuerpo band">
+    <div class="tm-plano" id="tm-plano">
+      <div class="tm-lienzo" id="tm-lienzo"><p class="tm-cargando">Cargando el plano…</p></div>
+      <div class="tm-tip" id="tm-tip" role="tooltip" hidden></div>
+    </div>
+    <p class="tm-desliza">Desliza el plano hacia los lados para verlo completo.</p>
+    <nav class="tm-lista" id="tm-lista" aria-label="Máquinas del maker space"></nav>
+  </section>
+
+  <dialog class="tm-dialogo" id="tm-dialogo" aria-labelledby="tm-ficha-nombre">
+    <article class="tm-tarjeta" id="tm-tarjeta"></article>
+  </dialog>
+</main>
+<script type="application/json" id="tour-datos">{{ datos|tojson }}</script>
+</body>
+</html>

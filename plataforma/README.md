@@ -4,11 +4,11 @@ La parte "con cuenta" de la web de Biaani. Todo vive bajo `/plataforma` (Caddy s
 
 | Quién | Qué ve |
 |---|---|
-| Correos en `ADMIN_EMAILS` | Panel con pestañas a la izquierda: **Inicio**, **Usuarios**, **Herramientas**, **Chatbot web** (visor tipo WhatsApp Web), **Chatbot** (ajustes del bot), **Asistente** (el personaje flotante de la página), **Pedidos** (ventana a Google Sheets) |
+| Correos en `ADMIN_EMAILS` | Panel con pestañas a la izquierda: **Inicio**, **Usuarios**, **Herramientas**, **Chatbot web** (visor tipo WhatsApp Web), **Chatbot** (ajustes del bot), **Asistente** (el personaje flotante de la página), **Pedidos** (ventana a Google Sheets), **Tour del maker** (editor del plano y las fichas) |
 | Alumno **activo** | Sus herramientas (Moodle para todos + las que le asignes) y su perfil con foto |
 | Alumno **pendiente** o **pausado** | Solo su perfil (datos y foto) y un aviso |
 | **Bloqueado** | No puede entrar |
-| Cualquier visitante de la página | La burbuja de chat (canal `web` del bot) |
+| Cualquier visitante de la página | La burbuja de chat (canal `web` del bot) y el tour del maker space (`/plataforma/tour/maker`, lo abre «Conoce el Maker Space») |
 
 ## 📍 Dónde estoy
 
@@ -130,6 +130,7 @@ Con `https://` el servicio escucha solo en `127.0.0.1:8100` y Caddy la expone co
 - **Chatbot**: piloto automático (apagado = guarda pero no contesta), proveedor (Ollama o API compatible con OpenAI), máquina, modelo (desplegable con los modelos instalados en ese Ollama, con tamaño; «Otro…» para escribir uno, y se actualiza solo al cambiar de máquina), temperatura, top-p, largo de respuesta, contexto, memoria, keep-alive, RAG y el system prompt. Cada guardado es una versión con autor; puedes restaurar cualquiera. El bot la toma en ~10 s sin reiniciar.
 - **Asistente**: enciende o apaga el asistente flotante, elige su diseño y edita qué dice y qué botones ofrece en cada sección de la página. Tiene un banco de pruebas para ver todos sus estados. Cómo hacer su diseño: [`docs/asistente.md`](../docs/asistente.md).
 - **Pedidos**: lista, búsqueda, registrar, editar y eliminar pedidos. No hay base propia: todo se lee y escribe en una hoja de Google Sheets (`PEDIDOS_HOJA` + cuenta de servicio). Sin configurar, muestra pedidos de ejemplo. Guía: [`docs/pedidos-google-sheets.md`](../docs/pedidos-google-sheets.md).
+- **Tour del maker**: el plano del maker space visto desde arriba. Arrastras cada máquina, jalas su esquina para cambiar el tamaño, llenas su ficha (qué hace, cómo funciona, productos, video) y puedes subir tu propio dibujo SVG. Agregar, duplicar, quitar y ordenar el recorrido. **Guardar** lo publica al momento; **Deshacer último guardado** regresa el anterior. Guía: [`docs/tour-maker.md`](../docs/tour-maker.md).
 
 ## Seguridad
 
