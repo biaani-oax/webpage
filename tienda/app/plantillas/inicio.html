@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_imagen.html" import imagen with context %}
+{% block cuerpo %}
+<h1 class="titulo-pagina">Tienda</h1>
+<nav class="categorias" aria-label="Categorías">
+  {% for g in grupos %}<a class="chip" href="#{{ g.ancla }}">{{ g.nombre }}</a>{% endfor %}
+</nav>
+{% for g in grupos %}
+<section id="{{ g.ancla }}" class="categoria">
+  <h2>{{ g.nombre }}</h2>
+  <div class="productos">
+    {% for p in g.productos %}
+    <a class="producto" href="{{ P }}/producto/{{ p.slug }}">
+      <span class="producto__img tono-{{ loop.index0 % 3 }}">{{ imagen(p) }}</span>
+      <strong>{{ p.nombre }}</strong>
+      <span class="dato">{% if p.precio_desde is not none %}desde {{ p.precio_desde|dinero }}{% else %}Por cotizar{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% if DEMO %}
+<section class="categoria">
+  <h2>Solo para Biaani</h2>
+  <div class="productos">
+    <a class="producto producto--nuevo" href="{{ P }}/alta"><span class="producto__img" aria-hidden="true">+</span><strong>Dar de alta un producto</strong><span class="dato">Próximamente</span></a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

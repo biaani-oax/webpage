@@ -1,0 +1,129 @@
+"""Lectura del catálogo (esquema publico) y cálculo de precios del carrito.
+
+Los precios salen siempre de la base; el navegador solo manda sku, variante y cantidad.
+"""
+import re
+from decimal import Decimal
+
+import asyncpg
+
+_pool: asyncpg.Pool | None = None
+
+
+async def conectar(dsn: str) -> None:
+    global _pool
+    _pool = await asyncpg.create_pool(dsn, min_size=1, max_size=4, command_timeout=5, server_settings={
+        "application_name": "biaani-tienda", "default_transaction_read_only": "on"})
+
+
+async def cerrar() -> None:
+    if _pool:
+        await _pool.close()
+
+
+async def productos() -> list[asyncpg.Record]:
+    return await _pool.fetch("SELECT * FROM publico.productos")
+
+
+async def producto(slug: str) -> asyncpg.Record | None:
+    return await _pool.fetchrow("SELECT * FROM publico.productos WHERE slug = $1", slug)
+
+
+async def precios(skus: list[str]) -> dict[tuple[str, str], list[asyncpg.Record]]:
+    """{(sku, variante): [rangos ordenados por cantidad]}"""
+    grupos: dict = {}
+    for r in await _pool.fetch(
+            "SELECT sku, variante, cantidad_min, cantidad_max, precio, precio_desde, nota "
+            "FROM publico.catalogo WHERE sku = ANY($1) ORDER BY sku, variante, cantidad_min", skus):
+        grupos.setdefault((r["sku"], r["variante"]), []).append(r)
+    return grupos
+
+
+async def icono(sku: str) -> asyncpg.Record | None:
+    return await _pool.fetchrow("SELECT version, svg FROM publico.iconos WHERE sku = $1", sku)
+
+
+async def pedido_minimo() -> Decimal:
+    return await _pool.fetchval(
+        "SELECT valor FROM publico.reglas WHERE clave = 'pedido_minimo_personalizado'") or Decimal(0)
+
+
+def dinero(n) -> str:
+    n = Decimal(n)
+    return f"${n:,.0f}" if n == n.to_integral_value() else f"${n:,.2f}"
+
+
+def plural(unidad: str, n: int) -> str:
+    if n == 1:
+        return unidad
+    if unidad[-1] in "aeiou":
+        return unidad + "s"
+    return unidad + "es"
+
+
+def rango_texto(r, unidad: str) -> str:
+    a, b = r["cantidad_min"], r["cantidad_max"]
+    if b is None:
+        return f"{a} {plural(unidad, a)} o más" if a > 1 else f"por {unidad}"
+    return f"{a} {plural(unidad, a)}" if a == b else f"{a} a {b} {plural(unidad, b)}"
+
+
+def precio_texto(r) -> str:
+    """El rango de una sola cantidad (2 llaveros) se muestra por el total."""
+    n = r["cantidad_min"]
+    if n == r["cantidad_max"] and n > 1:
+        return f"{dinero(r['precio'] * n)} en total"
+    return ("desde " if r["precio_desde"] else "") + dinero(r["precio"]) + (" c/u" if n > 1 else "")
+
+
+def _piezas(variante: str, cantidad: int) -> int:
+    m = re.match(r"Paquete de (\d+)", variante)
+    return cantidad * int(m[1]) if m else cantidad
+
+
+async def calcular(lineas: list[tuple[str, str, int]]) -> dict:
+    """Precio de cada renglón, avisos y subtotal."""
+    juntas: dict[tuple[str, str], int] = {}
+    for sku, variante, cantidad in lineas:
+        juntas[(sku, variante)] = juntas.get((sku, variante), 0) + cantidad
+    prods = {p["sku"]: p for p in await productos()}
+    tabla = await precios([s for s, _ in juntas])
+
+    piezas: dict[str, int] = {}
+    for (sku, variante), n in juntas.items():
+        piezas[sku] = piezas.get(sku, 0) + _piezas(variante, n)
+
+    salida, subtotal, personalizado, completo = [], Decimal(0), False, True
+    for (sku, variante), n in juntas.items():
+        p, rangos = prods.get(sku), tabla.get((sku, variante), [])
+        if not p or not rangos:
+            salida.append({"sku": sku, "variante": variante, "cantidad": n, "error": "Ya no está disponible."})
+            completo = False
+            continue
+        fila = {"sku": sku, "slug": p["slug"], "nombre": p["nombre"], "variante": variante, "cantidad": n}
+        r = next((r for r in rangos if n >= r["cantidad_min"] and (r["cantidad_max"] is None or n <= r["cantidad_max"])), None)
+        if r is None:
+            mayor = next((x for x in rangos if x["cantidad_min"] > n), None)
+            fila["error"] = (f"Se vende desde {mayor['cantidad_min']} {plural(p['unidad'], mayor['cantidad_min'])}."
+                             if mayor else "Esa cantidad se cotiza aparte.")
+            completo = False
+        else:
+            importe = r["precio"] * n
+            subtotal += importe
+            personalizado = personalizado or p["personalizado"]
+            fila |= {"unitario": dinero(r["precio"]), "importe": dinero(importe), "desde": r["precio_desde"]}
+            # ¿Llevar más cuesta igual o menos? (11 llaveros = $330, 12 = $300)
+            mejor = next((x for x in rangos if x["cantidad_min"] > n and x["precio"] * x["cantidad_min"] <= importe), None)
+            if mejor:
+                m = mejor["cantidad_min"]
+                fila["consejo"] = f"Por {dinero(mejor['precio'] * m)} te llevas {m}."
+            if piezas[sku] < p["minimo_piezas"]:
+                fila["error"] = f"Mínimo {p['minimo_piezas']} {plural(p['unidad'], p['minimo_piezas'])}; puedes combinar modelos."
+                completo = False
+        salida.append(fila)
+
+    minimo = await pedido_minimo()
+    aviso = None
+    if salida and personalizado and subtotal < minimo:
+        aviso = f"El pedido mínimo con personalización es de {dinero(minimo)}."
+    return {"lineas": salida, "subtotal": dinero(subtotal), "aviso": aviso, "completo": completo and not aviso}

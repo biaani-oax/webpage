@@ -1,6 +1,21 @@
 # Tienda demo (Gueelavi)
 
-> Estado: **propuesta**. Todavía no hay código de la tienda, solo este plan. Nada está publicado.
+> Estado: **etapa 1 lista en local** (catálogo, ficha y carrito). Todavía no crea pedidos. Nada está publicado.
+
+## Abrirla
+
+```bash
+tienda-demo-bd.sh subir        # la primera vez; "actualizar" si la base ya existe
+./tienda/desarrollo.sh         # http://127.0.0.1:8200/tienda/
+python3 tienda/pruebas.py      # con la tienda abierta
+```
+
+## Decisiones (23 dic 2026)
+
+- Pedidos en Postgres, no en Google Sheets. Sin CNC ni cursos en la tienda.
+- El navegador guarda solo SKU, opción y cantidad; los precios los calcula el servidor con la base.
+- Cada producto tiene un ícono SVG en la base (`publico.iconos`), que se usa en el carrito y cuando no hay foto. Los de ahora son temporales, del kit de marca.
+- «Dar de alta un producto» es un marcador: solo aparece con `TIENDA_DEMO=1`. En la base, `productos.alta_pendiente` marca los que están a medias.
 
 Catálogo de productos y servicios, y el recorrido de un pedido: **entra → se atiende → queda listo**.
 
@@ -8,7 +23,7 @@ Catálogo de productos y servicios, y el recorrido de un pedido: **entra → se 
 
 | Pieza | Dónde | Qué aporta |
 |---|---|---|
-| Base de productos y pedidos | repo `biaani` (privado), `base-datos/01` a `06` | Catálogo, precios, clientes, pedidos, pagos, historial, alertas. Folio `P-2026-0001` |
+| Base de productos y pedidos | repo `biaani` (privado), `base-datos/01` a `08` | Catálogo, precios, clientes, pedidos, pagos, historial, alertas. Folio `P-2026-0001` |
 | Ficha Gueelavi | `06_ficha_gueelavi.sql` (PR #6 de `biaani`, sin fusionar) | `publico.productos`: slug, fotos, frase, ocasiones, compra directa o cotizar |
 | Archivos para láser, 3D y sublimación | repo `scripts`, `maker/mercaderia` | De nombre + opciones a SVG/STL |
 | Colores, fuentes e iconos | `plataforma/app/estatico` | Aspecto de Biaani |
@@ -53,7 +68,7 @@ La correspondencia es una interpretación: los archivos originales de pedidos-ta
 
 ## Etapas
 
-1. **Catálogo:** lista por categoría, ficha con variantes y precio por cantidad.
+1. **Catálogo:** lista por categoría, ficha con variantes, precio por cantidad y carrito. ✔
 2. **Entra:** formulario de pedido → folio y página de seguimiento.
 3. **Se atiende:** tablero interno por estado, anticipo y alertas.
 4. **Queda listo:** `trabajos` + worker con llavero, termo y sublimación.

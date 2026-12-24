@@ -1,0 +1,58 @@
+/* Tienda Biaani · sobre tokens.css y plataforma.css */
+[hidden] { display: none !important; }
+.demo { margin: 0; padding: .35rem 1rem; text-align: center; font: 700 .8rem/1.3 var(--fuente-datos); background: var(--carbon); color: var(--hueso); }
+.barra__carrito { margin-left: auto; }
+.cuenta { min-width: 1.5rem; padding: .1rem .35rem; border-radius: 999px; background: var(--verde); font: 700 .8rem/1.3 var(--fuente-datos); text-align: center; }
+
+.categorias { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.categoria { margin-bottom: 2.25rem; scroll-margin-top: 5rem; }
+.productos { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .productos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .productos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.producto {
+  display: flex; flex-direction: column; gap: .35rem; padding: .75rem; text-decoration: none;
+  background: #fff; border: var(--trazo) solid var(--carbon); border-radius: var(--radio); box-shadow: 4px 4px 0 var(--carbon);
+}
+.producto:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--carbon); }
+.producto strong { line-height: 1.25; flex: 1; overflow-wrap: anywhere; }
+.producto__img, .ficha__img { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; }
+.producto__img img, .ficha__img img { width: 100%; height: 100%; object-fit: cover; }
+.producto__img .es-icono { width: 50%; height: 70%; object-fit: contain; }
+.ficha__img .es-icono { width: 45%; height: 60%; object-fit: contain; }
+.tono-0 { background: var(--azul-tinte); } .tono-1 { background: var(--verde-tinte); } .tono-2 { background: var(--naranja-tinte); }
+.producto--nuevo { background: transparent; border-style: dashed; box-shadow: none; }
+.producto--nuevo .producto__img { font: 900 3.5rem/1 var(--fuente-titulos); }
+
+.ficha { display: grid; gap: 1.5rem; }
+@media (min-width: 760px) { .ficha { grid-template-columns: 1fr 1fr; align-items: start; } }
+.ficha__img { border: var(--trazo) solid var(--carbon); border-radius: var(--radio); }
+.comprar { display: grid; gap: .9rem; justify-items: start; margin-bottom: 1.5rem; }
+.comprar label { display: grid; gap: .25rem; font-weight: 700; width: 100%; max-width: 22rem; }
+.comprar select, .comprar input, .renglon input { font: inherit; font-size: 16px; padding: .55rem .8rem; background: #fff; color: var(--carbon); border: 2px solid var(--carbon); border-radius: 14px; }
+.total { margin: 0; min-height: 3em; font-weight: 700; }
+.total small { display: block; font-weight: 600; }
+.precios { width: 100%; border-collapse: collapse; }
+.precios caption { text-align: left; font-weight: 900; padding-bottom: .3rem; }
+.precios th, .precios td { text-align: left; font-weight: 500; padding: .4rem .5rem .4rem 0; border-top: 1px solid #20201E33; }
+.precios td:last-child { text-align: right; font-weight: 800; padding-right: 0; }
+
+.renglon { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: .35rem .9rem; align-items: center; padding: .9rem 0; border-top: 2px solid var(--carbon); }
+.renglon > img { width: 56px; height: 56px; padding: 6px; background: var(--azul-tinte); border: 2px solid var(--carbon); border-radius: 14px; }
+.renglon p { margin: 0; }
+.renglon__importe { font-weight: 900; text-align: right; }
+.renglon__abajo { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.renglon input { width: 6rem; padding: .3rem .6rem; }
+.quitar { font: inherit; background: none; border: 0; padding: .5rem; text-decoration: underline; cursor: pointer; color: inherit; }
+.mal { color: var(--naranja-tinta); font-weight: 700; }
+.bien { color: var(--verde-tinta); font-weight: 700; }
+.resumen { border-top: 2px solid var(--carbon); padding: 1rem 0; display: grid; gap: .75rem; justify-items: end; }
+.resumen p { margin: 0; }
+.resumen .suma { font-size: 1.4rem; font-weight: 900; }
+.boton:disabled { opacity: .55; cursor: not-allowed; }
+
+.agregado {
+  position: fixed; inset: auto 1rem 1rem; margin-inline: auto; max-width: 26rem; z-index: 20;
+  display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem;
+  background: var(--hueso); border: var(--trazo) solid var(--carbon); border-radius: var(--radio); box-shadow: 4px 4px 0 var(--carbon);
+}
+.agregado img { width: 44px; height: 44px; }
