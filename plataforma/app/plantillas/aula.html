@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar al aula{% endblock %}
+{% block clase_body %}fondo-patron fondo-patron--vivo{% endblock %}
+{% block cuerpo %}
+<main class="centrado">
+  <section class="tarjeta tarjeta--entrar">
+    <img src="{{ P }}/estatico/img/iconos/birrete.svg" alt="" width="72" height="72">
+    {% if permitido %}
+      <h1>¿Entras al aula con esta cuenta?</h1>
+      <p><strong>{{ usuario.mostrar }}</strong><br>{{ usuario.correo }}</p>
+      <p class="botones-fila botones-fila--centro">
+        <a class="boton boton--cta" href="{{ P }}/cuenta/autorizar?{{ q }}&amp;cuenta=esta">Sí, entrar</a>
+        <a class="boton" href="{{ P }}/cuenta/autorizar?{{ q }}&amp;cuenta=otra">Usar otra cuenta</a>
+      </p>
+    {% else %}
+      <h1>Todavía no puedes entrar al aula</h1>
+      {% if usuario.estado == 'pausado' %}
+        <p>Tu membresía está en pausa. Tus cursos siguen guardados: escríbenos y la reactivamos.</p>
+      {% else %}
+        <p>Tu cuenta <strong>{{ usuario.correo }}</strong> está por activarse. Biaani revisa cada alta.</p>
+      {% endif %}
+      <p class="botones-fila botones-fila--centro">
+        <a class="boton boton--cta" href="{{ P }}/alumno/perfil">Completar mi perfil</a>
+        <a class="boton" href="{{ P }}/cuenta/autorizar?{{ q }}&amp;cuenta=otra">Usar otra cuenta</a>
+      </p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

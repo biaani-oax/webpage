@@ -11,6 +11,7 @@ from starlette.responses import PlainTextResponse
 from .config import CONFIG, PREFIJO
 
 MAX_CUERPO = 8 * 1024 * 1024        # la foto más grande que se acepta es de 6 MB
+RUTAS_DE_MOODLE = (f"{PREFIJO}/cuenta/token", f"{PREFIJO}/cuenta/usuario")   # piden llave propia (aula.py)
 DURACION_SESION = 12 * 60 * 60      # máximo 12 h desde que entraste, aunque sigas activo
 
 CSP = "; ".join([
@@ -54,11 +55,13 @@ class Encabezados(BaseHTTPMiddleware):
 class LimitePeticiones(BaseHTTPMiddleware):
     """Límite por IP en memoria (ventana de 60 s). Suficiente para un solo servidor.
 
-    Las rutas de acceso (/auth, /entrar) tienen un límite más bajo.
+    Las rutas de acceso (/auth, /entrar) tienen un límite más bajo: 60 alcanza para que un salón
+    entero, que sale a internet con la misma IP, entre al mismo tiempo (cada quien usa 2).
+    Aquí no hay contraseñas que adivinar: el acceso lo revisa Google.
     La IP real llega de Caddy (uvicorn --proxy-headers --forwarded-allow-ips 127.0.0.1).
     """
 
-    def __init__(self, app, general: int = 120, acceso: int = 10, chat: int = 8):
+    def __init__(self, app, general: int = 120, acceso: int = 60, chat: int = 8):
         super().__init__(app)
         self.general, self.acceso, self.chat = general, acceso, chat
         self.golpes: dict[tuple[str, str], deque] = defaultdict(deque)
@@ -68,6 +71,8 @@ class LimitePeticiones(BaseHTTPMiddleware):
         ruta = request.url.path
         if not ruta.startswith(PREFIJO) or ruta.startswith(f"{PREFIJO}/estatico"):
             return await call_next(request)
+        if ruta in RUTAS_DE_MOODLE and CONFIG.aula_unica:
+            return await call_next(request)     # las llama el servidor de Moodle, siempre con la misma IP
 
         largo = request.headers.get("content-length", "0")
         if not largo.isdigit() or int(largo) > MAX_CUERPO:

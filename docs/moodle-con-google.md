@@ -1,27 +1,52 @@
-# Moodle con la misma cuenta de Google
+# Entrar a Moodle con Google y desde la plataforma
 
-Moodle ya trae "Entrar con Google" (servicio OAuth 2). Así los alumnos usan **la misma cuenta** en la página y en Moodle, sin contraseñas que olvidar. También puedes dejar el usuario y contraseña de Moodle activos a la vez.
+Una sola cuenta para todo: la plataforma ya entra con Google, y Moodle le pregunta a la plataforma quién eres.
 
-Guía oficial: [OAuth 2 Google service](https://docs.moodle.org/en/Google_OAuth_2.0_setup) y [OAuth 2 services](https://docs.moodle.org/en/OAuth_2_services).
+| Desde dónde | Qué pasa |
+|---|---|
+| Tarjeta **Moodle** de la plataforma | Entra directo al aula, sin escribir nada |
+| Botón **Google** en la entrada del aula | Pasa por la plataforma: si ya entraste ahí, solo confirmas la cuenta; si no, eliges tu cuenta de Google |
+| **Usuario y contraseña** de Moodle | Sigue igual |
 
-## 1. En Google Cloud (el mismo proyecto de la página)
+- **Solo pasan alumnos activos y administración.** A quien está pendiente o en pausa se le explica por qué.
+- **Moodle reconoce a la persona por su correo.** Si ya tenía cuenta en Moodle con ese correo, entra a esa misma, con sus cursos. Si no tenía, se crea sola.
+- **No hay que tocar Google Cloud:** se usa el acceso de Google que la plataforma ya tiene.
 
-1. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**, nombre "Moodle Biaani".
-   (Uno aparte del de la página: si uno se filtra, cambias solo ese.)
-2. *URI de redireccionamiento autorizados*: `https://TU-MOODLE/admin/oauth2callback.php`
-3. Copia el ID y el secreto.
+## Ponerlo
 
-Moodle también necesita HTTPS: dominio propio o el nombre `*.ts.net` de Tailscale.
+Moodle y la plataforma viven en el mismo servidor. La llave que comparten se genera ahí y no se muestra ni se copia.
 
-## 2. En Moodle (como administrador)
+**Antes:** en Moodle, tu cuenta de administrador debe tener tu correo de Google (tu foto → Perfil → Editar perfil). Si no, el botón te crea una cuenta normal aparte.
 
-1. *Administración del sitio → Servidor → Servicios OAuth 2 → Crear nuevo servicio personalizado: Google*. Pega el ID y el secreto. Deja marcado "Mostrar en la página de inicio de sesión".
-2. *Administración del sitio → Plugins → Autenticación → Gestionar autenticación*: activa **OAuth 2**.
-3. Recomendado: en esa misma pantalla, **Impedir la creación de cuentas al autenticar** = Sí. Así solo entra quien tú diste de alta en Moodle (con su mismo correo de Google), igual que el estado "activo" de la página.
-4. Prueba en una ventana privada: en el login de Moodle aparece el botón **Google**.
+En la computadora de control, con `webpage`, `moodle-server` y `biaani-infra` al día, en este orden:
 
-## 3. Cómo se juntan
+```bash
+ansible-playbook playbooks/plataforma.yml       # 1. publica la plataforma (Enter en las tres preguntas = conservar)
+ansible-playbook playbooks/entrada-unica.yml    # 2. conecta Moodle; al final se prueba solo
+```
 
-- Moodle reconoce a la persona por el **correo**. Da de alta en Moodle a cada alumno con el mismo correo de Google que usa en la página.
-- En la página, pon en la herramienta **Moodle** (pestaña Herramientas) la dirección `https://TU-MOODLE/login/index.php`. El alumno pulsa "Google" y, como ya entró con Google en ese navegador, pasa sin escribir nada.
-- Pausar o bloquear a alguien en la página **no** lo bloquea en Moodle todavía: suspéndelo también ahí. Sincronizarlo es una idea para después (con los web services de Moodle).
+El segundo se puede repetir, y sirve antes o después de subir Moodle a 5.3 (si la subida quedó a medias, se detiene sin tocar nada). Sin Ansible, en el servidor: `sudo bash scripts/entrada-unica.sh` del repo `moodle-server`.
+
+| Quiero… | Comando |
+|---|---|
+| Revisar cómo está | `ansible-playbook playbooks/entrada-unica.yml -e accion=estado` |
+| Quitarlo (la tarjeta queda como enlace normal) | `ansible-playbook playbooks/entrada-unica.yml -e accion=quitar` |
+
+## Lo que hay que saber
+
+- Pausar o bloquear a alguien en la plataforma le cierra el botón y la tarjeta. **No** lo saca si ya estaba dentro, ni le quita su contraseña de Moodle si tiene una: para eso, suspéndelo también en Moodle.
+- Si la plataforma se cae, el botón no funciona; usuario y contraseña sí. Conserva siempre la contraseña del administrador de Moodle.
+- En una compu compartida, salir de la plataforma no sale de Moodle. Si otra persona toca su tarjeta, Moodle saca a la anterior. Desde el botón del aula, primero se pregunta con qué cuenta entrar.
+- Si en **Herramientas** le pones a Moodle una dirección de otro sitio, esa gana.
+- El juego se puede conectar aparte con LTI 1.3: eso es por actividad, dentro del curso, y no choca con la entrada.
+
+## Por qué así
+
+| Opción | Por qué sí o no |
+|---|---|
+| **La plataforma le dice a Moodle quién eres** (OAuth 2, que Moodle ya trae) | La elegida. Una sola lista de alumnos, sin plugins de otros y sin datos nuevos en Google |
+| Google directo en Moodle | Entraría también quien está en pausa, no aprovecha la sesión de la plataforma y pide otro alta en Google Cloud. Se puede agregar después: *Administración del sitio → Servidor → Servicios OAuth 2* |
+| Plugin de liga de acceso (`auth_userkey`) | Depende de un plugin externo y de una llave que puede entrar como cualquiera |
+| LTI 1.3 para entrar | Está hecho para abrir actividades, no para iniciar sesión en todo el sitio |
+
+Código: [`plataforma/app/aula.py`](../plataforma/app/aula.py) y, en `moodle-server`, `scripts/entrada-unica.sh` y `local/biaanientrar/`.

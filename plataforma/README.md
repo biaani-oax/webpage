@@ -26,7 +26,7 @@ La parte "con cuenta" de la web de Biaani. Todo vive bajo `/plataforma` (Caddy s
 | 2 | Usuarios (pendiente/activo/pausado/bloqueado), herramientas por persona con URL propia y vencimiento, perfil con foto, panel con pestañas, visor verde que se actualiza solo | ✅ |
 | 3 | Pestaña Chatbot (modelo, máquina, prompt, temperatura… con versiones) y burbuja de chat como canal `web` | ✅ |
 | 4 | **Modo manual**: tomar una conversación, contestar desde el visor (sale por WhatsApp/Telegram/web) y devolverla al piloto automático | Siguiente |
-| 5 | Moodle con la misma cuenta de Google (ver [moodle-con-google.md](../docs/moodle-con-google.md)) | Guía lista; se hace en Moodle |
+| 5 | Entrada única: la cuenta de la plataforma sirve en Moodle (ver [moodle-con-google.md](../docs/moodle-con-google.md)) | Lista en código; falta publicarla (`entrada-unica.yml` de `biaani-infra`) |
 | 6 | Herramientas protegidas de verdad: Caddy pregunta a la plataforma si esa persona tiene permiso antes de abrir ComfyUI/AnythingLLM (`forward_auth`) | Idea |
 | 7 | Credencial imprimible (PDF con foto, nombre y QR) | Idea |
 
@@ -145,7 +145,8 @@ Con `https://` el servicio escucha solo en `127.0.0.1:8100` y Caddy la expone co
 | Fotos | Máx. 6 MB; se vuelven a dibujar como JPEG 600×800 (se borra el EXIF con GPS); solo las ven su dueño y admin; carpeta fuera del repo |
 | Base del bot | `biaani_web`: SELECT en conversaciones, solo INSERT en `bot_ajustes`, transacciones de solo lectura por defecto |
 | Chat flotante | Llave compartida con el bot, 8 mensajes/min por IP, 1000 caracteres máx., texto siempre con `textContent` |
-| Abuso | 10/min en acceso, 120/min general (429); cuerpos de más de 8 MB rechazados |
+| Entrada a Moodle | Pases de un solo uso (60 s) solo para la dirección exacta del aula; se guarda su huella, no el pase; llave compartida generada en el servidor |
+| Abuso | 60/min en acceso (alcanza para un salón con la misma IP), 120/min general (429); cuerpos de más de 8 MB rechazados |
 | Encabezados | CSP estricta (solo scripts propios), `X-Frame-Options: DENY`, `nosniff`, `no-store` |
 | Bitácora | Cada cambio del panel queda con quién y cuándo (Inicio → Últimos cambios); accesos en `journalctl` |
 | Servidor | Servicio systemd endurecido: sin privilegios extra, todo el sistema de solo lectura salvo `datos/`; detrás de Caddy escucha solo en `127.0.0.1` |

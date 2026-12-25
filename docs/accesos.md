@@ -223,7 +223,7 @@ cd / && sudo -u www-data php8.4 /var/www/moodle/admin/cli/purge_caches.php
 ```
 
 - Si el navegador dice **demasiadas redirecciones**: agrega `$CFG->reverseproxy = true;` en `config.php` y borra la caché.
-- En la plataforma (pestaña **Herramientas**), pon la herramienta Moodle en `https://aula.biaanioax.com/login/index.php`, y sigue [moodle-con-google.md](moodle-con-google.md) para entrar con Google (el URI de redirección también usa `aula.biaanioax.com`).
+- Para entrar con Google y desde la tarjeta de la plataforma: [moodle-con-google.md](moodle-con-google.md).
 - Si `servidor-moodle` todavía publica un puerto de Tailscale de antes (por ejemplo `:8447`), ya no hace falta: `tailscale serve status` lo muestra y `sudo tailscale serve --https=8447 off` lo quita.
 - Moodle no funciona bien en una subruta como `/moodle`: por eso tiene su propio subdominio.
 
