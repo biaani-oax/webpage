@@ -1,0 +1,4 @@
+{% macro imagen(p, clase="") %}
+{% if p.foto_principal %}<img class="{{ clase }}" src="{{ p.foto_principal }}" alt="{{ p.nombre }}" loading="lazy">
+{% else %}<img class="{{ clase }} es-icono" src="{{ P }}/icono/{{ p.sku }}.svg" alt="" width="96" height="96">{% endif %}
+{% endmacro %}
