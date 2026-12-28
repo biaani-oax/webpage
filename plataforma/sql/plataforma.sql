@@ -52,6 +52,15 @@ CREATE TABLE IF NOT EXISTS permisos (
     PRIMARY KEY (usuario_id, herramienta_id)
 );
 
+-- Pases de un solo uso para entrar a Moodle con esta cuenta (app/aula.py). Viven segundos y
+-- se guarda solo su huella: leer la tabla no sirve para entrar.
+CREATE TABLE IF NOT EXISTS pases_aula (
+    huella     TEXT PRIMARY KEY,
+    tipo       TEXT NOT NULL CHECK (tipo IN ('codigo', 'token')),
+    usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    vence      TIMESTAMPTZ NOT NULL
+);
+
 -- Ajustes de la plataforma que se cambian desde el panel
 CREATE TABLE IF NOT EXISTS ajustes (
     clave       TEXT PRIMARY KEY,

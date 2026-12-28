@@ -170,6 +170,23 @@ async def herramientas_visibles(usuario: dict) -> list[dict]:
     return [dict(f) for f in filas]
 
 
+# ---------- entrada única a Moodle (aula.py) ----------
+
+async def guardar_pase(huella: str, tipo: str, uid: int, segundos: int) -> None:
+    await _pool.execute("DELETE FROM pases_aula WHERE vence < NOW()")
+    await _pool.execute("""
+        INSERT INTO pases_aula (huella, tipo, usuario_id, vence)
+        VALUES ($1, $2, $3, NOW() + make_interval(secs => $4))
+    """, huella, tipo, uid, segundos)
+
+
+async def usar_pase(huella: str, tipo: str) -> int | None:
+    """Devuelve de quién es el pase y lo borra: cada pase sirve una sola vez."""
+    return await _pool.fetchval("""
+        DELETE FROM pases_aula WHERE huella = $1 AND tipo = $2 AND vence >= NOW() RETURNING usuario_id
+    """, huella, tipo)
+
+
 # ---------- ajustes y bitácora ----------
 
 async def ajuste(clave: str, defecto=None):

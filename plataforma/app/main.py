@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import admin, alumno, chat_web, chats, db, estaciones, tours
+from . import admin, alumno, aula, chat_web, chats, db, estaciones, tours
 from .config import CONFIG, PREFIJO, RAIZ
 from .seguridad import (DURACION_SESION, Encabezados, FaltaSesion, LimitePeticiones,
                         es_admin, revisar_csrf, usuario_actual)
@@ -136,6 +136,7 @@ async def _abrir_sesion(request: Request, correo: str, nombre: str, via: str) ->
     admin_ = es_admin(correo)
     nuevo = "activo" if admin_ else await db.ajuste("nuevos_alumnos", "pendiente")
     fila = await db.registrar_entrada(correo, nombre, nuevo)
+    regreso = aula.regreso_pendiente(request)    # venía de Moodle: hay que devolverlo ahí
     request.session.clear()                      # sesión nueva: evita reusar una anterior
     if fila["estado"] == "bloqueado" and not admin_:
         log.info("RECHAZADO (bloqueado) correo=%s ip=%s via=%s", correo, ip, via)
@@ -143,6 +144,8 @@ async def _abrir_sesion(request: Request, correo: str, nombre: str, via: str) ->
     request.session["usuario"] = {"id": fila["id"], "correo": correo, "desde": int(time.time())}
     log.info("ENTRÓ correo=%s rol=%s estado=%s ip=%s via=%s", correo,
              "admin" if admin_ else "alumno", fila["estado"], ip, via)
+    if regreso:
+        return RedirectResponse(regreso, status_code=303)
     destino = f"{PREFIJO}/admin" if admin_ else f"{PREFIJO}/alumno"
     if not admin_ and not fila["nombre"]:
         destino = f"{PREFIJO}/alumno/perfil"     # primera vez: que llene su perfil
@@ -193,6 +196,7 @@ app.include_router(admin.router)
 app.include_router(estaciones.router)
 app.include_router(tours.router)
 app.include_router(alumno.router)
+app.include_router(aula.router)
 app.include_router(chat_web.router)
 app.mount(f"{PREFIJO}/estatico", StaticFiles(directory=AQUI / "estatico"), name="estatico")
 

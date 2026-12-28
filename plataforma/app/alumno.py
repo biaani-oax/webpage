@@ -5,7 +5,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse
 
-from . import db, fotos
+from . import aula, db, fotos
 from .config import PREFIJO
 from .seguridad import requiere_usuario, revisar_csrf
 from .web import avisar, pagina
@@ -19,7 +19,8 @@ LARGOS = {"nombre": 60, "apellidos": 80, "telefono": 20, "tutor_nombre": 120,
 
 @router.get("/alumno")
 async def inicio_alumno(request: Request, u: dict = Depends(requiere_usuario)):
-    return await pagina(request, "alumno.html", usuario=u, herramientas=await db.herramientas_visibles(u),
+    return await pagina(request, "alumno.html", usuario=u,
+                        herramientas=aula.con_enlace(await db.herramientas_visibles(u)),
                         seccion="inicio")
 
 

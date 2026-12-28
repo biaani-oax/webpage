@@ -52,6 +52,8 @@ class Config:
     energia_terminal_url: str             # terminal web de la rpi3b; vacío = sin enlace
     zona_horaria: str
     servir_sitio: bool
+    aula_url: str                         # Moodle; vacío = la tarjeta usa lo que diga Herramientas
+    aula_secreto: str                     # llave compartida con Moodle; vacío = sin entrada única
     sitio_origenes: frozenset[str]        # otras direcciones de la página que pueden usar el chat (CORS)
 
     @property
@@ -65,6 +67,11 @@ class Config:
     @property
     def google_listo(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def aula_unica(self) -> bool:
+        """¿La cuenta de la plataforma sirve para entrar a Moodle? (ver aula.py)"""
+        return bool(self.aula_url and self.aula_secreto)
 
     @property
     def chat_web_listo(self) -> bool:
@@ -106,6 +113,14 @@ def cargar() -> Config:
     if energia_terminal_url and not re.match(r"^https?://", energia_terminal_url):
         sys.exit("[config] ENERGIA_TERMINAL_URL debe empezar con http:// o https://")
 
+    aula_url = os.getenv("AULA_URL", "").strip().rstrip("/")
+    if aula_url and not re.match(r"^https?://[\w.\-]+(:\d{1,5})?$", aula_url):
+        sys.exit("[config] AULA_URL debe ser la dirección de Moodle sin ruta (ej. https://aula.tu-dominio.com).")
+    aula_secreto = os.getenv("AULA_CLIENT_SECRET", "").strip()
+    if aula_secreto and len(aula_secreto) < 32:
+        sys.exit("[config] AULA_CLIENT_SECRET debe tener al menos 32 caracteres "
+                 "(la genera scripts/entrada-unica.sh de moodle-server).")
+
     cfg = Config(
         entorno=entorno,
         base_url=os.getenv("BASE_URL", "http://localhost:8100").rstrip("/"),
@@ -122,6 +137,8 @@ def cargar() -> Config:
         energia_terminal_url=energia_terminal_url,
         zona_horaria=os.getenv("ZONA_HORARIA", "America/Mexico_City"),
         servir_sitio=os.getenv("SERVIR_SITIO", "0") == "1",
+        aula_url=aula_url,
+        aula_secreto=aula_secreto,
         sitio_origenes=_lista_origenes(os.getenv("SITIO_ORIGENES")),
     )
 
